@@ -259,7 +259,7 @@ def provider(block):
 
 lake = {"type": "minecraft:lake", "fluid": provider("crude_oil"), "barrier": provider("minecraft:coarse_dirt"), "can_place_feature": {"type": "minecraft:true"},
         "can_replace_with_air_or_fluid": is_not("features_cannot_replace"), "can_replace_with_barrier": is_not("lava_pool_stone_cannot_replace")}
-feature("oil_lake", lake, [{"type": "minecraft:rarity_filter", "chance": 60}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}])
+feature("oil_lake", lake, [{"type": "minecraft:rarity_filter", "chance": 34}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}])
 feature("silica_sand", {"type": "minecraft:disk", "state_provider": provider("silica_sand"), "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:dirt", "minecraft:grass_block", "minecraft:sand", "minecraft:gravel", "minecraft:clay"]},
                         "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "half_height": 2},
         [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},

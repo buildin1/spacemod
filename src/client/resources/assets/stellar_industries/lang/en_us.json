@@ -191,7 +191,7 @@
   "gui.stellar_industries.gear": "Space suit",
   "gui.stellar_industries.gear.none": "Put on a suit first",
   "gui.stellar_industries.gear.oxygen": "Oxygen %s",
-  "gui.stellar_industries.gear.limit": "Warm down to %s °C",
+  "gui.stellar_industries.gear.limit": "Down to %s °C",
   "gui.stellar_industries.life.ever": "Safe",
   "gui.stellar_industries.life.left": "You can stay",
   "gui.stellar_industries.life.no_suit": "No air here!",

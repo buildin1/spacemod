@@ -68,7 +68,7 @@
   "gui.stellar_industries.gear": ["Space suit", "宇航服"],
   "gui.stellar_industries.gear.none": ["Put on a suit first", "先穿上宇航服"],
   "gui.stellar_industries.gear.oxygen": ["Oxygen %s", "氧气 %s"],
-  "gui.stellar_industries.gear.limit": ["Warm down to %s °C", "保暖到 %s °C"],
+  "gui.stellar_industries.gear.limit": ["Down to %s °C", "保暖到 %s °C"],
   "gui.stellar_industries.life.ever": ["Safe", "安全"],
   "gui.stellar_industries.life.left": ["You can stay", "还能撑"],
   "gui.stellar_industries.life.no_suit": ["No air here!", "这里没有空气！"],

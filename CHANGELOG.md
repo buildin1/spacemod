@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+第一个试玩版：在生存模式里从零开始，造机器、造火箭、飞去月球采矿，再活着回来。一个人就能玩完。
+
+怎么装：Minecraft 26.4.1、Fabric Loader 0.20.1 或更新、对应版本的 Fabric API，把这个 jar 放进 mods 文件夹。
+
+怎么走到月球：
+1. **挖矿：** 铝土矿在高度 64 附近最多，锡石在 52 附近，方铅矿在地下 4 附近。石英砂在水底，原油在地面的黑色油坑里。
+2. **第一批机器：** 先做手摇压板机，把铝锭压成铝板。然后做燃煤发电机、铝电线、电动压板机、电炉和电路制造机。
+3. **小火箭：** 露天铺 3×3 发射台，放上送星火箭。它会带着飞行数据落回来，化学引擎要用到。
+4. **大火箭：** 把吊臂贴着发射台放。它先做零件，零件齐了就把火箭一段一段吊起来装好。
+5. **燃料：** 炼油厂把原油变成火箭燃料，加油机放在发射台旁边。
+6. **氧气和宇航服：** 集氧机放在树下，充氧机给氧气瓶充气，宇航服工作台做轨道服。按 U 打开宇航服栏。
+7. **出发：** 右键上船，看一眼出发清单，按住空格点火。
+
+月球上有什么：
+- 右下角的数字告诉你还能待多久。氧气会用完，影子里和坑底很冷。
+- 钛铁矿、永影坑里的水冰、含氦月壤、稀土岩，还有熔岩管。
+- 用密封机和气闸搭一间有空气的房子，就能摘头盔和睡觉。
+- 水冰能化成水，再变成氧气和回程的燃料。
+- 回不来的时候，用求救信标叫一艘船来。
+
+还没有的：月球生物、废弃基地、首领、空间站、任务日志和剧情。
+
+---
+
+The first build to really play: start with nothing in survival, build the machines and the rocket, fly to the Moon, mine there and come home alive. One person can do all of it.
+
+To install: Minecraft 26.4.1, Fabric Loader 0.20.1 or newer and the matching Fabric API, with this jar in the mods folder.
+
+The way to the Moon:
+1. **Mining:** bauxite is most common around height 64, cassiterite around 52, galena around 4. Silica sand lies under water, crude oil in black pools on the surface.
+2. **First machines:** a hand press turns aluminum ingots into plates. Then a coal generator, aluminum wire, an electric press, an electric furnace and a circuit fabricator.
+3. **The small rocket:** lay a 3 by 3 launch pad under open sky and set the satellite carrier on it. It comes back with flight data, which the chemical engine needs.
+4. **The large rocket:** put the assembly gantry right beside the pad. It makes the parts, then its crane puts the rocket together piece by piece.
+5. **Fuel:** the refinery turns crude oil into rocket fuel, and the fuel pump stands beside the pad.
+6. **Oxygen and a suit:** the oxygen collector works under trees, the compressor fills bottles, the suit workbench makes the orbital suit. U opens the suit window.
+7. **Leaving:** right-click to get in, look at the checklist, hold Space to ignite.
+
+On the Moon:
+- The number at the lower right tells how long you can stay. Oxygen runs out, and shadows and pits are cold.
+- Ilmenite, ice in pits that never see the Sun, regolith with helium, rare earth rock, and lava tubes.
+- A room with an oxygen sealer and an airlock has air: take off the helmet and sleep there.
+- Ice becomes water, then oxygen and fuel for the way home.
+- If you cannot get back, a rescue beacon calls a ship.
+
+Not in it yet: creatures on the Moon, the abandoned base, the boss, stations, the logbook and the story.
+
 ## 0.1.0-beta.1
 
 第一个试飞版：从地球飞到月球，再飞回来。只有飞行，还没有生存玩法。

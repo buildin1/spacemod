@@ -65,7 +65,7 @@ public final class LifeHud implements HudElement {
     }
 
     private void panel(GuiGraphicsExtractor g, Font font, Life life, Gear gear, double a) {
-        int w = 126, h = 47, x = g.guiWidth() - w - 8 + (int) Math.round(40 * (1 - a)), y = g.guiHeight() - h - 8;
+        int w = 114, h = 47, x = g.guiWidth() - w - 4 + (int) Math.round(40 * (1 - a)), y = g.guiHeight() - h - 8;
         boolean ever = life.seconds() >= Vitals.LONG;
         int colour = ever ? GOOD : life.seconds() < 60 ? BAD : life.seconds() < 300 ? WARM : TEXT;
         double beat = life.seconds() < 60 && !ever ? 0.6 + 0.4 * Math.cos(time * 0.5) : 1;
@@ -82,14 +82,14 @@ public final class LifeHud implements HudElement {
         g.pose().popMatrix();
         for (int i = 1; i <= 2; i++) { // the bottles
             ItemStack s = gear.get(i);
-            int bx = x + 8 + (i - 1) * 40, size = s.getItem() instanceof BottleItem b ? b.size() : 0, level = BottleItem.level(s);
-            g.fill(bx, y + 37, bx + 35, y + 41, Pixels.alpha(QUIET, (size > 0 ? 0.3 : 0.1) * a));
+            int bx = x + 8 + (i - 1) * 36, size = s.getItem() instanceof BottleItem b ? b.size() : 0, level = BottleItem.level(s);
+            g.fill(bx, y + 37, bx + 32, y + 41, Pixels.alpha(QUIET, (size > 0 ? 0.3 : 0.1) * a));
             if (size > 0 && level > 0) {
-                g.fill(bx, y + 37, bx + Math.max(1, 35 * level / size), y + 41, Pixels.alpha(level * 5 < size ? BAD : EDGE, a));
+                g.fill(bx, y + 37, bx + Math.max(1, 32 * level / size), y + 41, Pixels.alpha(level * 5 < size ? BAD : EDGE, a));
             }
         }
-        g.fill(x + 89, y + 37, x + 121, y + 41, Pixels.alpha(QUIET, 0.3 * a));
-        g.fill(x + 89, y + 37, x + 89 + (int) Math.round(32 * warmth), y + 41, Pixels.alpha(warmth < 0.3 ? 0x7FB8FF : WARM, a));
+        g.fill(x + 80, y + 37, x + 109, y + 41, Pixels.alpha(QUIET, 0.3 * a));
+        g.fill(x + 80, y + 37, x + 80 + (int) Math.round(29 * warmth), y + 41, Pixels.alpha(warmth < 0.3 ? 0x7FB8FF : WARM, a));
     }
 
     /** Shapes that differ, not only colours: a bottle, a snowflake, a tick. */

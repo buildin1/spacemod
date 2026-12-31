@@ -12,7 +12,9 @@ import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.flight.Flights;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.registry.SIBlocks;
+import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.registry.SIEntities;
+import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.world.LaunchPadBlock;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -23,14 +25,18 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 
@@ -59,8 +65,14 @@ public final class ClientTests implements FabricClientGameTest {
                 BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1)).forEach(b -> level.setBlockAndUpdate(b, SIBlocks.LAUNCH_PAD.defaultBlockState()));
                 RocketEntity rocket = SIEntities.ROCKET.create(level, EntitySpawnReason.COMMAND);
                 rocket.standOn(at.getX() + 0.5, at.getY() + LaunchPadBlock.THICKNESS, at.getZ() + 0.5);
+                rocket.refuel(RocketEntity.TANK);
                 level.addFreshEntity(rocket);
                 p.setYRot(-45);
+                // like somebody who plays: nothing is for free, and it is cold and airless out there
+                p.setGameMode(GameType.SURVIVAL);
+                new Gear(new ItemStack(SIItems.ORBITAL_SUIT), SIItems.OXYGEN_TANK_SMALL.full(), SIItems.OXYGEN_TANK_SMALL.full()).on(p);
+                p.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
+                p.getInventory().setItem(1, new ItemStack(SIItems.RESCUE_BEACON));
             });
             context.getInput().lookAt(-45, -5);
             context.waitTicks(20);
@@ -122,6 +134,7 @@ public final class ClientTests implements FabricClientGameTest {
             }
             StellarIndustries.LOGGER.info("JUMP " + (top - y));
             check(top - y > 2.5, "gravity is not low");
+            mine(world);
             // and home, in a hurry, watching the map
             world.getServer().runOnServer(server -> {
                 ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
@@ -137,6 +150,12 @@ public final class ClientTests implements FabricClientGameTest {
             check(context.computeOnClient(c -> c.level.dimension().equals(Level.OVERWORLD)), "not home");
             context.waitTicks(20);
             picture("home");
+            world.getServer().runOnServer(server -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                check(p.isAlive() && p.getHealth() >= 19 && p.gameMode() == GameType.SURVIVAL, "not well after the trip: " + p.getHealth());
+                check(p.getInventory().contains(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals("ilmenite")), "came home with nothing from the Moon: " + p.getInventory());
+                StellarIndustries.LOGGER.info("SERVER home alive with {} seconds of oxygen left", Gear.of(p).oxygen());
+            });
             check(world.getServer().computeOnServer(server -> Flights.of(server).hasFlown(server.getPlayerList().getPlayers().getFirst().getUUID(), dev.stellarindustries.core.flight.Body.MOON)), "the trip was forgotten");
             context.getInput().holdKeyFor(o -> o.keyShift, 5);
             context.waitFor(c -> !c.player.isPassenger(), 60);
@@ -148,6 +167,30 @@ public final class ClientTests implements FabricClientGameTest {
             die(world, "blast", s -> s.explosion(null, null));
             die(world, "plain", DamageSources::generic);
         }
+    }
+
+    /** Digs out a piece of ore with the pickaxe, by looking at it and holding the button. */
+    private void mine(TestSingleplayerContext world) {
+        BlockPos ore = world.getServer().computeOnServer(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            BlockPos at = p.blockPosition().relative(p.getDirection(), 2).below();
+            p.level().setBlockAndUpdate(at, BuiltInRegistries.BLOCK.getValue(StellarIndustries.id("ilmenite_ore")).defaultBlockState());
+            return at;
+        });
+        context.waitTicks(5);
+        float[] to = context.computeOnClient(c -> {
+            Vec3 d = Vec3.atCenterOf(ore).add(0, 0.5, 0).subtract(c.player.getEyePosition());
+            return new float[]{(float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))};
+        });
+        context.getInput().lookAt(to[0], to[1]);
+        context.waitTicks(2);
+        context.getInput().holdKey(o -> o.keyAttack);
+        context.waitTicks(10);
+        picture("moon_mining");
+        context.waitFor(c -> c.level.getBlockState(ore).isAir(), 200);
+        context.getInput().releaseKey(o -> o.keyAttack);
+        context.getInput().holdKeyFor(o -> o.keyUp, 14); // and picks it up
+        context.waitFor(c -> c.player.getInventory().contains(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().contains("ilmenite")), 200);
     }
 
     /** The scene must play, the buttons must come after it, and one must be able to go on. */
