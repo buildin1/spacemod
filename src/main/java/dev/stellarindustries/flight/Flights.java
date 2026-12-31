@@ -3,6 +3,7 @@ package dev.stellarindustries.flight;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -23,8 +24,10 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,14 +44,35 @@ public final class Flights extends SavedData {
                 Level.RESOURCE_KEY_CODEC.fieldOf("level").forGetter(Spot::level), Vec3.CODEC.fieldOf("at").forGetter(Spot::at)).apply(i, Spot::new));
     }
 
-    private static final Codec<Flights> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Spot.CODEC).xmap(Flights::new, f -> Map.copyOf(f.left));
-    private static final SavedDataType<Flights> TYPE = new SavedDataType<>(StellarIndustries.id("flights"), () -> new Flights(Map.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+    private static final Codec<Map<UUID, Spot>> LEFT = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Spot.CODEC);
+    private static final Codec<Flights> CODEC = Codec.withAlternative(RecordCodecBuilder.create(i -> i.group(
+            Codec.INT.fieldOf("format_version").forGetter(f -> 2),
+            LEFT.fieldOf("left").forGetter(f -> Map.copyOf(f.left)),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING.listOf()).fieldOf("flown").forGetter(f -> Map.copyOf(f.flown))).apply(i, (version, left, flown) -> new Flights(left, flown))),
+            LEFT.xmap(left -> new Flights(left, Map.of()), f -> Map.copyOf(f.left))); // as 0.1.0-beta.1 wrote it
+    private static final SavedDataType<Flights> TYPE = new SavedDataType<>(StellarIndustries.id("flights"), () -> new Flights(Map.of(), Map.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private static final Map<UUID, Integer> JOINED = new HashMap<>();
     private final Map<UUID, Spot> left;
+    /** Where each person has already landed, by the names of the bodies. */
+    private final Map<UUID, List<String>> flown;
 
-    private Flights(Map<UUID, Spot> left) {
+    private Flights(Map<UUID, Spot> left, Map<UUID, List<String>> flown) {
         this.left = new HashMap<>(left);
+        this.flown = new HashMap<>(flown);
+    }
+
+    public boolean hasFlown(UUID player, Body to) {
+        return flown.getOrDefault(player, List.of()).contains(to.id());
+    }
+
+    void hasLanded(UUID player, Body on) {
+        if (!hasFlown(player, on)) {
+            List<String> all = new ArrayList<>(flown.getOrDefault(player, List.of()));
+            all.add(on.id());
+            flown.put(player, List.copyOf(all));
+            setDirty();
+        }
     }
 
     public static void init() {

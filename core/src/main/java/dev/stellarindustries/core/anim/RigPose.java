@@ -36,7 +36,7 @@ public final class RigPose {
     }
 
     public RigPose size(String bone, float x, float y, float z) {
-        int i = rig.bone(bone) * N;
+        int i = rig.bone(bone) * N; // negative when there is none
         if (i >= 0) {
             v[i + 6] *= x;
             v[i + 7] *= y;
@@ -58,6 +58,11 @@ public final class RigPose {
     /** One of the nine numbers of a bone: turn 0..2, shift 3..5, size 6..8. */
     public float get(int bone, int what) {
         return v[bone * N + what];
+    }
+
+    public RigPose copy(RigPose other) {
+        System.arraycopy(other.v, 0, v, 0, v.length);
+        return this;
     }
 
     /** Moves this pose towards another one; 0 changes nothing, 1 takes it over. */

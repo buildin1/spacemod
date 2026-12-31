@@ -26,6 +26,38 @@ public final class Ease {
         return t * t * t * (t * (t * 6 - 15) + 10);
     }
 
+    /** Starts slowly. */
+    public static double in(double t) {
+        t = clamp01(t);
+        return t * t;
+    }
+
+    /** Ends slowly. */
+    public static double out(double t) {
+        t = 1 - clamp01(t);
+        return 1 - t * t;
+    }
+
+    /** Goes a little too far and comes back. */
+    public static double back(double t) {
+        t = clamp01(t) - 1;
+        return 1 + t * t * (2.7 * t + 1.7);
+    }
+
+    /** Falls, and bounces twice. */
+    public static double bounce(double t) {
+        t = clamp01(t);
+        if (t < 0.5) {
+            return 4 * t * t;
+        }
+        if (t < 0.8) {
+            t = (t - 0.65) / 0.15;
+            return 0.88 + 0.12 * t * t;
+        }
+        t = (t - 0.9) / 0.1;
+        return 0.97 + 0.03 * t * t;
+    }
+
     public static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }

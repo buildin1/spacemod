@@ -72,6 +72,8 @@ for x in range(F * 8):  # soot creeping up from the engine
 s.fill(F * 2 + 2, 6, 10, 26, shade(WHITE, 0.93), 0.02)  # frame of the hatch
 for x, y, w, h in ((F * 2 + 2, 6, 10, 1), (F * 2 + 2, 31, 10, 1), (F * 2 + 2, 6, 1, 26), (F * 2 + 11, 6, 1, 26)):
     s.fill(x, y, w, h, STEEL)
+s.fill(F * 2 + 3, 7, 8, 24, rgb("2a2622"), 0.06)  # the way in, seen only while the hatch is open
+s.fill(F * 2 + 5, 8, 4, 2, rgb("ffe2a0")), s.fill(F * 2 + 4, 10, 6, 5, rgb("5c4a34"), 0.05)
 # band, 4 high, v 48
 s.fill(0, 48, F * 8, 4, DARK, 0.06)
 for x in range(0, F * 8, 7):
@@ -134,15 +136,16 @@ for turn, side in ((0, 1), (180, 1)):  # windows of the cabin, front and back
 nose = bone("nose", "root", (0, 112, 0))
 ring(nose, 112, 128, 12.5, 6, 90, 16)
 ring(nose, 128, 138, 6, 1.6, 106, 10)
-cube(nose, (-0.7, 137, -0.7), (0.7, 150, 0.7), AERIAL)
-lamp = bone("lamp", "nose", (0, 150, 0))
+aerial = bone("aerial", "nose", (0, 137, 0))
+cube(aerial, (-0.7, 137, -0.7), (0.7, 150, 0.7), AERIAL)
+lamp = bone("lamp", "aerial", (0, 150, 0))
 cube(lamp, (-1.2, 149.5, -1.2), (1.2, 152, 1.2), LAMP)
 engine = bone("engine", "root", (0, 22, 0))
 ring(engine, 16, 22, 11, 13, 116, 6, cap_bottom=CAP)
 ring(engine, 5, 17, 9.5, 4.5, 122, 12, cap_bottom=[0, 172, 16, 16])
 s.fill(0, 172, 16, 16, SOOT, 0.2)
-hatch = bone("hatch", "root", (17.2, 28, -5))
-cube(hatch, (16.4, 28, -5), (17.6, 54, 5), HATCH)
+hatch = bone("hatch", "root", (17, 41, -5.2))
+cube(hatch, (16.6, 28, -5), (17.8, 54, 5), HATCH)
 for i in range(4):
     a = 45 + 90 * i
     fin = bone(f"fin_{i + 1}", "root", (0, 0, 0))
@@ -152,8 +155,42 @@ for i in range(4):
     bones[-1]["turn"] = [0, 90 * i, 0]
     cube(leg, (15.2, 6, -1.6), (18, 35, 1.6), STRUT)
     cube(leg, (15.8, 2, -1), (17.4, 8, 1), [40, 136, 4, 8])
+    if i == 0:  # this one is also the ladder to the hatch
+        for k in range(6):
+            cube(leg, (17.6, 6 + 4.4 * k, -4), (18.8, 7 + 4.4 * k, 4), [40, 144, 8, 2])
     foot = bone(f"foot_{i + 1}", f"leg_{i + 1}", (16.6, 2, 0))
     cube(foot, (13, 0.4, -3.6), (20.2, 2.2, 3.6), FOOT)
+
+# ---- the mast beside the ship, a skeleton of its own on the same sheet -----------------------------------------
+s.fill(104, 136, 6, 64, rgb("a8452a"), 0.04)
+for y in range(136, 200, 4):
+    for x in range(6):
+        if (x + y // 4 * 0) in (0, 5) or (y // 4) % 2 == 0 and x == y % 6:
+            s.set(104 + x, y + x % 4, rgb("7c3220"))
+for y in range(136, 200, 8):  # see through between the bars
+    for k in range(4):
+        for x in range(1, 5):
+            for v in (y + 1 + k, y + 7 - k):
+                if x not in (1 + k, 4 - k) and v % 8:
+                    s.px[104 + x, v] = (0, 0, 0, 0)
+s.fill(112, 136, 12, 4, STEEL, 0.04), s.line(112, 139, 12, 1, 0.7)
+s.fill(112, 142, 12, 3, rgb("2b2d31"), 0.1)
+s.fill(112, 146, 6, 6, YELLOW, 0.05)
+MAST, ARM, HOSE, CLAMP = [104, 136, 6, 60], [112, 136, 12, 4], [112, 142, 12, 3], [112, 146, 6, 6]
+ship_bones, bones = bones, []
+mast = bone("mast", None, (-23, 0, -12))
+cube(mast, (-25, 0, -14), (-21, 104, -10), MAST)
+cube(mast, (-26.5, 0, -15.5), (-19.5, 3, -8.5), [0, 136, 16, 8])
+for i, (y, reach) in enumerate(((58, 9.5), (92, 9.5))):
+    arm = bone(f"arm_{i + 1}", "mast", (-23, y, -12))
+    bones[-1]["turn"] = [0, 27, 0]  # points at the middle of the ship
+    x0 = -21
+    cube(arm, (x0, y, -13.2), (x0 + reach, y + 2.4, -10.8), ARM)
+    cube(arm, (x0 + reach - 1.4, y - 1, -14), (x0 + reach, y + 3.4, -10), CLAMP)
+    hose = bone(f"hose_{i + 1}", f"arm_{i + 1}", (x0 + 1, y, -12))
+    cube(hose, (x0 + 0.4, y - 7, -12.6), (x0 + 1.6, y, -11.4), HOSE)
+    cube(hose, (x0 + 1.6, y - 7, -12.6), (x0 + 5, y - 5.8, -11.4), HOSE)
+gantry, bones = bones, ship_bones
 
 OUT.joinpath("textures/entity").mkdir(parents=True, exist_ok=True)
 OUT.joinpath("rigs").mkdir(parents=True, exist_ok=True)
@@ -161,4 +198,6 @@ s.save(OUT / "textures/entity/rocket_t1.png")
 rig = {"format_version": 1, "texture": "stellar_industries:textures/entity/rocket_t1.png", "texture_size": [W, H], "bones": bones}
 text = json.dumps(rig, indent=1)
 OUT.joinpath("rigs/rocket_t1.json").write_text(text + "\n")
+rig["bones"] = gantry
+OUT.joinpath("rigs/gantry_t1.json").write_text(json.dumps(rig, indent=1) + "\n")
 print(len(bones), "bones")

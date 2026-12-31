@@ -58,7 +58,7 @@ public final class RocketEntity extends Entity {
     /** Phase and ticks in one number, set when a phase begins. Onlookers count on from there by themselves. */
     private static final EntityDataAccessor<Integer> STAMP = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TO_MOON = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> BRIEF = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> PACE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> BASE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Float> BASE_LIFT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
 
@@ -111,7 +111,7 @@ public final class RocketEntity extends Entity {
     }
 
     public FlightTimes times() {
-        return entityData.get(BRIEF) ? FlightTimes.SHORT : FlightTimes.NORMAL;
+        return FlightTimes.pace(entityData.get(PACE));
     }
 
     public FlightPath path() {
@@ -135,9 +135,9 @@ public final class RocketEntity extends Entity {
         begin(FlightPhase.BOARDING, 0);
     }
 
-    /** For tests and for people who are in a hurry: every phase takes a fraction of its time. */
-    public void setBrief(boolean brief) {
-        entityData.set(BRIEF, brief);
+    /** See {@link FlightTimes#pace}. */
+    public void setPace(int pace) {
+        entityData.set(PACE, pace);
     }
 
     private void rememberPad(@Nullable Body here) {
@@ -171,7 +171,7 @@ public final class RocketEntity extends Entity {
     /** Something a person on board asked for. */
     public void act(ServerPlayer who, int what) {
         switch (what) {
-            case FlightPayloads.Act.LAUNCH -> launch(who);
+            case FlightPayloads.Act.LAUNCH, FlightPayloads.Act.LAUNCH_IN_FULL -> launch(who, what == FlightPayloads.Act.LAUNCH_IN_FULL);
             case FlightPayloads.Act.ABORT -> {
                 if (clock.phase() == FlightPhase.IGNITION) {
                     begin(FlightPhase.BOARDING, 0);
@@ -190,7 +190,7 @@ public final class RocketEntity extends Entity {
         }
     }
 
-    public boolean launch(@Nullable ServerPlayer who) {
+    public boolean launch(@Nullable ServerPlayer who, boolean inFull) {
         if (clock.phase() != FlightPhase.BOARDING || !(level() instanceof ServerLevel level) || Places.body(level.dimension()) == null) {
             return false;
         }
@@ -203,6 +203,14 @@ public final class RocketEntity extends Entity {
         }
         ServerLevel there = destination(level);
         arrivalSun = there == null ? 0 : there.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE);
+        if (entityData.get(PACE) != 2) {
+            Flights flights = Flights.of(level.getServer());
+            boolean known = !inFull && !getPassengers().isEmpty();
+            for (Entity e : getPassengers()) {
+                known &= !(e instanceof ServerPlayer p) || flights.hasFlown(p.getUUID(), path().destination());
+            }
+            setPace(known ? 1 : 0);
+        }
         begin(FlightPhase.IGNITION, 0);
         return true;
     }
@@ -375,6 +383,7 @@ public final class RocketEntity extends Entity {
             Set<UUID> aboard = new HashSet<>();
             getPassengers().forEach(e -> aboard.add(e.getUUID()));
             crew.removeAll(aboard);
+            aboard.forEach(id -> Flights.of(level.getServer()).hasLanded(id, here));
             Flights.of(level.getServer()).landedWithout(crew, level.dimension(), position().add(beside(0)));
             crew.clear();
         }
@@ -401,7 +410,7 @@ public final class RocketEntity extends Entity {
         }
         FlightPath path = path();
         ServerPlayNetworking.send(p, new FlightPayloads.State(getId(), path.origin().id(), path.destination().id(), clock.phase().ordinal(), clock.ticks(), rate,
-                entityData.get(BRIEF), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited > 5));
+                entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited > 5));
     }
 
     public boolean isCrew(UUID player) {
@@ -529,7 +538,7 @@ public final class RocketEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         data.define(STAMP, 0);
         data.define(TO_MOON, true);
-        data.define(BRIEF, false);
+        data.define(PACE, 0);
         data.define(BASE, BlockPos.ZERO);
         data.define(BASE_LIFT, 0f);
     }
@@ -554,7 +563,7 @@ public final class RocketEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         entityData.set(TO_MOON, in.getBooleanOr("to_moon", true));
-        entityData.set(BRIEF, in.getBooleanOr("brief", false));
+        entityData.set(PACE, in.getIntOr("pace", 0));
         setBase(in.getDoubleOr("base_x", getX()), in.getDoubleOr("base_y", getY()), in.getDoubleOr("base_z", getZ()));
         fuel = in.getFloatOr("fuel", 1);
         arrivalSun = in.getFloatOr("arrival_sun", 0);
@@ -574,7 +583,7 @@ public final class RocketEntity extends Entity {
         out.putString("phase", clock.phase().id());
         out.putInt("ticks", clock.ticks());
         out.putBoolean("to_moon", entityData.get(TO_MOON));
-        out.putBoolean("brief", entityData.get(BRIEF));
+        out.putInt("pace", entityData.get(PACE));
         out.putDouble("base_x", baseX);
         out.putDouble("base_y", baseY);
         out.putDouble("base_z", baseZ);

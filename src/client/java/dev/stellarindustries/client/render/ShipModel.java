@@ -3,6 +3,7 @@ package dev.stellarindustries.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.client.flight.ShipMotion;
 import dev.stellarindustries.core.anim.RigPose;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -12,6 +13,7 @@ import net.minecraft.resources.Identifier;
 public final class ShipModel {
     private static final Identifier ROCKET = StellarIndustries.id("rocket_t1");
     private static final Identifier CABIN = StellarIndustries.id("cabin_t1");
+    private static final Identifier GANTRY = StellarIndustries.id("gantry_t1");
     /** Height of the eyes of the person in the seat above the feet of the ship, in blocks. */
     public static final double EYE = 5.6;
 
@@ -25,8 +27,9 @@ public final class ShipModel {
      * @param air    0..1; in thin air the flame spreads out
      * @param time   ticks, for everything that flickers
      */
-    public static void submit(PoseStack stack, SubmitNodeCollector out, double legs, double squat, double thrust, double air, double time, int light) {
+    public static void submit(PoseStack stack, SubmitNodeCollector out, double legs, double squat, double thrust, double air, double time, int light, ShipMotion motion, float partial) {
         RigPose pose = new RigPose(RigFile.get(ROCKET));
+        motion.poseShip(pose, partial);
         float deployed = (float) legs, press = (float) squat;
         for (int i = 1; i <= 4; i++) {
             pose.turn("leg_" + i, 0, 0, 26 * deployed + 5 * press);
@@ -44,8 +47,18 @@ public final class ShipModel {
     }
 
     /** What the person in the seat sees of the ship. The origin of the stack is the eye. */
-    public static void submitCabin(PoseStack stack, SubmitNodeCollector out, int light) {
-        RigDraw.submit(stack, out, new RigPose(RigFile.get(CABIN)), light);
+    public static void submitCabin(PoseStack stack, SubmitNodeCollector out, int light, ShipMotion motion, float partial) {
+        RigPose pose = new RigPose(RigFile.get(CABIN));
+        motion.poseCabin(pose, partial);
+        RigDraw.submit(stack, out, pose, light);
+    }
+
+    /** The mast on the pad. The origin of the stack is the ground under the ship. */
+    public static void submitGantry(PoseStack stack, SubmitNodeCollector out, int light, ShipMotion motion, float partial) {
+        RigPose pose = new RigPose(RigFile.get(GANTRY));
+        if (motion.poseGantry(pose, partial)) {
+            RigDraw.submit(stack, out, pose, light);
+        }
     }
 
     /** Square shells of light, one inside the other, each made of a few pieces that flicker by themselves. */

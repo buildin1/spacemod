@@ -1,0 +1,5 @@
+{
+ "length": 40,
+ "bones": {"mast": {"shift": [[0,0,-106,0],[40,0,0,0,"back"]]}},
+ "cues": [[2,"sound","minecraft:block.piston.extend 0.6"],[36,"sound","minecraft:block.iron_trapdoor.close 0.6"]]
+}

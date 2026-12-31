@@ -1,6 +1,8 @@
 package dev.stellarindustries.client.ui;
 
 import dev.stellarindustries.core.flight.Body;
+import dev.stellarindustries.core.math.Ease;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Small things drawn from rectangles, so that they stay sharp at every size of the interface. */
@@ -10,6 +12,35 @@ final class Pixels {
 
     static int alpha(int rgb, double a) {
         return (int) Math.round(Math.clamp(a, 0, 1) * 255) << 24 | rgb & 0xFFFFFF;
+    }
+
+    /** The width of {@link #rolling}. */
+    static int rollingWidth(double value) {
+        int digits = Math.max(1, (int) Math.floor(Math.log10(Math.max(1, value))) + 1);
+        return digits * 6 + (digits - 1) / 3 * 3;
+    }
+
+    /** A number on small wheels, like the mileage of a car: a wheel turns on while the one to its right passes nine. */
+    static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha) {
+        value = Math.max(0, value);
+        int width = rollingWidth(value), at = x + width, c = alpha(rgb, alpha);
+        int digits = Math.max(1, (int) Math.floor(Math.log10(Math.max(1, value))) + 1);
+        g.enableScissor(x - 1, y - 1, x + width + 1, y + 9);
+        double place = 1;
+        for (int k = 0; k < digits; k++, place *= 10) {
+            if (k > 0 && k % 3 == 0) {
+                at -= 3;
+                g.text(font, ",", at + 1, y, c, false);
+            }
+            at -= 6;
+            double turned = value / place, part = turned - Math.floor(turned), step = k == 0 ? part : Math.max(0, part * place - place + 1);
+            int digit = (int) (Math.floor(turned) % 10), up = (int) Math.round(Ease.smooth(step) * 10);
+            g.text(font, String.valueOf(digit), at, y - up, c, false);
+            if (up > 0) {
+                g.text(font, String.valueOf((digit + 1) % 10), at, y + 10 - up, c, false);
+            }
+        }
+        g.disableScissor();
     }
 
     /** A round planet, lit from the upper left. {@code cells} is its radius in squares of {@code size} pixels. */

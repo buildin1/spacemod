@@ -41,6 +41,7 @@
   "flight.stellar_industries.verdict.too_heavy": "Too much cargo",
   "flight.stellar_industries.verdict.not_enough_fuel": "Not enough fuel",
   "flight.stellar_industries.landed": "Landed on the %s",
+  "scene.stellar_industries.skip": "Press any key to skip",
   "key.category.stellar_industries.main": "Stellar Industries",
   "key.stellar_industries.route_map": "Toggle route map (low performance mode)"
 }

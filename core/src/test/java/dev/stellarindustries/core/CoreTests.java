@@ -20,7 +20,7 @@ public final class CoreTests {
     }
 
     public static void main(String[] args) {
-        for (FlightTimes times : new FlightTimes[]{FlightTimes.NORMAL, FlightTimes.SHORT}) {
+        for (FlightTimes times : new FlightTimes[]{FlightTimes.NORMAL, FlightTimes.SEEN, FlightTimes.SHORT}) {
             flight(new FlightPath(Body.EARTH, Body.MOON, times));
             flight(new FlightPath(Body.MOON, Body.EARTH, times));
         }
@@ -30,6 +30,7 @@ public final class CoreTests {
         bodies();
         moon();
         rigs();
+        AnimTests.run();
         System.out.println("core: " + checks + " checks passed");
     }
 
@@ -49,7 +50,7 @@ public final class CoreTests {
                 check(sky.toOrigin() >= -1e-6 && sky.toDestination() >= -1e-6, "under the ground at " + at);
                 check(Math.abs(sky.originDir().length() - 1) < 1e-6 && Math.abs(sky.destinationDir().length() - 1) < 1e-6, "not a direction at " + at);
                 if (before != null) {
-                    double limit = path.times() == FlightTimes.SHORT ? 0.06 : 0.02;
+                    double limit = path.times() == FlightTimes.SHORT ? 0.06 : path.times() == FlightTimes.SEEN ? 0.035 : 0.02;
                     check(angle(before.originDir(), sky.originDir()) < limit, "the origin jumps at " + at + " by " + angle(before.originDir(), sky.originDir()));
                     check(angle(before.destinationDir(), sky.destinationDir()) < limit, "the destination jumps at " + at);
                     check(size(before.toOrigin(), path.origin(), sky.toOrigin()) < 0.35, "the origin changes size at " + at);
@@ -125,7 +126,7 @@ public final class CoreTests {
 
     /** The ship must not stop dead between two phases that follow each other without a pause. */
     private static void speed() {
-        for (FlightTimes times : new FlightTimes[]{FlightTimes.NORMAL, FlightTimes.SHORT}) {
+        for (FlightTimes times : new FlightTimes[]{FlightTimes.NORMAL, FlightTimes.SEEN, FlightTimes.SHORT}) {
             FlightPath path = new FlightPath(Body.EARTH, Body.MOON, times);
             double before = path.sky(FlightPhase.ASCENT, times.ascent()).toOrigin() - path.sky(FlightPhase.ASCENT, times.ascent() - 1).toOrigin();
             double after = path.sky(FlightPhase.ORBIT, 1).toOrigin() - path.sky(FlightPhase.ORBIT, 0).toOrigin();

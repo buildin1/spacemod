@@ -2,10 +2,14 @@ package dev.stellarindustries.test;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.client.anim.Body;
+import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.render.RigDraw;
 import dev.stellarindustries.client.render.SpaceSky;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.flight.Flights;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.registry.SIBlocks;
 import dev.stellarindustries.registry.SIEntities;
@@ -17,12 +21,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.function.Function;
 
 /** Flies to the Moon and back like a player, and looks at every tick whether the change of worlds could be noticed. */
 public final class ClientTests implements FabricClientGameTest {
@@ -52,6 +62,14 @@ public final class ClientTests implements FabricClientGameTest {
             context.getInput().lookAt(-45, -5);
             context.waitTicks(20);
             picture("pad");
+            world.getServer().runOnServer(server -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                RocketEntity rocket = p.level().getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(30)).getFirst();
+                p.teleportTo(rocket.getX() + 4.6, rocket.getY(), rocket.getZ() + 2.6);
+            });
+            context.getInput().lookAt(118, -8);
+            context.waitTicks(45);
+            picture("hatch");
             world.getServer().runOnServer(server -> board(server.getPlayerList().getPlayers().getFirst()));
             context.waitFor(c -> ClientFlight.get() != null && c.player.getVehicle() instanceof RocketEntity);
             context.waitTicks(20);
@@ -82,6 +100,15 @@ public final class ClientTests implements FabricClientGameTest {
             context.getInput().lookAt(135, 5);
             context.waitTicks(5);
             picture("moon_walk");
+            context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            context.getInput().holdKeyFor(o -> o.keyJump, 3);
+            context.waitTicks(12);
+            picture("moon_jump");
+            context.waitFor(c -> c.player.onGround(), 200);
+            context.waitTicks(2);
+            picture("moon_touch");
+            context.waitTicks(20);
+            context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
             tell(world);
             double y = context.computeOnClient(c -> c.player.getY());
             context.getInput().holdKeyFor(o -> o.keyJump, 3);
@@ -96,7 +123,7 @@ public final class ClientTests implements FabricClientGameTest {
             world.getServer().runOnServer(server -> {
                 ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
                 for (RocketEntity rocket : p.level().getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(20))) {
-                    rocket.setBrief(true);
+                    rocket.setPace(2);
                 }
                 board(p);
             });
@@ -107,7 +134,61 @@ public final class ClientTests implements FabricClientGameTest {
             check(context.computeOnClient(c -> c.level.dimension().equals(Level.OVERWORLD)), "not home");
             context.waitTicks(20);
             picture("home");
+            check(world.getServer().computeOnServer(server -> Flights.of(server).hasFlown(server.getPlayerList().getPlayers().getFirst().getUUID(), dev.stellarindustries.core.flight.Body.MOON)), "the trip was forgotten");
+            context.getInput().holdKeyFor(o -> o.keyShift, 5);
+            context.waitFor(c -> !c.player.isPassenger(), 60);
+            context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+            manyShips(world);
+            die(world, "fall", DamageSources::fall);
+            die(world, "freeze", DamageSources::freeze);
+            die(world, "suffocate", DamageSources::inWall);
+            die(world, "blast", s -> s.explosion(null, null));
+            die(world, "plain", DamageSources::generic);
         }
+    }
+
+    /** The scene must play, the buttons must come after it, and one must be able to go on. */
+    private void die(TestSingleplayerContext world, String name, Function<DamageSources, DamageSource> how) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            p.setGameMode(GameType.SURVIVAL);
+            p.hurtServer(p.level(), how.apply(p.damageSources()), 10_000);
+        });
+        context.waitFor(c -> c.gui.screen() instanceof DeathScreen, 40);
+        context.waitTicks(9);
+        check(context.computeOnClient(c -> DeathScene.playing()), "no scene for " + name);
+        String clip = context.computeOnClient(c -> Body.deathOf(c.player));
+        check(clip.equals("death/" + name), "the wrong scene: " + clip + " for " + name);
+        picture("death_" + name + "_1");
+        context.waitTicks(16);
+        picture("death_" + name + "_2");
+        if (name.equals("plain")) {
+            context.runOnClient(c -> check(DeathScene.skip() && !DeathScene.playing(), "cannot be skipped"));
+        }
+        context.waitFor(c -> !DeathScene.playing(), 120);
+        context.waitTicks(3);
+        picture("death_" + name + "_3");
+        context.runOnClient(c -> c.player.respawn());
+        context.waitFor(c -> c.player != null && !c.player.isDeadOrDying() && c.gui.screen() == null, 200);
+        context.waitTicks(30);
+        check(context.computeOnClient(c -> c.options.getCameraType() == CameraType.FIRST_PERSON), "the camera did not go back");
+    }
+
+    /** What thirty ships cost this side of the graphics card. */
+    private void manyShips(TestSingleplayerContext world) {
+        double micros = context.computeOnClient(c -> {
+            long best = Long.MAX_VALUE;
+            for (int i = 0; i < 60; i++) {
+                long t = System.nanoTime();
+                for (int k = 0; k < 30; k++) {
+                    RigDraw.measure(StellarIndustries.id("rocket_t1"));
+                }
+                best = Math.min(best, System.nanoTime() - t);
+            }
+            return best / 1000.0;
+        });
+        StellarIndustries.LOGGER.info("RIGS thirty ships take " + Math.round(micros) + " microseconds a frame");
+        check(micros < 4000, "thirty ships take too long");
     }
 
     private void tell(TestSingleplayerContext world) {

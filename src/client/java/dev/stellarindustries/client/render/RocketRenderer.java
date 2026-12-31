@@ -2,6 +2,7 @@ package dev.stellarindustries.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.ShipMotion;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.flight.RocketEntity;
@@ -25,8 +26,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRenderer.State> {
     public static final class State extends EntityRenderState {
-        double legs, squat, thrust, air, time;
+        double legs, squat, thrust, air, time, height;
         boolean own;
+        float partial;
+        ShipMotion motion;
+        int groundLight;
     }
 
     public RocketRenderer(EntityRendererProvider.Context context) {
@@ -63,6 +67,10 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         state.time = state.ageInTicks;
         state.air = air(rocket.level(), height);
         state.lightCoords = light(rocket.level(), rocket.base(), height);
+        state.groundLight = light(rocket.level(), rocket.base(), 0);
+        state.height = height;
+        state.partial = partial;
+        state.motion = ShipMotion.of(rocket);
     }
 
     static double air(Level level, double height) {
@@ -82,7 +90,11 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
     @Override
     public void submit(State state, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
         if (!state.own) {
-            ShipModel.submit(stack, out, state.legs, state.squat, state.thrust, state.air, state.time, state.lightCoords);
+            ShipModel.submit(stack, out, state.legs, state.squat, state.thrust, state.air, state.time, state.lightCoords, state.motion, state.partial);
+            stack.pushPose();
+            stack.translate(0, -state.height, 0);
+            ShipModel.submitGantry(stack, out, state.groundLight, state.motion, state.partial);
+            stack.popPose();
         }
         super.submit(state, stack, out, camera);
     }
@@ -104,10 +116,17 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         stack.translate(at.x, at.y, at.z);
         if (camera.isFirstPerson) {
             stack.translate(0, ShipModel.EYE, 0);
-            ShipModel.submitCabin(stack, context.submitNodeCollector(), light);
+            ShipModel.submitCabin(stack, context.submitNodeCollector(), light, flight.motion(), partial);
         } else {
-            ShipModel.submit(stack, context.submitNodeCollector(), flight.legs(partial), flight.squat(partial), flight.thrust(partial), height > 1e5 ? 0 : air(game.level, height), flight.age() + partial, light);
+            ShipModel.submit(stack, context.submitNodeCollector(), flight.legs(partial), flight.squat(partial), flight.thrust(partial), height > 1e5 ? 0 : air(game.level, height), flight.age() + partial, light, flight.motion(), partial);
         }
         stack.popPose();
+        if (flight.placed() && height < 400) {
+            Vec3 ground = flight.base().subtract(camera.pos);
+            stack.pushPose();
+            stack.translate(ground.x, ground.y, ground.z);
+            ShipModel.submitGantry(stack, context.submitNodeCollector(), light(game.level, flight.base(), 0), flight.motion(), partial);
+            stack.popPose();
+        }
     }
 }

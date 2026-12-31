@@ -1,9 +1,11 @@
 package dev.stellarindustries.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ShipCamera;
 import dev.stellarindustries.client.render.SpaceSky;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,6 +49,13 @@ public abstract class CameraMixin {
             if (detached) {
                 move(-(view.blocked() ? getMaxZoom(ShipCamera.DISTANCE) : ShipCamera.DISTANCE), 0, 0);
             }
+            return;
+        }
+        DeathScene.View scene = entity == Minecraft.getInstance().player ? DeathScene.view(partial) : null;
+        if (scene != null) {
+            setRotation(scene.yaw(), scene.pitch());
+            setPosition(scene.middle());
+            move(-getMaxZoom(scene.distance()), 0, 0);
         }
     }
 

@@ -41,6 +41,7 @@
   "flight.stellar_industries.verdict.too_heavy": "载重太大",
   "flight.stellar_industries.verdict.not_enough_fuel": "燃料不够",
   "flight.stellar_industries.landed": "已降落在%s",
+  "scene.stellar_industries.skip": "按任意键跳过",
   "key.category.stellar_industries.main": "星际工业",
   "key.stellar_industries.route_map": "切换航线图（低性能模式）"
 }

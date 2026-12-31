@@ -22,8 +22,22 @@ public final class RigDraw {
     public static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light) {
         Rig rig = pose.rig();
         Matrix4f[] at = place(pose);
-        Identifier texture = Identifier.parse(rig.texture());
-        out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(texture), (entry, buffer) -> {
+        out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(Identifier.parse(rig.texture())), (entry, buffer) -> write(rig, at, entry, buffer, light));
+    }
+
+    /** For tests: all the work for one model but handing it to the graphics card. */
+    public static void measure(Identifier model) {
+        RigPose pose = new RigPose(RigFile.get(model));
+        for (Rig.Bone bone : pose.rig().bones()) {
+            pose.turn(bone.name(), 5, 3, 1);
+        }
+        try (ByteBufferBuilder memory = ByteBufferBuilder.exactlySized(1 << 20)) {
+            write(pose.rig(), place(pose), new PoseStack().last(), new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY), 0);
+        }
+    }
+
+    private static void write(Rig rig, Matrix4f[] at, PoseStack.Pose entry, VertexConsumer buffer, int light) {
+        {
             Vector3f p = new Vector3f(), n = new Vector3f();
             List<Rig.Bone> bones = rig.bones();
             for (int i = 0; i < bones.size(); i++) {
@@ -35,7 +49,7 @@ public final class RigDraw {
                     }
                 }
             }
-        });
+        }
     }
 
     private static void vertex(PoseStack.Pose entry, VertexConsumer buffer, Vector3f p, float u, float v, int light, Vector3f n) {

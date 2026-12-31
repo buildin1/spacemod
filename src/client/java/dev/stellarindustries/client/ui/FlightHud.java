@@ -1,6 +1,9 @@
 package dev.stellarindustries.client.ui;
 
+import dev.stellarindustries.client.anim.ClipFile;
+import dev.stellarindustries.client.anim.Cues;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.core.anim.Playhead;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.RocketSpec;
@@ -18,6 +21,7 @@ import java.util.Locale;
 public final class FlightHud implements HudElement {
     private static final int PANEL = 0x0C131C, EDGE = 0x4FC3E8, TEXT = 0xE6EEF4, QUIET = 0x8FA3B3, WARM = 0xFFB347, BAD = 0xFF6B57, GOOD = 0x7CE0A0;
     private static final String KEY = "flight.stellar_industries.";
+    private final Playhead strip = new Playhead(ClipFile.get("ui/flight_strip"));
     private double shown;
 
     @Override
@@ -29,8 +33,10 @@ public final class FlightHud implements HudElement {
         double step = delta.getRealtimeDeltaTicks() / 9.0;
         shown = Math.clamp(shown + (on ? step : -1), 0, 1);
         if (!on) {
+            strip.seek(0);
             return;
         }
+        strip.advance(delta.getRealtimeDeltaTicks(), cue -> Cues.play(cue, game.player));
         float partial = delta.getGameTimeDeltaPartialTick(false);
         if (RouteMap.covers()) {
             RouteMap.draw(g, flight, partial);
@@ -40,11 +46,14 @@ public final class FlightHud implements HudElement {
     }
 
     private void strip(GuiGraphicsExtractor g, Font font, ClientFlight flight, float partial) {
-        double in = Ease.smoother(shown);
-        int w = Math.min(280, g.guiWidth() - 24), h = 38, x = (g.guiWidth() - w) / 2, y = (int) Math.round(6 - (1 - in) * 50);
-        g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * in));
-        g.fill(x, y + h - 1, x + w, y + h, Pixels.alpha(EDGE, 0.55 * in));
-        corners(g, x, y, w, h, in);
+        int full = Math.min(280, g.guiWidth() - 24), h = 38, w = Math.round(full * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
+        double panel = part("panel", 1), in = part("text", 1);
+        g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * panel));
+        g.fill(x, y + h - 1, x + w, y + h, Pixels.alpha(EDGE, 0.55 * panel));
+        corners(g, x, y, w, h, part("corners", 1));
+        if (in < 0.03) {
+            return;
+        }
         FlightPath path = flight.path();
         FlightPhase phase = flight.phase();
         double n = flight.ticks(partial), progress = phase == FlightPhase.ARRIVAL ? 1 : path.progress(phase, n);
@@ -69,10 +78,13 @@ public final class FlightHud implements HudElement {
         int row = y + 25;
         Component name = Component.translatable(KEY + "phase." + phase.id());
         g.text(font, name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
-        String big = phase.where() == FlightPhase.Where.SPACE || phase == FlightPhase.APPROACH ? null : metres(flight, partial);
-        Component middle = big != null ? Component.translatable(KEY + "height").append(" ").append(Component.translatable(KEY + "m", big))
-                : Component.translatable(KEY + "left").append(" ").append(kilometres(path.remaining(phase, n)));
-        g.centeredText(font, middle, x + w / 2, row, Pixels.alpha(TEXT, in));
+        boolean far = phase.where() == FlightPhase.Where.SPACE || phase == FlightPhase.APPROACH;
+        double number = far ? path.remaining(phase, n) : FlightPath.kilometres(path.climb(phase, n)) * 1000;
+        Component before = Component.translatable(KEY + (far ? "left" : "height")), unit = Component.translatable(KEY + (far ? "km" : "m"), "");
+        int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + (w - all3) / 2;
+        g.text(font, before, mx, row, Pixels.alpha(QUIET, in), false);
+        Pixels.rolling(g, font, number, mx + font.width(before) + 4, row, TEXT, in);
+        g.text(font, unit, mx + all3 - font.width(unit), row, Pixels.alpha(TEXT, in), false);
         Component fuel = Component.translatable(KEY + "fuel");
         int bar = 36, fx = x + w - 8 - bar;
         g.text(font, fuel, fx - 4 - font.width(fuel), row, Pixels.alpha(QUIET, in), false);
@@ -92,8 +104,8 @@ public final class FlightHud implements HudElement {
         }
     }
 
-    private static String metres(ClientFlight flight, float partial) {
-        return String.format(Locale.ROOT, "%,d", Math.round(FlightPath.kilometres(flight.path().climb(flight.phase(), flight.ticks(partial))) * 1000));
+    private float part(String name, float otherwise) {
+        return strip.clip().value(name, strip.time(1), otherwise);
     }
 
     static Component kilometres(double km) {

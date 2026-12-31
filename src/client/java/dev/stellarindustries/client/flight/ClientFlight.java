@@ -1,5 +1,6 @@
 package dev.stellarindustries.client.flight;
 
+import dev.stellarindustries.client.anim.Seen;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightClock;
 import dev.stellarindustries.core.flight.FlightPath;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -46,6 +48,7 @@ public final class ClientFlight {
     private float shake;
     private float shakeBefore;
     private int age;
+    private @Nullable Entity seat;
 
     private ClientFlight() {
     }
@@ -80,7 +83,7 @@ public final class ClientFlight {
         Minecraft game = Minecraft.getInstance();
         boolean fresh = path == null;
         ship = s.ship();
-        FlightTimes times = s.brief() ? FlightTimes.SHORT : FlightTimes.NORMAL;
+        FlightTimes times = FlightTimes.pace(s.pace());
         if (path == null || !path.origin().id().equals(s.origin()) || !path.destination().id().equals(s.destination()) || path.times() != times) {
             path = new FlightPath(Body.byId(s.origin()), Body.byId(s.destination()), times);
         }
@@ -174,6 +177,11 @@ public final class ClientFlight {
             send(FlightPayloads.Act.SEES_GROUND);
         }
         Exhaust.tick(this, game);
+        if (aboard) {
+            seat = game.player.getVehicle();
+        } else if (seat != null) { // between two worlds
+            motion().step(seat, thrust(0), shake, fuel);
+        }
         return true;
     }
 
@@ -195,7 +203,7 @@ public final class ClientFlight {
         FlightPhase phase = clock.phase();
         if (phase == FlightPhase.BOARDING && jump) {
             if (++held == HOLD) {
-                send(FlightPayloads.Act.LAUNCH);
+                send(Seen.shortens() ? FlightPayloads.Act.LAUNCH : FlightPayloads.Act.LAUNCH_IN_FULL);
             }
         } else {
             held = 0;
@@ -253,6 +261,10 @@ public final class ClientFlight {
             return 1e6;
         }
         return path.climb(clock.phase(), ticks(partial));
+    }
+
+    public ShipMotion motion() {
+        return ShipMotion.of(seat != null ? seat : Minecraft.getInstance().player);
     }
 
     public boolean placed() {

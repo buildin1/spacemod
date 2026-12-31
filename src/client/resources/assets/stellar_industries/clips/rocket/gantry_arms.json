@@ -1,0 +1,8 @@
+{
+ "length": 36,
+ "bones": {
+  "arm_1": {"turn": [[0,0,0,0],[4,0,-4,0],[30,0,-118,0,"smoother"]]},
+  "arm_2": {"turn": [[4,0,0,0],[8,0,-4,0],[36,0,-118,0,"smoother"]]}
+ },
+ "cues": [[2,"sound","minecraft:block.piston.contract 0.7"],[8,"sound","minecraft:block.piston.contract 0.6"]]
+}

@@ -1,0 +1,11 @@
+{
+ "length": 22,
+ "values": {
+  "drop": [[0,-46],[12,0,"back"]],
+  "open": [[2,0.12],[14,1,"smoother"]],
+  "panel": [[0,0],[8,1]],
+  "corners": [[6,0],[14,1]],
+  "text": [[12,0],[22,1]]
+ },
+ "cues": [[1,"sound","minecraft:block.copper_bulb.turn_on 1.4"]]
+}

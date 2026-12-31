@@ -1,7 +1,11 @@
 package dev.stellarindustries.client;
 
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.client.anim.Body;
+import dev.stellarindustries.client.anim.ClipFile;
+import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.ShipMotion;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.client.render.RocketRenderer;
 import dev.stellarindustries.client.ui.FlightHud;
@@ -20,6 +24,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 
 import java.util.List;
 
@@ -43,10 +48,22 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
             RouteMap.tick();
             ClientFlight.tick(game);
+            if (game.level != null && !game.isPaused()) {
+                for (Entity e : game.level.entitiesForRendering()) {
+                    if (e instanceof RocketEntity ship) {
+                        ShipMotion.tick(ship);
+                    }
+                }
+                ShipMotion.cleanUp();
+            }
+            Body.tickAll(game);
+            DeathScene.tick(game);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, game) -> {
             ClientFlight.forget();
             RigFile.forgetAll();
+            ClipFile.forgetAll();
+            ShipMotion.forgetAll();
         });
     }
 }
