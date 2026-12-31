@@ -108,7 +108,13 @@ public final class FromNothingTests {
         h.assertTrue(dug.getOrDefault(Items.RAW_IRON, 0) <= 110 && dug.getOrDefault(item("stellar_industries:raw_aluminum"), 0) <= 110, "the first trip costs too much: " + told(dug));
         // and doing it
         List<Doing> all = new ArrayList<>();
-        steps.forEach(s -> doing(all, s));
+        List<String> names = new ArrayList<>();
+        steps.forEach(s -> {
+            doing(all, s);
+            while (names.size() < all.size()) {
+                names.add(s.way.id.toString());
+            }
+        });
         rocket(all);
         bottles(all);
         int[] at = {0};
@@ -129,7 +135,7 @@ public final class FromNothingTests {
             }
         });
         h.succeedWhen(() -> {
-            String now = at[0] < steps.size() ? steps.get(at[0]).way.id + "" : "the end";
+            String now = at[0] < names.size() ? names.get(at[0]) : "the end";
             h.assertTrue(at[0] >= all.size(), "still at " + at[0] + " of " + all.size() + ", " + now);
             StellarIndustries.LOGGER.info("MACHINE from nothing: done after {} ticks, {} coal burnt for power", h.getTick(), coalBurnt);
             h.findOneEntity(SIEntities.ROCKET).discard();
@@ -298,12 +304,12 @@ public final class FromNothingTests {
                             m[0].setItem(i, new ItemStack(s.in.get(i).getKey(), s.in.get(i).getValue() * n));
                         }
                     }, () -> {
-                        if (m[0].type.id.equals("hand_press") && h.getTick() % 12 == 0) {
-                            h.useBlock(PLACES.get("hand_press"), h.makeMockPlayer(GameType.SURVIVAL));
-                        }
                         int slot = m[0].slot(MachineType.Role.OUTPUT);
                         ItemStack out = m[0].getItem(slot);
                         if (!out.is(s.way.out) || out.getCount() < n * s.way.count) {
+                            if (m[0].type.id.equals("hand_press") && h.getTick() % 12 == 0) {
+                                h.useBlock(PLACES.get("hand_press"), h.makeMockPlayer(GameType.SURVIVAL));
+                            }
                             return false;
                         }
                         have.merge(s.way.out, out.getCount(), Integer::sum);
