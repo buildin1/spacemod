@@ -15,9 +15,13 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.resources.Identifier;
+
+import java.util.List;
 
 public final class StellarIndustriesClient implements ClientModInitializer {
     @Override
@@ -25,6 +29,14 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.ROCKET, RocketRenderer::new);
         LevelRenderEvents.COLLECT_SUBMITS.register(RocketRenderer::submitOwn);
         HudElementRegistry.addLast(StellarIndustries.id("flight"), new FlightHud());
+        for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
+                VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
+            HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
+                if (ClientFlight.flying() == null) {
+                    usual.extractRenderState(g);
+                }
+            });
+        }
         KeyMappingHelper.registerKeyMapping(RouteMap.KEY);
         RocketEntity.clientClock = ClientFlight::clockOf;
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));

@@ -73,6 +73,7 @@ public final class ClientTests implements FabricClientGameTest {
             fly(FlightPhase.ARRIVAL, false);
             context.waitFor(c -> ClientFlight.get() == null || ClientFlight.get().phase() == FlightPhase.BOARDING, 200);
             check(context.computeOnClient(c -> c.level.dimension().equals(Places.MOON)), "not on the Moon");
+            tell(world);
             picture("moon_landed");
             context.getInput().holdKeyFor(o -> o.keyShift, 5);
             context.waitFor(c -> !c.player.isPassenger(), 60);
@@ -81,8 +82,9 @@ public final class ClientTests implements FabricClientGameTest {
             context.getInput().lookAt(135, 5);
             context.waitTicks(5);
             picture("moon_walk");
-            context.getInput().holdKeyFor(o -> o.keyJump, 3);
+            tell(world);
             double y = context.computeOnClient(c -> c.player.getY());
+            context.getInput().holdKeyFor(o -> o.keyJump, 3);
             double top = y;
             for (int i = 0; i < 40; i++) {
                 context.waitTick();
@@ -116,7 +118,8 @@ public final class ClientTests implements FabricClientGameTest {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             ServerLevel l = p.level();
             return l.dimension().identifier() + " player " + p.position() + " on " + p.getVehicle() + ", chunk there " + l.getChunkSource().hasChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4)
-                    + ", chunks " + l.gatherChunkSourceStats() + ", flight " + (p.getVehicle() instanceof RocketEntity r ? r.phase() + " " + r.clock().ticks() : "none") + ", tick " + server.getAverageTickTimeNanos() / 1_000_000 + " ms";
+                    + ", chunks " + l.gatherChunkSourceStats() + ", flight " + (p.getVehicle() instanceof RocketEntity r ? r.phase() + " " + r.clock().ticks() : "none") + ", tick " + server.getAverageTickTimeNanos() / 1_000_000 + " ms, ground " + l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ())
+                    + ", block below " + l.getBlockState(p.blockPosition().below());
         }));
     }
 

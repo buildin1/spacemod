@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SkyRenderer.class)
 public abstract class SkyRendererMixin {
-    @Inject(method = "prepare", at = @At("TAIL"))
+    @Inject(method = "prepare", at = @At("HEAD"))
     private void stellar_industries$prepare(SkyRenderState state, CallbackInfo ci) {
         SpaceSky.prepare(state);
     }
