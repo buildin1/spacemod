@@ -26,7 +26,7 @@ jobs:
         run: ./gradlew build --console=plain --stacktrace
       - uses: actions/upload-artifact@v5
         with:
-          name: spacemod-jar
+          name: stellar-industries-jar
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

@@ -1,7 +1,7 @@
-package dev.spacemod.test;
+package dev.stellarindustries.test;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import dev.spacemod.SpaceMod;
+import dev.stellarindustries.StellarIndustries;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public final class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
-        SpaceMod.LOGGER.info("BACKEND {}", context.computeOnClient(c -> String.valueOf(RenderSystem.getDevice())));
+        StellarIndustries.LOGGER.info("BACKEND " + context.computeOnClient(c -> RenderSystem.getDevice().getDeviceInfo().toString()));
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientLevel().waitForChunksRender();
             context.takeScreenshot("world");
