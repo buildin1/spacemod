@@ -5,7 +5,9 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": "minecraft:survives_explosion",
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
           "name": "stellar_industries:moon_rock"
         }
       ],
