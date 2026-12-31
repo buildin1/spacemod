@@ -28,8 +28,9 @@ public final class SIItems {
     static {
         for (String name : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data",
                 "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite",
-                "raw_aluminum", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_ingot", "lead_nugget", "lead_plate",
-                "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate")) {
+                "raw_aluminum", "aluminum_dust", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_dust", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_dust", "lead_ingot", "lead_nugget", "lead_plate",
+                "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate",
+                "iron_dust", "copper_dust", "gold_dust")) {
             register(name, Item::new, new Item.Properties());
         }
     }
