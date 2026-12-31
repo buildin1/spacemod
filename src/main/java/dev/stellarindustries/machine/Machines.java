@@ -110,7 +110,7 @@ public final class Machines {
         private @Nullable Job find(MachineEntity m, ServerLevel level) {
             MachineRecipe.Input input = m.input();
             if (m.type.recipes != null) {
-                RecipeHolder<MachineRecipe> held = level.recipeAccess().getRecipeFor(m.type.recipes.type, input, level).orElse(null);
+                RecipeHolder<MachineRecipe> held = best(m.type.recipes, input, level);
                 if (held != null) {
                     MachineRecipe r = held.value();
                     return new Job(held.id(), byHand ? 5 * HandPress.PULL : r.ticks(), r.energy() == 0 ? 0 : Math.max(1, r.energy() / r.ticks()), r.results().stream().map(o -> o.item().create()).toList(), r);
@@ -128,6 +128,22 @@ public final class Machines {
                 }
             }
             return null;
+        }
+
+        /** Of all that could be made of what is there, the one that uses the most kinds of it: plates with a torch are not just plates. */
+        private static @Nullable RecipeHolder<MachineRecipe> best(MachineRecipe.Kind kind, MachineRecipe.Input input, ServerLevel level) {
+            RecipeHolder<MachineRecipe> best = null;
+            for (RecipeHolder<?> held : level.recipeAccess().getRecipes()) {
+                if (held.value() instanceof MachineRecipe r && r.getType() == kind.type && r.matches(input, level) && (best == null || kinds(r) > kinds(best.value()))) {
+                    @SuppressWarnings("unchecked") RecipeHolder<MachineRecipe> h = (RecipeHolder<MachineRecipe>) held;
+                    best = h;
+                }
+            }
+            return best;
+        }
+
+        private static int kinds(MachineRecipe r) {
+            return r.items().size() + r.liquids().size();
         }
 
         protected boolean fits(MachineEntity m, Job job) {

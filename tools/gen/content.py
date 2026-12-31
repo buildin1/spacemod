@@ -193,7 +193,7 @@ machine("electrolysis", "oxygen", 20, 800, fluids=[("minecraft:water", 20)], flu
 machine("assembly", "rocket_nose_t1", 200, 4000, [("aluminum_plate", 6), ("minecraft:redstone_torch", 1)], [("rocket_nose_t1", 1)])
 machine("assembly", "rocket_hull_t1", 400, 8000, [("aluminum_plate", 12), ("steel_plate", 6)], [("rocket_hull_t1", 1)])
 machine("assembly", "rocket_engine_t1", 400, 8000, [("steel_plate", 6), ("valve", 2), ("minecraft:flint_and_steel", 1), ("flight_data", 1)], [("rocket_engine_t1", 1)])
-machine("assembly", "basic_fins", 160, 3200, [("aluminum_plate", 4)], [("basic_fins", 1)])
+machine("assembly", "basic_fins", 160, 3200, [("aluminum_plate", 4), ("minecraft:iron_nugget", 4)], [("basic_fins", 1)])
 machine("assembly", "landing_legs", 200, 4000, [("steel_plate", 4), ("motor", 1)], [("landing_legs", 1)])
 machine("assembly", "rocket_t1", 600, 18000, [("rocket_nose_t1", 1), ("rocket_hull_t1", 1), ("rocket_engine_t1", 1), ("basic_fins", 1), ("landing_legs", 1)], [("rocket_t1", 1)])
 
