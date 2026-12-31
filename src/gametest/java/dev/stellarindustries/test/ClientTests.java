@@ -148,6 +148,9 @@ public final class ClientTests implements FabricClientGameTest {
             check(s.phase != null, "the flight was lost");
             check(s.screen == null || !s.phase.flying(), "a screen came up: " + s.screen);
             if (lastNanos != 0) {
+                if (now - lastNanos > 200_000_000) {
+                    StellarIndustries.LOGGER.info("SLOW tick of " + (now - lastNanos) / 1_000_000 + " ms in " + s.phase + " at " + s.ticks);
+                }
                 slowest = Math.max(slowest, now - lastNanos);
             }
             if (level != null && s.level != level) {

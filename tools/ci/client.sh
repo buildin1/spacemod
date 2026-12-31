@@ -17,7 +17,7 @@ fi
 xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' ./gradlew runClientGameTest --console=plain --stacktrace 2>&1 | tee build/client.log | grep -vE '^\s*$|DEBUG'
 result=${PIPESTATUS[0]}
 echo "== summary"
-grep -hE 'BACKEND|PHASE|WORLD|JUMP|CLIENT |SERVER |AssertionError|Exception|ERROR' build/client.log | grep -vE 'narrator|Narrator|flite|Realms|OpenAL|SoundSystem' | cut -c1-600 | head -80
+grep -hE 'BACKEND|PHASE|WORLD|SLOW|JUMP|CLIENT |SERVER |AssertionError|Exception|ERROR' build/client.log | grep -vE 'narrator|Narrator|flite|Realms|OpenAL|SoundSystem' | cut -c1-600 | head -80
 grep -q "BACKEND.*$backend" <(tr 'A-Z' 'a-z' < build/client.log) || true
 font=$(ls /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 2>/dev/null)
 shots=$(ls -tr "$run"/screenshots/*.png 2>/dev/null)

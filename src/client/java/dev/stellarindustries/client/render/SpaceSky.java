@@ -46,6 +46,9 @@ public final class SpaceSky {
     /** Blocks above the ground between which clouds or dust close over the ground, and open again below the ship. */
     private static final double CLOSED = 440, OPEN = 760;
 
+    /** Which side of a body lies under the pad: on Earth a coast, on the Moon the edge of a dark sea. */
+    private static final Quaternionf EARTH_FACE = new Quaternionf(0.2f, -0.19f, -0.76f, -0.59f).normalize(), MOON_FACE = new Quaternionf(0.78f, 0, 0.1f, 0.62f).normalize();
+
     private static @Nullable MappableRingBuffer buffer;
     private static boolean lite;
     private static boolean warm;
@@ -212,9 +215,12 @@ public final class SpaceSky {
         }
         body(0, near, nearDir, nearKm, stars - home(near));
         body(3, far, farDir, farKm, stars - home(far));
+        double ground = h > CLOSED + 20 ? 0 : Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 / 1000.0;
+        values[4].w = (float) ground;
         double a = Math.toRadians(sun);
         values[6].set((float) -Math.sin(a), (float) Math.cos(a), 0, 1);
-        turn(values[7], stars);
+        Quaternionf q = turned(stars);
+        values[7].set(q.x, q.y, q.z, q.w);
         double density = near == Body.EARTH ? Math.exp(-nearKm / 9) : 0;
         values[8].set(state.skyColor.x(), state.skyColor.y(), state.skyColor.z(), (float) (level.dimension().equals(Level.OVERWORLD) ? density : 0));
         double cover = h > 1e5 ? 0 : 1 - Ease.smooth(Ease.ramp(CLOSED + 20, OPEN, h));
@@ -230,14 +236,15 @@ public final class SpaceSky {
         double[] seen = body.seen(km);
         values[at].set((float) dir.x(), (float) dir.y(), (float) dir.z(), (float) seen[0]);
         values[at + 1].set((float) seen[1], (float) body.atmosphere(), body == Body.MOON ? 1 : 0, (float) km);
-        turn(values[at + 2], turned);
+        Quaternionf q = turned(turned);
+        (body == Body.MOON ? MOON_FACE : EARTH_FACE).mul(q, q);
+        values[at + 2].set(q.x, q.y, q.z, q.w);
     }
 
     /** The rotation from the world back to something that has been turned around the axis of the flip. */
-    private static void turn(Vector4f out, double angle) {
+    private static Quaternionf turned(double angle) {
         Vec axis = FlightPath.flipAxis();
-        Quaternionf q = new Quaternionf().rotationAxis((float) -angle, (float) axis.x(), (float) axis.y(), (float) axis.z());
-        out.set(q.x, q.y, q.z, q.w);
+        return new Quaternionf().rotationAxis((float) -angle, (float) axis.x(), (float) axis.y(), (float) axis.z());
     }
 
     /** True when the game's own sky cannot be seen any more, so that it need not be drawn. */

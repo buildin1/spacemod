@@ -9,7 +9,7 @@ layout(std140) uniform SpaceSky {
     vec4 BodyAInfo;  // 1 - (radius / distance)^2, atmosphere, 0 Earth or 1 Moon, kilometres above its ground
     vec4 BodyATurn;  // quaternion from the world to the body
     vec4 BodyB;
-    vec4 BodyBInfo;
+    vec4 BodyBInfo;  // the same, but last: how far the real ground reaches, in kilometres; 0 when none is drawn
     vec4 BodyBTurn;
     vec4 Sun;        // direction, brightness
     vec4 StarTurn;   // quaternion from the world to the stars
@@ -84,9 +84,9 @@ vec3 stars(vec3 dir) {
         vec3 p = dir * cells;
         vec3 cell = floor(p);
         vec3 h = hash3(cell + 71.0 * float(layer));
-        if (h.x > 0.16) continue;
+        if (h.x > 0.11) continue;
         vec3 at = normalize(cell + 0.25 + 0.5 * hash3(cell + 5.7));
-        float size = max(Look.z * (0.55 + 0.75 * h.z * h.z), 0.0005);
+        float size = max(Look.z * (0.45 + 0.75 * h.z * h.z), 0.0004);
         vec3 off = abs(dir - at);
         float inside = 1.0 - smoothstep(size * 0.8, size * 1.2, max(off.x, max(off.y, off.z)));
         float bright = (0.16 + 1.0 * h.z * h.z * h.z) / (1.0 + 0.6 * float(layer));
@@ -104,9 +104,11 @@ vec3 stars(vec3 dir) {
     return sum;
 }
 
-vec3 earth(vec3 n, float night) {
-    float land = fbm(n * 2.1 + 4.2, OCTAVES);
-    float dry = fbm(n * 3.3 + 11.0, 3);
+vec3 earth(vec3 n, float detail) {
+    float near = smoothstep(100.0, 500.0, detail);
+    float fine = near > 0.0 ? (fbm(n * 34.0 + 1.7, 4) - 0.47) * near : 0.0;
+    float land = fbm(n * 2.1 + 4.2, OCTAVES) + 0.10 * fine;
+    float dry = fbm(n * 3.3 + 11.0, 3) + 0.35 * fine;
     float cold = abs(n.y) + 0.16 * (land - 0.45);
     vec3 c;
     if (cold > 0.86) c = vec3(0.90, 0.94, 0.98);
@@ -115,7 +117,8 @@ vec3 earth(vec3 n, float night) {
     else if (land > 0.66) c = vec3(0.45, 0.43, 0.42);
     else if (dry > 0.55 && cold < 0.5) c = vec3(0.70, 0.57, 0.33);
     else c = mix(vec3(0.20, 0.40, 0.13), vec3(0.12, 0.27, 0.12), smoothstep(0.35, 0.6, dry));
-    return c;
+    float grain = hash1(floor(n * detail)) - 0.5;
+    return c * (1.0 + (land < 0.485 ? 0.10 : 0.26) * grain * near + (land < 0.485 ? 0.25 : 0.9) * fine);
 }
 
 // Craters of one size. x: light and dark by the direction to the Sun, y: dust thrown out around them.
@@ -194,7 +197,7 @@ vec3 body(vec3 behind, vec3 ray, vec4 place, vec4 info, vec4 turned, bool neares
         c *= mix(0.016, 1.0 + relief * 0.9, light);
     } else {
         light = smoothstep(-0.10, 0.28, lit);
-        c = earth(n, 1.0 - light);
+        c = earth(n, perFace);
         float wet = step(c.r + 0.02, c.b) * step(c.g, c.b);
         float glint = pow(max(dot(reflect(-Sun.xyz, normal), -ray), 0.0), 26.0);
         c += wet * glint * vec3(0.9, 0.85, 0.7) * 0.5;
@@ -213,7 +216,19 @@ vec3 body(vec3 behind, vec3 ray, vec4 place, vec4 info, vec4 turned, bool neares
     if (nearest) {
         // low down, clouds or dust hide the ground, and air lies between it and the eye
         float far = 1.0 - exp(-t / max(1.0 - r, 1e-7) * 0.35 * Air.w);
-        c = mix(c, Haze.rgb, clamp(max(Haze.w, far * Air.w), 0.0, 1.0));
+        // Around the real ground the colour is even, so that no seam shows. Further out there is something to see.
+        float away = info.w * length(ray - place.xyz * along) / max(along, 0.02);
+        float even = BodyBInfo.w > 0.0 ? 1.0 - smoothstep(1.1, 3.2, away / BodyBInfo.w) : 0.0;
+        if (moonLike) {
+            c = mix(c, Haze.rgb, Haze.w * even);
+        } else {
+            vec3 side = normalize(cross(place.xyz, vec3(0.0, 0.0, 1.0)));
+            vec2 at = vec2(dot(ray, side), dot(ray, cross(place.xyz, side))) / max(along, 0.02) * info.w;
+            float puff = fbm(vec3(at * 1.3, Look.y * 0.004), OCTAVES);
+            float small = 1.0 - smoothstep(12.0, 60.0, away);
+            vec3 deck = Haze.rgb * mix(0.80, 1.16, smoothstep(0.30, 0.68, mix(0.5, puff, small)));
+            c = mix(c, mix(deck, Haze.rgb, even), clamp(max(Haze.w, far * Air.w), 0.0, 1.0));
+        }
     }
     // one soft pixel at the edge
     float edge = smoothstep(0.0, 2.5 * Look.z * sqrt(max(cut, 1e-12)) + 1e-9, cut);
@@ -222,7 +237,8 @@ vec3 body(vec3 behind, vec3 ray, vec4 place, vec4 info, vec4 turned, bool neares
 
 void main() {
     vec3 ray = normalize(worldRay);
-    vec3 c = stars(turn(StarTurn, ray)) * (1.0 - Air.w);
+    float day = max(Air.r, max(Air.g, Air.b)) * Air.w; // stars show in thin air, and at night
+    vec3 c = stars(turn(StarTurn, ray)) * (1.0 - smoothstep(0.0, 0.12, day));
     // the Sun: a square like the game's own, with a wide glow
     float toSun = dot(ray, Sun.xyz);
     if (toSun > 0.0) {

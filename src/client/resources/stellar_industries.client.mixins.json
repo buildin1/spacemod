@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.stellarindustries.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CameraMixin", "ClientPacketListenerMixin", "FogRendererMixin", "SkyRendererMixin"],
+  "client": ["CameraMixin", "ClientPacketListenerMixin", "FogRendererMixin", "GameRendererMixin", "SkyRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
