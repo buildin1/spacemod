@@ -16,15 +16,20 @@ final class Pixels {
 
     /** The width of {@link #rolling}. */
     static int rollingWidth(double value) {
-        int digits = Math.max(1, (int) Math.floor(Math.log10(Math.max(1, value))) + 1);
+        int digits = wheels(value);
         return digits * 6 + (digits - 1) / 3 * 3;
+    }
+
+    /** One more in time for the next power of ten, still blank then. */
+    private static int wheels(double value) {
+        return (int) Math.floor(Math.log10(Math.floor(Math.max(0, value)) + 1) + 1e-9) + 1;
     }
 
     /** A number on small wheels, like the mileage of a car: a wheel turns on while the one to its right passes nine. */
     static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha) {
         value = Math.max(0, value);
         int width = rollingWidth(value), at = x + width, c = alpha(rgb, alpha);
-        int digits = Math.max(1, (int) Math.floor(Math.log10(Math.max(1, value))) + 1);
+        int digits = wheels(value);
         g.enableScissor(x - 1, y - 1, x + width + 1, y + 9);
         double place = 1;
         for (int k = 0; k < digits; k++, place *= 10) {
@@ -35,7 +40,9 @@ final class Pixels {
             at -= 6;
             double turned = value / place, part = turned - Math.floor(turned), step = k == 0 ? part : Math.max(0, part * place - place + 1);
             int digit = (int) (Math.floor(turned) % 10), up = (int) Math.round(Ease.smooth(step) * 10);
-            g.text(font, String.valueOf(digit), at, y - up, c, false);
+            if (k == 0 || turned >= 1) {
+                g.text(font, String.valueOf(digit), at, y - up, c, false);
+            }
             if (up > 0) {
                 g.text(font, String.valueOf((digit + 1) % 10), at, y + 10 - up, c, false);
             }

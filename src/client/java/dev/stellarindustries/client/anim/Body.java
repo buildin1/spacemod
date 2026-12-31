@@ -79,8 +79,7 @@ public final class Body {
                 dead = true;
                 Clip clip = ClipFile.get(deathOf(p));
                 boolean own = p == Minecraft.getInstance().player && DeathScene.wanted();
-                // everybody else is taken out of the world one second after dying
-                mixer.play(clip, 2).speed(own ? Seen.speed(deathOf(p)) : clip.length() / 19);
+                mixer.play(clip, 2).speed(own ? Seen.speed(deathOf(p)) : 1);
                 if (own) {
                     DeathScene.start(p, mixer.now());
                 }

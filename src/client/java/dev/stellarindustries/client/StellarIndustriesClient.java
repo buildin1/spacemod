@@ -37,7 +37,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
             HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
-                if (ClientFlight.flying() == null) {
+                if (ClientFlight.flying() == null && !DeathScene.playing()) {
                     usual.extractRenderState(g);
                 }
             });

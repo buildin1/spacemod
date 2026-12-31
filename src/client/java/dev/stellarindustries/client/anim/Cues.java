@@ -1,6 +1,7 @@
 package dev.stellarindustries.client.anim;
 
 import dev.stellarindustries.core.anim.Clip;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +24,7 @@ public final class Cues {
                 case "snow" -> ParticleTypes.SNOWFLAKE;
                 case "smoke" -> ParticleTypes.LARGE_SMOKE;
                 case "spark" -> ParticleTypes.LAVA;
+                case "dust" -> new BlockParticleOption(ParticleTypes.BLOCK, at.level().getBlockState(at.getOnPos()));
                 default -> ParticleTypes.CLOUD;
             };
             RandomSource r = at.getRandom();

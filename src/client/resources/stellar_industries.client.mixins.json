@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.stellarindustries.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AvatarRendererMixin", "CameraMixin", "ClientPacketListenerMixin", "DeathScreenMixin", "FogRendererMixin", "GameRendererMixin", "HumanoidModelMixin", "SkyRendererMixin"],
+  "client": ["AvatarRendererMixin", "CameraMixin", "ClientPacketListenerMixin", "DeathScreenMixin", "FogRendererMixin", "GameRendererMixin", "HumanoidModelMixin", "LocalPlayerMixin", "SkyRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
