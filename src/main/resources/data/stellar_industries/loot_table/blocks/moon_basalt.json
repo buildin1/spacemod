@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": "minecraft:survives_explosion",
+          "name": "stellar_industries:moon_basalt"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "stellar_industries:blocks/moon_basalt"
+}

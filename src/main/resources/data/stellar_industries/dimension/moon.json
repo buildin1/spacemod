@@ -1,0 +1,7 @@
+{
+  "type": "stellar_industries:moon",
+  "generator": {
+    "type": "stellar_industries:moon",
+    "biome": "stellar_industries:moon_plains"
+  }
+}

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "spacemod_test",
+  "id": "stellar_industries_test",
   "version": "1.0.0",
-  "name": "Space mod tests",
+  "name": "Stellar Industries tests",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.spacemod.test.ServerTests"],
-    "fabric-client-gametest": ["dev.spacemod.test.ClientTests"]
+    "fabric-gametest": ["dev.stellarindustries.test.ServerTests"],
+    "fabric-client-gametest": ["dev.stellarindustries.test.ClientTests"]
   },
-  "depends": { "spacemod": "*" }
+  "depends": { "stellar_industries": "*" }
 }

@@ -12,7 +12,7 @@ sourceSets.main.java.srcDir 'core/src/main/java'
 loom {
     splitEnvironmentSourceSets()
     mods {
-        "spacemod" {
+        "stellar_industries" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
@@ -22,9 +22,10 @@ loom {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "spacemod_test"
+        modId = "stellar_industries_test"
         enableGameTests = true
         enableClientGameTests = true
+        clearRunDirectory = false // the options file in it chooses the graphics backend
     }
 }
 

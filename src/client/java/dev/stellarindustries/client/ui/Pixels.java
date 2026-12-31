@@ -1,0 +1,60 @@
+package dev.stellarindustries.client.ui;
+
+import dev.stellarindustries.core.flight.Body;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+/** Small things drawn from rectangles, so that they stay sharp at every size of the interface. */
+final class Pixels {
+    private Pixels() {
+    }
+
+    static int alpha(int rgb, double a) {
+        return (int) Math.round(Math.clamp(a, 0, 1) * 255) << 24 | rgb & 0xFFFFFF;
+    }
+
+    /** A round planet, lit from the upper left. {@code cells} is its radius in squares of {@code size} pixels. */
+    static void planet(GuiGraphicsExtractor g, int cx, int cy, int cells, int size, Body body, double alpha) {
+        for (int y = -cells; y < cells; y++) {
+            double half = Math.sqrt(cells * cells - (y + 0.5) * (y + 0.5));
+            int from = (int) -Math.round(half), to = -from, start = from, last = 0;
+            for (int x = from; x <= to; x++) {
+                int c = x == to ? 0 : colour(body, (x + 0.5) / cells, (y + 0.5) / cells);
+                if (x == from) {
+                    last = c;
+                } else if (c != last || x == to) {
+                    g.fill(cx + start * size, cy + y * size, cx + x * size, cy + (y + 1) * size, alpha(last, alpha));
+                    start = x;
+                    last = c;
+                }
+            }
+        }
+    }
+
+    private static int colour(Body body, double x, double y) {
+        double z = Math.sqrt(Math.max(0, 1 - x * x - y * y)), light = -0.5 * x - 0.55 * y + 0.67 * z;
+        double a = Math.sin(x * 5.1 + 1.3) * Math.cos(y * 4.3 - 0.6) + 0.55 * Math.sin(x * 9.7 - y * 7.9) + 0.3 * Math.sin(y * 15 + x * 6);
+        int shade = light > 0.55 ? 3 : light > 0.2 ? 2 : light > -0.1 ? 1 : 0;
+        if (body == Body.MOON) {
+            int[] sea = {0x23252B, 0x4D4F56, 0x6C6E74, 0x808186}, high = {0x34363B, 0x74767A, 0xA6A6A5, 0xC9C8C4};
+            return a > 0.45 ? sea[shade] : high[shade];
+        }
+        int[] water = {0x0A1530, 0x14376B, 0x2563A8, 0x3F8AD0}, land = {0x10231A, 0x24552F, 0x3F8244, 0x62A857}, ice = {0x3A4250, 0x8894A6, 0xC6D2DE, 0xF2F7FB};
+        return Math.abs(y) > 0.84 ? ice[shade] : a > 0.35 ? land[shade] : water[shade];
+    }
+
+    /** The rocket seen from the side, nose along one of 16 directions, 7 pixels long. */
+    static void ship(GuiGraphicsExtractor g, double x, double y, double angle, int size, double thrust, double alpha) {
+        double c = Math.cos(angle), s = Math.sin(angle);
+        for (int i = -5; i <= 3; i++) {
+            if (i < -3 && (thrust < 0.05 || i == -5 && thrust < 0.5)) {
+                continue;
+            }
+            int wide = i == 3 ? 0 : i == -3 || i == -2 ? 2 : i < -3 ? 0 : 1;
+            for (int j = -wide; j <= wide; j++) {
+                int rgb = i < -3 ? (i == -4 ? 0xFFD35A : 0xFF8A2A) : i >= 2 || Math.abs(j) == 2 ? 0xE0692F : i == 1 && j == 0 ? 0x62BEE0 : 0xE8ECEF;
+                int px = (int) Math.round(x + (i * c - j * s) * size), py = (int) Math.round(y + (i * s + j * c) * size);
+                g.fill(px, py, px + size, py + size, alpha(rgb, alpha));
+            }
+        }
+    }
+}

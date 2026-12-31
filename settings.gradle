@@ -9,5 +9,5 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'spacemod'
+rootProject.name = 'stellar-industries'
 include 'core'

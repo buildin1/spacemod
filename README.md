@@ -1,12 +1,12 @@
-# 太空模组 · Space mod
+# 星际工业 · Stellar Industries
 
 [中文](#中文) · [English](#english)
 
 ## 中文
 
-太空模组是一个面向 Minecraft 26.4.1（Fabric）的真实太空模组。自己造火箭，一路飞过太空再着陆，中间没有加载界面。
+星际工业是一个面向 Minecraft 26.4.1（Fabric）的真实太空模组。自己造火箭，一路飞过太空再着陆，中间没有加载界面。
 
-**现在处于早期开发，还不能玩。** 名字还没定，`spacemod` 是临时编号。
+**现在处于早期开发，还不能玩。**
 
 ### 先做什么
 1. 地球到月球的无缝往返飞行。画面有两种：沉浸画面，以及给低配电脑用的二维航线图。
@@ -33,9 +33,9 @@
 
 ## English
 
-Space mod is a realistic space mod for Minecraft 26.4.1 on Fabric. You build a rocket, fly it through space and land, with no loading screen on the way.
+Stellar Industries is a realistic space mod for Minecraft 26.4.1 on Fabric. You build a rocket, fly it through space and land, with no loading screen on the way.
 
-**This is early development and there is nothing to play yet.** The name is not settled and the id `spacemod` is temporary.
+**This is early development and there is nothing to play yet.**
 
 ### What comes first
 1. A seamless flight from Earth to the Moon and back, with an immersive view and a flat route map for weak computers.

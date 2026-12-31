@@ -1,0 +1,13 @@
+{
+  "type": "stellar_industries:space",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "stellar_industries:space",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}
