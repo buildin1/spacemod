@@ -112,7 +112,7 @@ public final class ClientTests implements FabricClientGameTest {
 
     private void tell(TestSingleplayerContext world) {
         StellarIndustries.LOGGER.info("CLIENT " + context.computeOnClient(c -> c.level.dimension().identifier() + " player " + c.player.position() + " on " + c.player.getVehicle() + ", chunk there "
-                + c.level.getChunkSource().hasChunk(c.player.getBlockX() >> 4, c.player.getBlockZ() >> 4) + ", chunks " + c.level.gatherChunkSourceStats() + ", camera " + c.gameRenderer.mainCamera().position()
+                + c.level.getChunkSource().hasChunk(c.player.getBlockX() >> 4, c.player.getBlockZ() >> 4) + ", chunks " + c.level.getChunkSource().gatherStats() + ", camera " + c.gameRenderer.mainCamera().position()
                 + ", screen " + c.gui.screen() + ", " + look(c)));
         StellarIndustries.LOGGER.info("SERVER " + world.getServer().computeOnServer(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
