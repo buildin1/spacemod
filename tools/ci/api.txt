@@ -1,0 +1,17 @@
+com/mojang/blaze3d
+net/minecraft/client
+net/minecraft/server/level
+net/minecraft/server/players
+net/minecraft/server/network
+net/minecraft/server/MinecraftServer.java
+net/minecraft/network/protocol/game
+net/minecraft/network/codec
+net/minecraft/world/entity
+net/minecraft/world/level
+net/minecraft/world/item
+net/minecraft/world/inventory
+net/minecraft/world/attribute
+net/minecraft/world/phys
+net/minecraft/core
+net/minecraft/util
+assets/minecraft/shaders

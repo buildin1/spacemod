@@ -1,0 +1,14 @@
+plugins { id 'java' }
+
+// Plain Java with no Minecraft in it, so its tests run in seconds: ./gradlew :core:check
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+// The tests are a plain main() and need no library, so they also run with nothing but a JDK (tools/core-test.sh).
+def coreTest = tasks.register('coreTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.spacemod.core.CoreTests'
+}
+tasks.named('check') { dependsOn coreTest }

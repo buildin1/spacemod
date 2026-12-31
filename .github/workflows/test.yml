@@ -1,0 +1,44 @@
+name: test
+# Every push outside main is only tested. Nothing here ever touches main.
+# Tags in the commit message: [client] also drives a real client on both graphics backends and keeps pictures,
+# [api] prints game sources for the developer, [release] publishes a pre-release if every test passed.
+on:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Nothing that must not be published
+        run: tools/ci/guard.sh
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build, core tests and server tests
+        run: ./gradlew build --console=plain --stacktrace
+      - uses: actions/upload-artifact@v5
+        with:
+          name: spacemod-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          retention-days: 30
+
+  api:
+    if: contains(github.event.head_commit.message, '[api]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: bash tools/ci/sources.sh
