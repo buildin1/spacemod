@@ -259,6 +259,13 @@ public final class RocketEntity extends Entity {
             there.getChunkSource().addTicketWithRadius(Flights.LANDING_TICKET, middle, LANDING_CHUNKS + 2);
         }
         FlightPhase phase = clock.phase();
+        if (phase == FlightPhase.ASCENT && clock.ticks() % 40 == 0) { // and the piece of space it passes through
+            ServerLevel space = level.getServer().getLevel(Places.SPACE);
+            if (space != null) {
+                Vec3 slot = slot();
+                space.getChunkSource().addTicketWithRadius(Flights.LANDING_TICKET, new ChunkPos(Mth.floor(slot.x) >> 4, Mth.floor(slot.z) >> 4), 3);
+            }
+        }
         if (phase != FlightPhase.CRUISE && phase != FlightPhase.APPROACH) {
             return true;
         }
@@ -277,6 +284,12 @@ public final class RocketEntity extends Entity {
             }
         }
         return true;
+    }
+
+    /** Every ship has a place of its own in space, far from all others. */
+    private Vec3 slot() {
+        long h = getUUID().getLeastSignificantBits();
+        return new Vec3(((h & 1023) - 512) * 256 + 0.5, 128, ((h >>> 10 & 1023) - 512) * 256 + 0.5);
     }
 
     private int[] landingSite(ServerLevel there) {
@@ -315,9 +328,8 @@ public final class RocketEntity extends Entity {
             case ORBIT -> {
                 ServerLevel space = level.getServer().getLevel(Places.SPACE);
                 if (space != null && space != level) {
-                    long h = getUUID().getLeastSignificantBits();
-                    double x = ((h & 1023) - 512) * 256 + 0.5, z = ((h >>> 10 & 1023) - 512) * 256 + 0.5;
-                    return moveTo(space, x, 128, z);
+                    Vec3 slot = slot();
+                    return moveTo(space, slot.x, slot.y, slot.z);
                 }
             }
             case APPROACH -> {

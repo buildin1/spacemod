@@ -87,7 +87,7 @@ public final class MoonGenerator extends ChunkGenerator {
             for (int z = 0; z < 16; z++) {
                 int top = terrain.height(x0 + x, z0 + z);
                 long h = terrain.hash(x0 + x, z0 + z, 9);
-                boolean sea = terrain.sea(x0 + x, z0 + z) > 0.35 + 0.3 * ((h & 255) / 255.0);
+                boolean sea = terrain.sea(x0 + x, z0 + z) > 0.47 + 0.06 * ((h & 255) / 255.0);
                 int soft = 3 + (int) ((h >>> 9) & 1);
                 for (int y = MoonTerrain.MIN_Y; y <= top; y++) {
                     int deep = top - y;
