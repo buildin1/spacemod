@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
 /**
  * What a rocket can do. The one rule every tier follows, ours and those of addons.

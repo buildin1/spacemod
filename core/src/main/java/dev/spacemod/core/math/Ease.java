@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.math;
+package dev.spacemod.core.math;
 
 /** Curves with no sudden start or stop. Every input is clamped to 0..1. */
 public final class Ease {

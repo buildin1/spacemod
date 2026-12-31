@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=$(mktemp -d)
 javac -Xlint:all -d "$out" $(find core/src -name '*.java')
-java -cp "$out" dev.stellarindustries.core.CoreTests
+java -cp "$out" dev.spacemod.core.CoreTests

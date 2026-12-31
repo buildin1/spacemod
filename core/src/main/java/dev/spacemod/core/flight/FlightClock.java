@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
 /**
  * Phase and time of one flight. The server owns one; a client keeps its own and lets the server correct it.

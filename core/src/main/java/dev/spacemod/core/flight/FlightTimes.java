@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
 /** How many ticks each phase takes. Twenty ticks are one second. */
 public record FlightTimes(int ignition, int ascent, int orbit, int cruise, int approach, int landing, int arrival) {

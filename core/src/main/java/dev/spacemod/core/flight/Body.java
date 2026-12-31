@@ -1,6 +1,6 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
-import dev.stellarindustries.core.math.Vec;
+import dev.spacemod.core.math.Vec;
 
 /**
  * A place one can fly to.

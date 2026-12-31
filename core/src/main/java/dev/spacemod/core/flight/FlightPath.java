@@ -1,7 +1,7 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
-import dev.stellarindustries.core.math.Ease;
-import dev.stellarindustries.core.math.Vec;
+import dev.spacemod.core.math.Ease;
+import dev.spacemod.core.math.Vec;
 
 /**
  * Where the ship is and what the sky looks like at every moment of a flight.

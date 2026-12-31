@@ -1,12 +1,12 @@
-package dev.stellarindustries.core;
+package dev.spacemod.core;
 
-import dev.stellarindustries.core.flight.Body;
-import dev.stellarindustries.core.flight.FlightClock;
-import dev.stellarindustries.core.flight.FlightPath;
-import dev.stellarindustries.core.flight.FlightPhase;
-import dev.stellarindustries.core.flight.FlightTimes;
-import dev.stellarindustries.core.flight.RocketSpec;
-import dev.stellarindustries.core.math.Vec;
+import dev.spacemod.core.flight.Body;
+import dev.spacemod.core.flight.FlightClock;
+import dev.spacemod.core.flight.FlightPath;
+import dev.spacemod.core.flight.FlightPhase;
+import dev.spacemod.core.flight.FlightTimes;
+import dev.spacemod.core.flight.RocketSpec;
+import dev.spacemod.core.math.Vec;
 
 /** Runs every test of core/. A failed check throws. */
 public final class CoreTests {

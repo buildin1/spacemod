@@ -9,7 +9,7 @@ tasks.withType(JavaCompile).configureEach {
 // The tests are a plain main() and need no library, so they also run with nothing but a JDK (tools/core-test.sh).
 def coreTest = tasks.register('coreTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.stellarindustries.core.CoreTests'
+    mainClass = 'dev.spacemod.core.CoreTests'
 }
 tasks.named('test') { enabled = false }
 tasks.named('check') { dependsOn coreTest }

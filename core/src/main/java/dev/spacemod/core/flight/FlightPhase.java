@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.flight;
+package dev.spacemod.core.flight;
 
 /** The eight parts of a flight, in order. A flight only ever moves forward, except that ignition can be aborted. */
 public enum FlightPhase {

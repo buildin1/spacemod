@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "stellar_industries",
+  "id": "spacemod",
   "version": "${version}",
-  "name": "Stellar Industries",
+  "name": "Space mod",
   "description": "A realistic space mod: fly a real rocket to the Moon without loading screens. Early development.",
   "authors": ["buildin1"],
   "contributors": ["Team Galacticraft (Galacticraft 5, MIT)"],
-  "contact": { "sources": "https://github.com/buildin1/stellar-industries" },
+  "contact": { "sources": "https://github.com/buildin1/spacemod" },
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.stellarindustries.StellarIndustries"],
-    "client": ["dev.stellarindustries.client.StellarIndustriesClient"]
+    "main": ["dev.spacemod.SpaceMod"],
+    "client": ["dev.spacemod.client.SpaceModClient"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

@@ -1,4 +1,4 @@
-package dev.stellarindustries.core.math;
+package dev.spacemod.core.math;
 
 /** A small immutable vector of doubles, because space needs more digits than a float has. */
 public record Vec(double x, double y, double z) {
