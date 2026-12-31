@@ -29,6 +29,11 @@ public final class Places {
         return level.equals(MOON) ? 0.17 : level.equals(SPACE) ? 0 : 1;
     }
 
+    /** No air at all, so nobody breathes there without help. */
+    public static boolean airless(ResourceKey<Level> level) {
+        return level.equals(MOON) || level.equals(SPACE);
+    }
+
     /** The height at which the ground lies on average, for drawing it beyond the last chunk. */
     public static int groundLevel(ResourceKey<Level> level) {
         return level.equals(MOON) ? MoonTerrain.LEVEL : 63;

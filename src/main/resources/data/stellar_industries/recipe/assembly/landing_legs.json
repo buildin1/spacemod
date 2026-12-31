@@ -1,0 +1,19 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:motor"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:landing_legs"
+    }
+  ],
+  "energy": 4000,
+  "ticks": 200
+}

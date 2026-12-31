@@ -31,6 +31,7 @@ public final class CoreTests {
         moon();
         rigs();
         AnimTests.run();
+        MachineTests.run();
         System.out.println("core: " + checks + " checks passed");
     }
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stellar_industries:block/battery_box"
+    },
+    "facing=east": {
+      "model": "stellar_industries:block/battery_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stellar_industries:block/battery_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellar_industries:block/battery_box",
+      "y": 270
+    }
+  }
+}

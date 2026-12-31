@@ -1,0 +1,26 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:steel_plate",
+      "count": 6
+    },
+    {
+      "item": "stellar_industries:valve",
+      "count": 2
+    },
+    {
+      "item": "minecraft:flint_and_steel"
+    },
+    {
+      "item": "stellar_industries:flight_data"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:rocket_engine_t1"
+    }
+  ],
+  "energy": 8000,
+  "ticks": 400
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stellar_industries:block/coal_generator"
+    },
+    "facing=east": {
+      "model": "stellar_industries:block/coal_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stellar_industries:block/coal_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellar_industries:block/coal_generator",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "N": "stellar_industries:tin_nugget",
+    "S": "stellar_industries:steel_plate"
+  },
+  "pattern": [
+    " N ",
+    "NSN",
+    " N "
+  ],
+  "result": {
+    "id": "stellar_industries:valve",
+    "count": 2
+  }
+}

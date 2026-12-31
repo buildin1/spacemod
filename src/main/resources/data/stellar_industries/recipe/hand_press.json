@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:cobblestone"
+  },
+  "pattern": [
+    "III",
+    " I ",
+    "CCC"
+  ],
+  "result": {
+    "id": "stellar_industries:hand_press"
+  }
+}

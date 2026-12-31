@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "F": "stellar_industries:filter",
+    "C": "stellar_industries:basic_chip"
+  },
+  "pattern": [
+    "AFA",
+    "ACA",
+    "AFA"
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_sealer"
+  }
+}

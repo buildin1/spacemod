@@ -1,0 +1,16 @@
+{
+  "type": "stellar_industries:heating",
+  "ingredients": [
+    {
+      "item": "stellar_industries:silica",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:silicon_wafer"
+    }
+  ],
+  "energy": 2560,
+  "ticks": 160
+}

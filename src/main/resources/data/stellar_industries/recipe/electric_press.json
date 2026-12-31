@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "M": "stellar_industries:motor",
+    "H": "stellar_industries:hand_press"
+  },
+  "pattern": [
+    "IMI",
+    "IHI",
+    "III"
+  ],
+  "result": {
+    "id": "stellar_industries:electric_press"
+  }
+}

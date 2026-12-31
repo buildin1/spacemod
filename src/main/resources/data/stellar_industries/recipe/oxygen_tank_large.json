@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "O": "stellar_industries:oxygen_tank_medium",
+    "T": "stellar_industries:titanium_plate"
+  },
+  "pattern": [
+    " O ",
+    "TOT",
+    " T "
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_tank_large"
+  }
+}

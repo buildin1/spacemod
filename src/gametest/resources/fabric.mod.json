@@ -6,7 +6,7 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.stellarindustries.test.ServerTests"],
+    "fabric-gametest": ["dev.stellarindustries.test.ServerTests", "dev.stellarindustries.test.MachineTests"],
     "fabric-client-gametest": ["dev.stellarindustries.test.ClientTests"]
   },
   "depends": { "stellar_industries": "*" }

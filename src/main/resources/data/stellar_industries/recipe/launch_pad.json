@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "T": "minecraft:stone"
+  },
+  "pattern": [
+    "SSS",
+    "TTT"
+  ],
+  "result": {
+    "id": "stellar_industries:launch_pad",
+    "count": 3
+  }
+}

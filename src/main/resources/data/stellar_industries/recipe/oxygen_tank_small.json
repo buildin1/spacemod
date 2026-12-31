@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "V": "stellar_industries:valve",
+    "T": "stellar_industries:tin_plate"
+  },
+  "pattern": [
+    " V ",
+    "T T",
+    "TTT"
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_tank_small"
+  }
+}

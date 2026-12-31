@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stellar_industries:block/oxygen_collector"
+    },
+    "facing=east": {
+      "model": "stellar_industries:block/oxygen_collector",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stellar_industries:block/oxygen_collector",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellar_industries:block/oxygen_collector",
+      "y": 270
+    }
+  }
+}

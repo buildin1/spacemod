@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "V": "stellar_industries:valve",
+    "M": "stellar_industries:motor"
+  },
+  "pattern": [
+    "AVA",
+    "AMA",
+    "AAA"
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_compressor"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "stellar_industries:solar_cell",
+    "A": "stellar_industries:aluminum_plate"
+  },
+  "pattern": [
+    "CCC",
+    "AAA"
+  ],
+  "result": {
+    "id": "stellar_industries:solar_panel"
+  }
+}

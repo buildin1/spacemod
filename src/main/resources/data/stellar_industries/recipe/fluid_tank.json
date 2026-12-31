@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "L": "stellar_industries:pressure_glass_lens"
+  },
+  "pattern": [
+    "SLS",
+    "L L",
+    "SLS"
+  ],
+  "result": {
+    "id": "stellar_industries:fluid_tank"
+  }
+}

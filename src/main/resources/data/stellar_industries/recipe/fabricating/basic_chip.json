@@ -1,0 +1,22 @@
+{
+  "type": "stellar_industries:fabricating",
+  "ingredients": [
+    {
+      "item": "stellar_industries:silicon_wafer"
+    },
+    {
+      "item": "stellar_industries:tin_ingot"
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:basic_chip"
+    }
+  ],
+  "energy": 5760,
+  "ticks": 240
+}

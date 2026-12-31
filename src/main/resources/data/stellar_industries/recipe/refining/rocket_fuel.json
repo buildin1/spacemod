@@ -1,0 +1,17 @@
+{
+  "type": "stellar_industries:refining",
+  "fluids": [
+    {
+      "fluid": "stellar_industries:crude_oil",
+      "mb": 50
+    }
+  ],
+  "fluid_results": [
+    {
+      "fluid": "stellar_industries:rocket_fuel",
+      "mb": 40
+    }
+  ],
+  "energy": 600,
+  "ticks": 20
+}

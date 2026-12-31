@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " S ",
+    "CRC",
+    " S "
+  ],
+  "result": {
+    "id": "stellar_industries:motor"
+  }
+}

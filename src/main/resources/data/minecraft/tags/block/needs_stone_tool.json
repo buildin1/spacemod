@@ -1,0 +1,10 @@
+{
+  "values": [
+    "stellar_industries:bauxite_ore",
+    "stellar_industries:deepslate_bauxite_ore",
+    "stellar_industries:cassiterite_ore",
+    "stellar_industries:deepslate_cassiterite_ore",
+    "stellar_industries:galena_ore",
+    "stellar_industries:deepslate_galena_ore"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "stellar_industries:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:gravel"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:sand"
+    },
+    {
+      "id": "minecraft:flint",
+      "chance": 0.25
+    }
+  ],
+  "energy": 2400,
+  "ticks": 120
+}

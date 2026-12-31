@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "V": "stellar_industries:valve",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "SVS",
+    "CCC",
+    "SVS"
+  ],
+  "result": {
+    "id": "stellar_industries:refinery"
+  }
+}

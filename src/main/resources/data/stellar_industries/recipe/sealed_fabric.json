@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "#minecraft:wool",
+    "N": "stellar_industries:aluminum_nugget",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": [
+    "WNW",
+    "NSN",
+    "WNW"
+  ],
+  "result": {
+    "id": "stellar_industries:sealed_fabric",
+    "count": 2
+  }
+}

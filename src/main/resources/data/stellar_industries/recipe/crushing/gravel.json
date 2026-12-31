@@ -1,0 +1,15 @@
+{
+  "type": "stellar_industries:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:gravel"
+    }
+  ],
+  "energy": 2400,
+  "ticks": 120
+}

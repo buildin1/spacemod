@@ -1,0 +1,15 @@
+{
+  "type": "stellar_industries:pressing",
+  "ingredients": [
+    {
+      "item": "stellar_industries:aluminum_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:aluminum_plate"
+    }
+  ],
+  "energy": 2000,
+  "ticks": 100
+}

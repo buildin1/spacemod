@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "V": "stellar_industries:valve",
+    "B": "stellar_industries:battery"
+  },
+  "pattern": [
+    "AVA",
+    "BAB",
+    "AVA"
+  ],
+  "result": {
+    "id": "stellar_industries:electrolyzer"
+  }
+}

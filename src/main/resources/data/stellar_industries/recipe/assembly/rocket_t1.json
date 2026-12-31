@@ -1,0 +1,27 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:rocket_nose_t1"
+    },
+    {
+      "item": "stellar_industries:rocket_hull_t1"
+    },
+    {
+      "item": "stellar_industries:rocket_engine_t1"
+    },
+    {
+      "item": "stellar_industries:basic_fins"
+    },
+    {
+      "item": "stellar_industries:landing_legs"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:rocket_t1"
+    }
+  ],
+  "energy": 18000,
+  "ticks": 600
+}

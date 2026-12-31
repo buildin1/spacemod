@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "C": "minecraft:copper_block",
+    "E": "stellar_industries:electric_furnace"
+  },
+  "pattern": [
+    "SCS",
+    "CEC",
+    "SSS"
+  ],
+  "result": {
+    "id": "stellar_industries:arc_furnace"
+  }
+}

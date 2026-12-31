@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "T": "stellar_industries:tin_plate"
+  },
+  "pattern": [
+    "TTT",
+    "   ",
+    "TTT"
+  ],
+  "result": {
+    "id": "stellar_industries:fluid_pipe",
+    "count": 6
+  }
+}

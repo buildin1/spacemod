@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "minecraft:redstone",
+    "T": "stellar_industries:tin_plate",
+    "L": "stellar_industries:lead_ingot"
+  },
+  "pattern": [
+    " R ",
+    "TLT",
+    "TLT"
+  ],
+  "result": {
+    "id": "stellar_industries:battery"
+  }
+}

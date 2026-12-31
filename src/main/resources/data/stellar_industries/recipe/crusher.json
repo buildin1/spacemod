@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:steel_plate",
+    "F": "minecraft:flint",
+    "M": "stellar_industries:motor"
+  },
+  "pattern": [
+    "S S",
+    "FMF",
+    "SSS"
+  ],
+  "result": {
+    "id": "stellar_industries:crusher"
+  }
+}

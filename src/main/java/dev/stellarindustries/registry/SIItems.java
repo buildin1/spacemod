@@ -1,8 +1,10 @@
 package dev.stellarindustries.registry;
 
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.air.BottleItem;
 import dev.stellarindustries.flight.RocketItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -11,10 +13,26 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
+/** Every item that is not just a block. */
 public final class SIItems {
+    /** In the order in which they stand in the creative tab. */
+    public static final List<Item> ALL = new ArrayList<>();
+
     public static final Item ROCKET_T1 = register("rocket_t1", RocketItem::new, new Item.Properties().stacksTo(1));
+    public static final BottleItem OXYGEN_TANK_SMALL = bottle("oxygen_tank_small", 600), OXYGEN_TANK_MEDIUM = bottle("oxygen_tank_medium", 1200), OXYGEN_TANK_LARGE = bottle("oxygen_tank_large", 2400);
+
+    static {
+        for (String name : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data",
+                "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite",
+                "raw_aluminum", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_ingot", "lead_nugget", "lead_plate",
+                "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate")) {
+            register(name, Item::new, new Item.Properties());
+        }
+    }
 
     private SIItems() {
     }
@@ -26,11 +44,27 @@ public final class SIItems {
                 .displayItems((context, output) -> {
                     output.accept(ROCKET_T1);
                     SIBlocks.ITEMS.forEach(output::accept);
+                    for (Item item : ALL) {
+                        if (item != ROCKET_T1) {
+                            output.accept(item);
+                        }
+                        if (item instanceof BottleItem bottle) {
+                            output.accept(bottle.full());
+                        }
+                    }
                 }).build());
     }
 
-    private static Item register(String name, Function<Item.Properties, Item> make, Item.Properties properties) {
+    private static BottleItem bottle(String name, int size) {
+        BottleItem item = register(name, p -> new BottleItem(size, p), new Item.Properties().stacksTo(1));
+        FluidStorage.ITEM.registerForItems((stack, context) -> new BottleItem.Contents(context, size), item);
+        return item;
+    }
+
+    private static <T extends Item> T register(String name, Function<Item.Properties, T> make, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, StellarIndustries.id(name));
-        return Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
+        T item = Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
+        ALL.add(item);
+        return item;
     }
 }

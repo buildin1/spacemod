@@ -1,0 +1,16 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:aluminum_plate",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:basic_fins"
+    }
+  ],
+  "energy": 3200,
+  "ticks": 160
+}

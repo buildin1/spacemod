@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "O": "stellar_industries:oxygen_tank_small",
+    "S": "stellar_industries:steel_plate"
+  },
+  "pattern": [
+    " O ",
+    "SOS",
+    " S "
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_tank_medium"
+  }
+}

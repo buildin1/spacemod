@@ -1,0 +1,19 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:aluminum_plate",
+      "count": 6
+    },
+    {
+      "item": "minecraft:redstone_torch"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:rocket_nose_t1"
+    }
+  ],
+  "energy": 4000,
+  "ticks": 200
+}

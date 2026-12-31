@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "AAA",
+    "CFC",
+    "AAA"
+  ],
+  "result": {
+    "id": "stellar_industries:electric_furnace"
+  }
+}

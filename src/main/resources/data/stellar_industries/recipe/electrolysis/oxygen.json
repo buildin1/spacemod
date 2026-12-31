@@ -1,0 +1,21 @@
+{
+  "type": "stellar_industries:electrolysis",
+  "fluids": [
+    {
+      "fluid": "minecraft:water",
+      "mb": 20
+    }
+  ],
+  "fluid_results": [
+    {
+      "fluid": "stellar_industries:liquid_oxygen",
+      "mb": 20
+    },
+    {
+      "fluid": "stellar_industries:hydrogen",
+      "mb": 40
+    }
+  ],
+  "energy": 800,
+  "ticks": 20
+}

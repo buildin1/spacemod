@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stellar_industries:block/electrolyzer"
+    },
+    "facing=east": {
+      "model": "stellar_industries:block/electrolyzer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stellar_industries:block/electrolyzer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellar_industries:block/electrolyzer",
+      "y": 270
+    }
+  }
+}

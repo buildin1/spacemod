@@ -60,9 +60,12 @@ public final class RocketEntity extends Entity {
     private static final EntityDataAccessor<Boolean> TO_MOON = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> PACE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> BASE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Float> BUILT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> BASE_LIFT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
 
     public static final int SEATS = 4;
+    /** What the tank holds, in thousandths of a bucket. */
+    public static final int TANK = 8000;
     /** What a trip between Earth and the Moon costs, in the numbers of {@link RocketSpec}. */
     public static final double MOON_COST = 45;
     /** Chunks around the landing place that must be there before the ship comes down. */
@@ -85,6 +88,7 @@ public final class RocketEntity extends Entity {
     private final Set<UUID> crew = new LinkedHashSet<>();
     private final Set<UUID> seesGround = new HashSet<>();
     private int hits;
+    private int abandoned;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -108,6 +112,37 @@ public final class RocketEntity extends Entity {
 
     public float fuel() {
         return fuel;
+    }
+
+    public int fuelLevel() {
+        return Math.round(fuel * TANK);
+    }
+
+    /** What the tank must hold to get to the other body and home again. */
+    public int fuelForReturn() {
+        return (int) Math.min(TANK, Math.ceil(2 * spec.burn(MOON_COST, 0) * TANK));
+    }
+
+    /** @return how much of it went in */
+    public int refuel(int mb) {
+        int n = Math.min(mb, TANK - fuelLevel());
+        fuel = (fuelLevel() + n) / (float) TANK;
+        tell();
+        return n;
+    }
+
+    /** How far it is put together, 1 for a whole ship. */
+    public float built() {
+        return entityData.get(BUILT);
+    }
+
+    /** One that is being put together stays only while somebody works on it. */
+    public void build(float part) {
+        if (part == 0) {
+            fuel = 0;
+        }
+        abandoned = 0;
+        entityData.set(BUILT, part);
     }
 
     public FlightTimes times() {
@@ -228,6 +263,10 @@ public final class RocketEntity extends Entity {
         }
         if (hits > 0 && tickCount % 40 == 0) {
             hits--;
+        }
+        if (built() < 1 && ++abandoned > 200) {
+            discard();
+            return;
         }
         if (clock.phase() == FlightPhase.BOARDING) {
             return;
@@ -421,7 +460,7 @@ public final class RocketEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-        if (player.isSecondaryUseActive() || flying()) {
+        if (player.isSecondaryUseActive() || flying() || built() < 1) {
             return InteractionResult.PASS;
         }
         if (!level().isClientSide()) {
@@ -465,7 +504,7 @@ public final class RocketEntity extends Entity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (isRemoved() || clock.phase() != FlightPhase.BOARDING || !(source.getEntity() instanceof Player player) || isVehicle()) {
+        if (isRemoved() || built() < 1 || clock.phase() != FlightPhase.BOARDING || !(source.getEntity() instanceof Player player) || isVehicle()) {
             return false;
         }
         if (!player.hasInfiniteMaterials() && ++hits < 4) {
@@ -541,6 +580,7 @@ public final class RocketEntity extends Entity {
         data.define(PACE, 0);
         data.define(BASE, BlockPos.ZERO);
         data.define(BASE_LIFT, 0f);
+        data.define(BUILT, 1f);
     }
 
     @Override
@@ -566,6 +606,7 @@ public final class RocketEntity extends Entity {
         entityData.set(PACE, in.getIntOr("pace", 0));
         setBase(in.getDoubleOr("base_x", getX()), in.getDoubleOr("base_y", getY()), in.getDoubleOr("base_z", getZ()));
         fuel = in.getFloatOr("fuel", 1);
+        entityData.set(BUILT, in.getFloatOr("built", 1));
         arrivalSun = in.getFloatOr("arrival_sun", 0);
         padEarth = in.read("pad_earth", BlockPos.CODEC).orElse(null);
         padMoon = in.read("pad_moon", BlockPos.CODEC).orElse(null);
@@ -588,6 +629,7 @@ public final class RocketEntity extends Entity {
         out.putDouble("base_y", baseY);
         out.putDouble("base_z", baseZ);
         out.putFloat("fuel", fuel);
+        out.putFloat("built", built());
         out.putFloat("arrival_sun", arrivalSun);
         out.storeNullable("pad_earth", BlockPos.CODEC, padEarth);
         out.storeNullable("pad_moon", BlockPos.CODEC, padMoon);

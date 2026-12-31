@@ -1,0 +1,20 @@
+{
+  "type": "stellar_industries:heating",
+  "ingredients": [
+    {
+      "item": "stellar_industries:silica",
+      "count": 2
+    },
+    {
+      "item": "stellar_industries:lead_nugget",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:pressure_glass_lens"
+    }
+  ],
+  "energy": 3200,
+  "ticks": 200
+}

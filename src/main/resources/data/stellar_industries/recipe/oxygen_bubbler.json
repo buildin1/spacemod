@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "stellar_industries:pressure_glass_lens",
+    "O": "stellar_industries:oxygen_compressor",
+    "A": "stellar_industries:aluminum_plate"
+  },
+  "pattern": [
+    " L ",
+    "LOL",
+    " A "
+  ],
+  "result": {
+    "id": "stellar_industries:oxygen_bubbler"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "stellar_industries:fabricating",
+  "ingredients": [
+    {
+      "item": "stellar_industries:silicon_wafer"
+    },
+    {
+      "item": "stellar_industries:aluminum_plate"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:solar_cell"
+    }
+  ],
+  "energy": 4800,
+  "ticks": 200
+}

@@ -1,0 +1,20 @@
+{
+  "type": "stellar_industries:arc_smelting",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "#minecraft:coals"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:steel_ingot",
+      "count": 2
+    }
+  ],
+  "energy": 9600,
+  "ticks": 160
+}

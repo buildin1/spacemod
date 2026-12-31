@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "V": "stellar_industries:valve",
+    "M": "stellar_industries:motor",
+    "S": "stellar_industries:steel_plate"
+  },
+  "pattern": [
+    "VMV",
+    "SSS"
+  ],
+  "result": {
+    "id": "stellar_industries:fuel_pump"
+  }
+}

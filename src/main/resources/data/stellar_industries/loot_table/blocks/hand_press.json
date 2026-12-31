@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "name": "stellar_industries:hand_press"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "stellar_industries:blocks/hand_press"
+}

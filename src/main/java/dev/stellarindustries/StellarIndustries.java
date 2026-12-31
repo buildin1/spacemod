@@ -3,8 +3,12 @@ package dev.stellarindustries;
 import dev.stellarindustries.flight.Flights;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIBlocks;
+import dev.stellarindustries.registry.SIComponents;
 import dev.stellarindustries.registry.SIEntities;
+import dev.stellarindustries.registry.SIFluids;
 import dev.stellarindustries.registry.SIItems;
+import dev.stellarindustries.registry.SIMachines;
+import dev.stellarindustries.world.EarthGround;
 import dev.stellarindustries.world.MoonGenerator;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -23,10 +27,14 @@ public final class StellarIndustries implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        SIComponents.init();
         SIBlocks.init();
+        SIFluids.init();
+        SIMachines.init();
         SIEntities.init();
         SIItems.init();
         MoonGenerator.register();
+        EarthGround.init();
         FlightPayloads.register();
         Flights.init();
         LOGGER.info("Stellar Industries is ready.");

@@ -1,0 +1,16 @@
+{
+  "type": "stellar_industries:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:raw_gold"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:gold_dust",
+      "count": 2
+    }
+  ],
+  "energy": 3200,
+  "ticks": 160
+}

@@ -1,0 +1,16 @@
+{
+  "type": "stellar_industries:crushing",
+  "ingredients": [
+    {
+      "item": "stellar_industries:raw_aluminum"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:aluminum_dust",
+      "count": 2
+    }
+  ],
+  "energy": 3200,
+  "ticks": 160
+}

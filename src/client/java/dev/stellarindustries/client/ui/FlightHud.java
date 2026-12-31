@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
@@ -21,7 +22,7 @@ import java.util.Locale;
 public final class FlightHud implements HudElement {
     private static final int PANEL = 0x0C131C, EDGE = 0x4FC3E8, TEXT = 0xE6EEF4, QUIET = 0x8FA3B3, WARM = 0xFFB347, BAD = 0xFF6B57, GOOD = 0x7CE0A0;
     private static final String KEY = "flight.stellar_industries.";
-    private final Playhead strip = new Playhead(ClipFile.get("ui/flight_strip"));
+    private @Nullable Playhead strip; // the interface is set up before there are any files to read
     private double shown;
 
     @Override
@@ -33,8 +34,11 @@ public final class FlightHud implements HudElement {
         double step = delta.getRealtimeDeltaTicks() / 9.0;
         shown = Math.clamp(shown + (on ? step : -1), 0, 1);
         if (!on) {
-            strip.seek(0);
+            strip = null;
             return;
+        }
+        if (strip == null) {
+            strip = new Playhead(ClipFile.get("ui/flight_strip"));
         }
         strip.advance(delta.getRealtimeDeltaTicks(), cue -> Cues.play(cue, game.player));
         float partial = delta.getGameTimeDeltaPartialTick(false);

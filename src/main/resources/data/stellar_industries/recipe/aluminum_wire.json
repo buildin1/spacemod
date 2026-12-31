@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "#minecraft:wool",
+    "A": "stellar_industries:aluminum_ingot"
+  },
+  "pattern": [
+    "WWW",
+    "AAA",
+    "WWW"
+  ],
+  "result": {
+    "id": "stellar_industries:aluminum_wire",
+    "count": 6
+  }
+}

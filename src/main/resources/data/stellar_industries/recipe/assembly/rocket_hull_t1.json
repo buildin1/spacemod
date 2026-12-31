@@ -1,0 +1,20 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:aluminum_plate",
+      "count": 12
+    },
+    {
+      "item": "stellar_industries:steel_plate",
+      "count": 6
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:rocket_hull_t1"
+    }
+  ],
+  "energy": 8000,
+  "ticks": 400
+}
