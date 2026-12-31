@@ -13,13 +13,18 @@ import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +35,12 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * How somebody is doing out there. Counted once a second on the server for everyone; the client only shows it.
@@ -57,7 +68,26 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
     }, b -> new Life(b.readFloat(), b.readFloat(), b.readVarInt(), Threat.values()[b.readByte()], ByteBufCodecs.VAR_INT.decode(b), b.readBoolean(), b.readBoolean()));
     public static final AttachmentType<Life> TYPE = AttachmentRegistry.create(StellarIndustries.id("life"), b -> b.persistent(CODEC).syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+    /** Seconds in which nothing happens to somebody who has just come back to life: the air in their house may need a moment. */
+    private static final Map<UUID, Integer> SPARED = new HashMap<>();
+
+    private static void rest() {
+        EntitySleepEvents.ALLOW_SLEEPING.register((p, pos) -> breathes(p, pos) ? null : new Player.BedSleepingProblem(Component.translatable("message.stellar_industries.sleep.no_air")));
+        EntitySleepEvents.ALLOW_SETTING_SPAWN.register(Life::breathes);
+        ServerPlayerEvents.AFTER_RESPAWN.register((old, p, alive) -> {
+            if (Places.airless(p.level().dimension())) {
+                SPARED.put(p.getUUID(), 15);
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SPARED.clear());
+    }
+
+    private static boolean breathes(Player p, BlockPos pos) {
+        return !(p.level() instanceof ServerLevel level) || !Places.airless(level.dimension()) || p.isCreative() || Air.of(level).breathable(pos.above()) || Air.of(level).breathable(pos);
+    }
+
     public static void init() {
+        rest();
         Gear.init();
         GearMenu.init();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
@@ -102,8 +132,22 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
             return;
         }
         boolean spared = p.isCreative() || p.isSpectator();
+        if (SPARED.containsKey(p.getUUID())) {
+            spared = true;
+            int left = SPARED.merge(p.getUUID(), -1, Integer::sum);
+            if (air || !airless || gear.closed() || left <= 0) {
+                SPARED.remove(p.getUUID());
+                if (airless && !air && !gear.closed()) { // the house has no air any more: better to wake up on Earth
+                    p.sendSystemMessage(Component.translatable("message.stellar_industries.seven.home").withStyle(ChatFormatting.AQUA));
+                    ServerLevel home = level.getServer().overworld();
+                    p.teleport(new TeleportTransition(home, Vec3.atBottomCenterOf(home.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getRespawnData().pos())), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+                    return;
+                }
+            }
+        }
         Around around = new Around(air, gear.closed(), gear.closed() ? gear.oxygen() : 0, celsius, gear.suit().getItem() instanceof SuitItem s ? s.limit() : 5);
-        Vitals v = new Vitals(was.breath, was.warmth);
+        boolean free = p.isCreative() || p.isSpectator();
+        Vitals v = free ? new Vitals(1, 1) : new Vitals(was.breath, was.warmth);
         if (!spared) {
             v = v.after(around, 1);
             if (!air && gear.closed() && gear.oxygen() > 0) {
@@ -121,7 +165,7 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
         if (air && airless && gear.room() > 0) { // bottles fill up again from the air of the house or the ship
             gear.refill(10).on(p);
         }
-        Life now = new Life((float) v.breath(), (float) v.warmth(), v.left(around), v.threat(around), celsius, !air, lit);
+        Life now = new Life((float) v.breath(), (float) v.warmth(), free ? Vitals.LONG : v.left(around), free ? Threat.NONE : v.threat(around), celsius, !air, lit);
         if (!airless && now.breath >= 1 && now.warmth >= 1) {
             p.removeAttached(TYPE);
         } else if (!now.equals(was)) {

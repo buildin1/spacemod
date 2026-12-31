@@ -1,6 +1,9 @@
 {
   "clock": "stellar_industries:moon",
   "period_ticks": 96000,
+  "time_markers": {
+    "minecraft:wake_up_from_sleep": 85000
+  },
   "tracks": {
     "minecraft:visual/sun_angle": {
       "keyframes": [

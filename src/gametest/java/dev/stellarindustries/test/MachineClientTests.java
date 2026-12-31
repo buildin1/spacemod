@@ -178,8 +178,13 @@ public final class MachineClientTests implements FabricClientGameTest {
         context.waitTicks(34);
         context.takeScreenshot("window_" + type.id);
         MachineLogic.State state = context.computeOnClient(c -> ((MachineEntity) c.level.getBlockEntity(at)).state());
+        MachineLogic.State shown = context.computeOnClient(c -> ((MachineScreen) c.gui.screen()).getMenu().state());
+        if (state != shown) {
+            throw new AssertionError(type.id + " is " + state + " but its window says " + shown);
+        }
         StellarIndustries.LOGGER.info("MACHINE " + type.id + " is " + state);
         context.runOnClient(c -> c.player.closeContainer());
+        context.waitTicks(4); // or the server closes the next window for it
         context.waitFor(c -> c.gui.screen() == null, 40);
     }
 

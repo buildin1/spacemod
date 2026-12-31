@@ -3,7 +3,11 @@
   "key": {
     "W": "#minecraft:wool",
     "N": "stellar_industries:aluminum_nugget",
-    "S": "minecraft:slime_ball"
+    "S": [
+      "minecraft:slime_ball",
+      "minecraft:honeycomb",
+      "minecraft:dried_kelp"
+    ]
   },
   "pattern": [
     "WNW",

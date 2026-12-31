@@ -1,6 +1,7 @@
 {
+ "format_version": 1,
  "texture": "stellar_industries:textures/entity/gear.png",
- "size": [
+ "texture_size": [
   128,
   128
  ],

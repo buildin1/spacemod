@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -62,11 +63,19 @@ public final class LifeTests {
         }).thenExecute(() -> h.setBlock(1, 3, 3, Blocks.AIR)).thenWaitUntil(() -> h.assertTrue(h.getBlockState(new BlockPos(2, 2, 3)).isAir(), "no door without a ring")).thenSucceed();
     }
 
-    /** Whether the ores, the pits and the tunnels are there, and how long the ground takes. */
-    @GameTest
-    public void moonGround(GameTestHelper h) {
-        ServerLevel moon = h.getLevel().getServer().getLevel(Places.MOON);
-        h.assertTrue(moon != null && moon.getChunkSource().getGenerator() instanceof MoonGenerator, "no Moon");
+    /** The small rocket goes up and what it has learned comes down. */
+    @GameTest(maxTicks = 1200, skyAccess = true)
+    public void carrier(GameTestHelper h) {
+        CarrierEntity c = h.spawn(SIEntities.CARRIER, 2, 1, 2);
+        h.succeedWhen(() -> {
+            AABB box = new AABB(h.absolutePos(new BlockPos(2, 1, 2))).inflate(6, 80, 6);
+            h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, box, i -> i.getItem().is(BuiltInRegistries.ITEM.getValue(StellarIndustries.id("flight_data")))).size() == 1, "no flight data yet, age " + c.age() + " at " + c.getY());
+        });
+    }
+
+    /** Whether the ores, the pits and the tunnels are there. Needs a server with all worlds, so a client test calls it. */
+    static void moonGround(MinecraftServer server) {
+        ServerLevel moon = server.getLevel(Places.MOON);
         MoonTerrain t = ((MoonGenerator) moon.getChunkSource().getGenerator()).terrain();
         Map<String, Integer> found = new TreeMap<>();
         int pits = 0, tubes = 0, plains = 0;
@@ -85,7 +94,7 @@ public final class LifeTests {
                 sea = sea == null && t.tube(x, z) != null ? new int[]{x, z} : sea;
             }
         }
-        h.assertTrue(pit != null && sea != null, "no pit or no tunnel");
+        check(pit != null && sea != null, "no pit or no tunnel");
         for (int[] at : new int[][]{pit, sea}) {
             for (int i = -1; i <= 1; i++) {
                 for (int k = -1; k <= 1; k++) {
@@ -99,34 +108,27 @@ public final class LifeTests {
                 }
             }
         }
-        StellarIndustries.LOGGER.info("MOON eighteen chunks hold {}; of 90000 places {} are pits, {} tunnels, {} plains; pit at {} {}, tunnel at {} {}", found, pits, tubes, plains, pit[0], pit[1], sea[0], sea[1]);
+        StellarIndustries.LOGGER.info("MACHINE eighteen chunks hold {}; of 90000 places {} are pits, {} tunnels, {} plains; pit at {} {}, tunnel at {} {}", found, pits, tubes, plains, pit[0], pit[1], sea[0], sea[1]);
         for (String ore : new String[]{"lunar_ice_ore", "ilmenite_ore"}) {
-            h.assertTrue(found.getOrDefault(ore, 0) > 20, "too little " + ore);
+            check(found.getOrDefault(ore, 0) > 20, "too little " + ore);
         }
-        h.succeed();
-    }
-
-    /** The small rocket goes up and what it has learned comes down. */
-    @GameTest(maxTicks = 1200, skyAccess = true)
-    public void carrier(GameTestHelper h) {
-        CarrierEntity c = h.spawn(SIEntities.CARRIER, 2, 1, 2);
-        h.succeedWhen(() -> {
-            AABB box = new AABB(h.absolutePos(new BlockPos(2, 1, 2))).inflate(6, 80, 6);
-            h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, box, i -> i.getItem().is(BuiltInRegistries.ITEM.getValue(StellarIndustries.id("flight_data")))).size() == 1, "no flight data yet, age " + c.age() + " at " + c.getY());
-        });
     }
 
     /** Somebody without a suit on the Moon, somebody with one, and the ship that comes for them. */
-    @GameTest(maxTicks = 60)
-    public void danger(GameTestHelper h) {
+    static void danger(MinecraftServer server) {
         Vitals.Around bare = new Vitals.Around(false, false, 0, Life.IN_THE_SUN, 5);
-        h.assertTrue(Vitals.FULL.left(bare) == Vitals.BARE, "twelve seconds");
-        ServerLevel moon = h.getLevel().getServer().getLevel(Places.MOON);
+        check(Vitals.FULL.left(bare) == Vitals.BARE, "twelve seconds");
+        ServerLevel moon = server.getLevel(Places.MOON);
         moon.getChunk(40, 40);
         RocketEntity ship = SIEntities.ROCKET.create(moon, net.minecraft.world.entity.EntitySpawnReason.EVENT);
         ship.fetch(648.5, 648.5);
-        h.assertTrue(ship.flying() && ship.isRescue() && ship.getY() > 150 && ship.check().canGo() && ship.fuel() < 0.6, "it comes down with fuel for one way, at " + ship.getY() + " with " + ship.fuel());
+        check(ship.flying() && ship.isRescue() && ship.getY() > 150 && ship.check().canGo() && ship.fuel() < 0.6, "it comes down with fuel for one way, at " + ship.getY() + " with " + ship.fuel());
         ship.discard();
-        h.succeed();
+    }
+
+    private static void check(boolean ok, String otherwise) {
+        if (!ok) {
+            throw new AssertionError(otherwise);
+        }
     }
 }

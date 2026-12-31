@@ -111,7 +111,7 @@ class Rig:
         return self
 
     def save(self):
-        (OUT / f"rigs/{self.name}.json").write_text(json.dumps({"texture": "stellar_industries:textures/entity/gear.png", "size": [128, 128], "bones": self.bones}, indent=1) + "\n")
+        (OUT / f"rigs/{self.name}.json").write_text(json.dumps({"format_version": 1, "texture": "stellar_industries:textures/entity/gear.png", "texture_size": [128, 128], "bones": self.bones}, indent=1) + "\n")
 
 
 g = Rig("suit")

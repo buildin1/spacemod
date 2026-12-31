@@ -22,10 +22,13 @@ grep -q "BACKEND.*$backend" <(tr 'A-Z' 'a-z' < build/client.log) || true
 font=$(ls /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 2>/dev/null)
 shots=$(ls -tr "$run"/screenshots/*.png 2>/dev/null)
 if [ -n "$shots" ]; then
-  for f in "$run"/screenshots/*window_*.png; do [ -f "$f" ] && mogrify -gravity center -crop 62%x74%+0+0 +repage "$f"; done # the window fills the picture
+  for f in "$run"/screenshots/*window_*.png; do [ -f "$f" ] && mogrify -gravity center -crop 62%x92%+0+0 +repage "$f"; done # the window fills the picture
   montage -font "$font" -label '%t' $shots -geometry 427x240+2+2 -tile 4x -background '#202020' -fill white build/sheet.png && convert build/sheet.png -quality 62 build/sheet.jpg
   echo "== SHEET BEGIN"
   base64 -w 1000 build/sheet.jpg
   echo "== SHEET END"
+fi
+if grep -q "Could not read the model" build/client.log; then # the game goes on without it, we do not
+  exit 1
 fi
 exit "$result"

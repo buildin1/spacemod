@@ -46,6 +46,8 @@ public final class MoonClientTests implements FabricClientGameTest {
         try (TestSingleplayerContext w = context.worldBuilder().create()) {
             world = w;
             w.getConnection().waitForChunksRender();
+            w.getServer().runOnServer(LifeTests::moonGround);
+            w.getServer().runOnServer(LifeTests::danger);
             carrier();
             suit();
             ground();
@@ -167,6 +169,7 @@ public final class MoonClientTests implements FabricClientGameTest {
         check(bare.breath() < 0.7, "nothing on and still well: " + bare);
         server((p, level) -> {
             p.setHealth(20);
+            p.setAttached(Life.TYPE, Life.FINE);
             new Gear(new ItemStack(SIItems.ORBITAL_SUIT), SIItems.OXYGEN_TANK_LARGE.full(), SIItems.OXYGEN_TANK_LARGE.full()).on(p);
         });
     }
@@ -209,7 +212,8 @@ public final class MoonClientTests implements FabricClientGameTest {
         context.getInput().lookAt(30, 5);
         context.waitTicks(40);
         shot("moon_tube");
-        StellarIndustries.LOGGER.info("SERVER pit {} {}, tunnel {} {}, life {}", at[0], at[1], there[0], there[1], life());
+        server((p, level) -> p.setAttached(Life.TYPE, Life.FINE));
+        StellarIndustries.LOGGER.info("MACHINE pit {} {}, tunnel {} {}, life {}", at[0], at[1], there[0], there[1], life());
     }
 
     /** A room with a sealer and an airlock: air inside, visor up, and the door opens for whoever comes. */
@@ -232,6 +236,7 @@ public final class MoonClientTests implements FabricClientGameTest {
             MachineEntity m = (MachineEntity) level.getBlockEntity(o.offset(-2, 0, -2));
             m.power.set(m.power.capacity());
             m.tanks.getFirst().put(SIFluids.LIQUID_OXYGEN, 8000);
+            p.setAttached(Life.TYPE, Life.FINE);
             p.teleportTo(o.getX() + 0.5, o.getY(), o.getZ() + 11.5);
             p.setGameMode(GameType.SURVIVAL);
         });

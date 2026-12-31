@@ -18,7 +18,9 @@ def write(path, value):
 
 
 def own(name):
-    """Names without a namespace are ours."""
+    """Names without a namespace are ours. A list means that any of them will do."""
+    if isinstance(name, (list, tuple)):
+        return [own(n) for n in name]
     if name.startswith("#"):
         return "#" + own(name[1:])
     return name if ":" in name else NS + name
@@ -196,7 +198,7 @@ shaped("motor", 1, [" S ", "CRC", " S "], S=S, C=COPPER, R=RED)
 shaped("battery", 1, [" R ", "TLT", "TLT"], R=RED, T=T, L="lead_ingot")
 shaped("valve", 2, [" N ", "NSN", " N "], N="tin_nugget", S=S)
 shaped("filter", 2, ["PPP", "CCC", "PPP"], P="minecraft:paper", C="minecraft:charcoal")
-shaped("sealed_fabric", 2, ["WNW", "NSN", "WNW"], W="#minecraft:wool", N="aluminum_nugget", S="minecraft:slime_ball")
+shaped("sealed_fabric", 2, ["WNW", "NSN", "WNW"], W="#minecraft:wool", N="aluminum_nugget", S=("minecraft:slime_ball", "minecraft:honeycomb", "minecraft:dried_kelp"))
 shaped("battery_box", 1, ["AAA", "BBB", "AAA"], A=A, B="battery")
 shaped("electric_press", 1, ["IMI", "IHI", "III"], I=IRON, M="motor", H="hand_press")
 shaped("crusher", 1, ["S S", "FMF", "SSS"], S=S, F="minecraft:flint", M="motor")
@@ -219,7 +221,7 @@ shaped("oxygen_tank_small", 1, [" V ", "T T", "TTT"], V="valve", T=T)
 shaped("oxygen_tank_medium", 1, [" O ", "SOS", " S "], O="oxygen_tank_small", S=S)
 shaped("oxygen_tank_large", 1, [" O ", "TOT", " T "], O="oxygen_tank_medium", T="titanium_plate")
 
-shaped("sensor", 1, [" M ", "CBC", " M "], M="minecraft:amethyst_shard", B="basic_chip", C=COPPER)
+shaped("sensor", 1, [" M ", "CBC", " M "], M=("minecraft:amethyst_shard", "minecraft:quartz"), B="basic_chip", C=COPPER)
 shaped("suit_bench", 1, ["ALA", "ASA", "A A"], A=A, L="minecraft:loom", S="sensor")
 machine("tailoring", "orbital_suit", 200, 0, [("sealed_fabric", 8), ("pressure_glass_lens", 1), ("oxygen_tank_small", 1)], [("orbital_suit", 1)])
 shaped("small_rocket_tube", 1, ["AGA", "AGA", "AGA"], A=A, G="minecraft:gunpowder")

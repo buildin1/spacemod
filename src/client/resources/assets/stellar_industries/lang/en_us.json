@@ -243,5 +243,7 @@
   "hint.stellar_industries.rescue_beacon": "Stuck on the Moon? Use it and a ship will come",
   "subtitles.stellar_industries.breath": "Breathing",
   "subtitles.stellar_industries.warning": "Suit warning",
-  "subtitles.stellar_industries.hiss": "Air hisses"
+  "subtitles.stellar_industries.hiss": "Air hisses",
+  "message.stellar_industries.sleep.no_air": "You can only sleep where there is air",
+  "message.stellar_industries.seven.home": "<Number Seven> There was no air left in your house up there, so I brought you back to Earth."
 }

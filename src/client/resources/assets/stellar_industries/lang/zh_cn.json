@@ -243,5 +243,7 @@
   "hint.stellar_industries.rescue_beacon": "困在月球上就用它，会有船来接",
   "subtitles.stellar_industries.breath": "呼吸声",
   "subtitles.stellar_industries.warning": "宇航服警报",
-  "subtitles.stellar_industries.hiss": "漏气声"
+  "subtitles.stellar_industries.hiss": "漏气声",
+  "message.stellar_industries.sleep.no_air": "有空气的地方才能睡觉",
+  "message.stellar_industries.seven.home": "<七号> 你月球上的房子没有空气了，我先把你送回地球。"
 }

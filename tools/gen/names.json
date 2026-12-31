@@ -86,6 +86,8 @@
   "gui.stellar_industries.pad": ["Launch pad: %s of 9", "发射台：%s / 9"],
   "key.stellar_industries.gear": ["Space suit", "宇航服"],
   "message.stellar_industries.seven.orbit": ["<Number Seven> I can see you all from up here! I'm sending my flight data down by parachute.", "<七号> 我又看见地球了！飞行数据用降落伞给你送下去，接好。"],
+  "message.stellar_industries.sleep.no_air": ["You can only sleep where there is air", "有空气的地方才能睡觉"],
+  "message.stellar_industries.seven.home": ["<Number Seven> There was no air left in your house up there, so I brought you back to Earth.", "<七号> 你月球上的房子没有空气了，我先把你送回地球。"],
   "message.stellar_industries.beacon.not_here": ["Only needed on the Moon", "在月球上才用得到"],
   "message.stellar_industries.beacon.coming": ["A ship is here for you already", "已经有一艘船来接你了"],
   "message.stellar_industries.beacon.sent": ["<Number Seven> I hear you! A ship is landing %s blocks away. It has air, and fuel for the way home.", "<七号> 收到！一艘船正在你 %s 格外降落，船里有空气，油够飞回家。"],
