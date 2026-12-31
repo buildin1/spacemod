@@ -9,7 +9,7 @@ jar=$(find ~/.gradle .gradle -name 'minecraft*.jar' ! -name '*sources*' 2>/dev/n
 version=$(unzip -p "$jar" version.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["world_version"])')
 printf 'version:%s\npreferredGraphicsBackend:"%s"\nrenderDistance:8\nsimulationDistance:5\n' "$version" "$backend" > "$run/options.txt"
 cat "$run/options.txt"
-export LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+export LIBGL_ALWAYS_SOFTWARE=1
 if [ "$backend" = vulkan ]; then
   icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) && export VK_DRIVER_FILES=$icd VK_ICD_FILENAMES=$icd
   vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|apiVersion|driverInfo' || true

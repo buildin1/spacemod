@@ -51,6 +51,8 @@ public final class SpaceSky {
     private static boolean warm;
     private static final Vector4f[] values = new Vector4f[VECTORS];
     private static float opacity;
+    private static double seenHeight;
+    private static int frames;
 
     static {
         for (int i = 0; i < VECTORS; i++) {
@@ -130,11 +132,13 @@ public final class SpaceSky {
     public static void prepare(SkyRenderState state) {
         Minecraft game = Minecraft.getInstance();
         opacity = 0;
+        frames++;
         if (game.level == null || state.skyColor == null || RouteMap.covers()) {
             return;
         }
         Vec3 camera = game.gameRenderer.mainCamera().position();
         double h = height(game.level, camera);
+        seenHeight = h;
         if (h < 0) {
             return;
         }
@@ -204,7 +208,7 @@ public final class SpaceSky {
             nearKm = moon ? h / 1000 : near.orbit();
             farKm = Body.EARTH_MOON - near.radius() - far.radius();
             stars = home(near);
-            sun = state.sunAngle;
+            sun = ClientFlight.sunIn(level);
         }
         body(0, near, nearDir, nearKm, stars - home(near));
         body(3, far, farDir, farKm, stars - home(far));
@@ -257,6 +261,11 @@ public final class SpaceSky {
         pass.setUniform("SpaceSky", buffer.currentBuffer());
         pass.draw(3, 1, 0, 0);
         pass.popDebugGroup();
+    }
+
+    /** For tests. */
+    public static String facts() {
+        return "opacity " + opacity + ", height " + seenHeight + ", frames " + frames + ", light variant " + lite;
     }
 
     /** 0..1, how much of the game's own sky is covered. */

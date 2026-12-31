@@ -59,10 +59,8 @@ public final class ClientTests implements FabricClientGameTest {
             fly(FlightPhase.ORBIT, true);
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
             context.getInput().lookAt(-45, 25);
-            for (int i = 0; i < 6; i++) {
-                context.waitTicks(15);
-                tell(world);
-            }
+            context.waitTicks(40);
+            tell(world);
             picture("orbit_cabin");
         }
         // leaving in the middle of the flight and coming back
@@ -113,7 +111,7 @@ public final class ClientTests implements FabricClientGameTest {
     private void tell(TestSingleplayerContext world) {
         StellarIndustries.LOGGER.info("CLIENT " + context.computeOnClient(c -> c.level.dimension().identifier() + " player " + c.player.position() + " on " + c.player.getVehicle() + ", chunk there "
                 + c.level.getChunkSource().hasChunk(c.player.getBlockX() >> 4, c.player.getBlockZ() >> 4) + ", chunks " + c.level.getChunkSource().gatherStats() + ", camera " + c.gameRenderer.mainCamera().position()
-                + ", screen " + c.gui.screen() + ", " + look(c)));
+                + ", screen " + c.gui.screen() + ", " + look(c) + ", " + SpaceSky.facts()));
         StellarIndustries.LOGGER.info("SERVER " + world.getServer().computeOnServer(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             ServerLevel l = p.level();
@@ -155,7 +153,7 @@ public final class ClientTests implements FabricClientGameTest {
             level = s.level;
             lastNanos = now;
             if (s.phase != phase) {
-                StellarIndustries.LOGGER.info("PHASE " + s.phase + " after a slowest tick of " + slowest / 1_000_000 + " ms, sky " + s.sky);
+                StellarIndustries.LOGGER.info("PHASE " + s.phase + " after a slowest tick of " + slowest / 1_000_000 + " ms, " + context.computeOnClient(c -> SpaceSky.facts()));
                 slowest = 0;
                 phase = s.phase;
                 if (phase.ordinal() >= until.ordinal()) {
@@ -190,16 +188,16 @@ public final class ClientTests implements FabricClientGameTest {
         }
     }
 
-    private record Seen(FlightPhase phase, int ticks, int length, boolean brief, Object level, String screen, float sky) {
+    private record Seen(FlightPhase phase, int ticks, int length, boolean brief, Object level, String screen) {
     }
 
     private static Seen look(Minecraft c) {
         ClientFlight f = ClientFlight.get();
         if (f == null) {
-            return new Seen(null, 0, 1, false, c.level, null, 0);
+            return new Seen(null, 0, 1, false, c.level, null);
         }
         int length = f.path().times().of(f.phase());
-        return new Seen(f.phase(), (int) f.ticks(0), length, f.path().times().ascent() < 300, c.level, c.gui.screen() == null ? null : c.gui.screen().getClass().getSimpleName(), SpaceSky.opacity());
+        return new Seen(f.phase(), (int) f.ticks(0), length, f.path().times().ascent() < 300, c.level, c.gui.screen() == null ? null : c.gui.screen().getClass().getSimpleName());
     }
 
     private void picture(String name) {

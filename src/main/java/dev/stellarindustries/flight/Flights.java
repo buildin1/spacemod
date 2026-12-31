@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,6 +44,7 @@ public final class Flights extends SavedData {
     private static final Codec<Flights> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Spot.CODEC).xmap(Flights::new, f -> Map.copyOf(f.left));
     private static final SavedDataType<Flights> TYPE = new SavedDataType<>(StellarIndustries.id("flights"), () -> new Flights(Map.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
+    private static final Map<UUID, Integer> JOINED = new HashMap<>();
     private final Map<UUID, Spot> left;
 
     private Flights(Map<UUID, Spot> left) {
@@ -49,7 +52,21 @@ public final class Flights extends SavedData {
     }
 
     public static void init() {
-        ServerPlayerEvents.JOIN.register(Flights::cameBack);
+        // One tick after joining, because a ship that was saved with its only passenger comes back a moment after the player.
+        ServerPlayerEvents.JOIN.register(player -> JOINED.put(player.getUUID(), 0));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (!JOINED.isEmpty()) {
+                JOINED.replaceAll((id, ticks) -> ticks + 1);
+                JOINED.entrySet().removeIf(e -> {
+                    ServerPlayer player = e.getValue() > 2 ? server.getPlayerList().getPlayer(e.getKey()) : null;
+                    if (player != null) {
+                        cameBack(player);
+                    }
+                    return e.getValue() > 2;
+                });
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> JOINED.clear());
     }
 
     public static Flights of(MinecraftServer server) {
