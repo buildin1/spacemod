@@ -59,13 +59,17 @@ public final class ClientTests implements FabricClientGameTest {
             fly(FlightPhase.ORBIT, true);
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
             context.getInput().lookAt(-45, 25);
-            context.waitTicks(40);
+            for (int i = 0; i < 6; i++) {
+                context.waitTicks(15);
+                tell(world);
+            }
             picture("orbit_cabin");
         }
         // leaving in the middle of the flight and coming back
         context.waitTicks(20);
         try (TestSingleplayerContext world = save.open()) {
             context.waitFor(c -> ClientFlight.flying() != null && c.player != null && c.player.getVehicle() instanceof RocketEntity, 400);
+            tell(world);
             check(context.computeOnClient(c -> c.level.dimension().equals(Places.SPACE)), "the flight did not go on where it stopped");
             lastNanos = 0;
             fly(FlightPhase.ARRIVAL, false);
@@ -104,6 +108,18 @@ public final class ClientTests implements FabricClientGameTest {
             context.waitTicks(20);
             picture("home");
         }
+    }
+
+    private void tell(TestSingleplayerContext world) {
+        StellarIndustries.LOGGER.info("CLIENT " + context.computeOnClient(c -> c.level.dimension().identifier() + " player " + c.player.position() + " on " + c.player.getVehicle() + ", chunk there "
+                + c.level.getChunkSource().hasChunk(c.player.getBlockX() >> 4, c.player.getBlockZ() >> 4) + ", chunks " + c.level.gatherChunkSourceStats() + ", camera " + c.gameRenderer.mainCamera().position()
+                + ", screen " + c.gui.screen() + ", " + look(c)));
+        StellarIndustries.LOGGER.info("SERVER " + world.getServer().computeOnServer(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel l = p.level();
+            return l.dimension().identifier() + " player " + p.position() + " on " + p.getVehicle() + ", chunk there " + l.getChunkSource().hasChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4)
+                    + ", chunks " + l.gatherChunkSourceStats() + ", flight " + (p.getVehicle() instanceof RocketEntity r ? r.phase() + " " + r.clock().ticks() : "none") + ", tick " + server.getAverageTickTimeNanos() / 1_000_000 + " ms";
+        }));
     }
 
     private static void board(ServerPlayer p) {

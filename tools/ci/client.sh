@@ -4,7 +4,11 @@ set -uo pipefail
 backend=$1
 run=build/run/clientGameTest
 mkdir -p "$run"
-printf 'preferredGraphicsBackend:"%s"\n' "$backend" > "$run/options.txt"
+./gradlew testClasses --console=plain -q # brings the game's jar, which knows the number of its options format
+jar=$(find ~/.gradle .gradle -name 'minecraft*.jar' ! -name '*sources*' 2>/dev/null | while read -r j; do unzip -l "$j" version.json >/dev/null 2>&1 && echo "$j" && break; done)
+version=$(unzip -p "$jar" version.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["world_version"])')
+printf 'version:%s\npreferredGraphicsBackend:"%s"\nrenderDistance:8\nsimulationDistance:5\n' "$version" "$backend" > "$run/options.txt"
+cat "$run/options.txt"
 export LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
 if [ "$backend" = vulkan ]; then
   icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1) && export VK_DRIVER_FILES=$icd VK_ICD_FILENAMES=$icd
@@ -13,11 +17,12 @@ fi
 xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' ./gradlew runClientGameTest --console=plain --stacktrace 2>&1 | tee build/client.log | grep -vE '^\s*$|DEBUG'
 result=${PIPESTATUS[0]}
 echo "== summary"
-grep -hE 'BACKEND|PHASE|WORLD|JUMP|AssertionError|Exception|ERROR' build/client.log | cut -c1-400 | head -80
+grep -hE 'BACKEND|PHASE|WORLD|JUMP|CLIENT |SERVER |AssertionError|Exception|ERROR' build/client.log | grep -vE 'narrator|Narrator|flite|Realms|OpenAL|SoundSystem' | cut -c1-600 | head -80
 grep -q "BACKEND.*$backend" <(tr 'A-Z' 'a-z' < build/client.log) || true
+font=$(ls /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf 2>/dev/null)
 shots=$(ls -tr "$run"/screenshots/*.png 2>/dev/null)
 if [ -n "$shots" ]; then
-  montage -label '%t' $shots -geometry 427x240+2+2 -tile 4x -background '#202020' -fill white build/sheet.png && convert build/sheet.png -quality 62 build/sheet.jpg
+  montage -font "$font" -label '%t' $shots -geometry 427x240+2+2 -tile 4x -background '#202020' -fill white build/sheet.png && convert build/sheet.png -quality 62 build/sheet.jpg
   echo "== SHEET BEGIN"
   base64 -w 1000 build/sheet.jpg
   echo "== SHEET END"
