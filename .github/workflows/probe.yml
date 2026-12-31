@@ -1,0 +1,21 @@
+name: probe
+# Developer aid, only runs when the commit message has [versions]. Prints the newest toolchain versions.
+on:
+  push:
+    branches: [beta]
+permissions:
+  contents: read
+jobs:
+  versions:
+    if: contains(github.event.head_commit.message, '[versions]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - shell: bash
+        run: |
+          curl -s https://meta.fabricmc.net/v2/versions/game | jq -r '.[0:8][]|"\(.version) \(.stable)"'
+          curl -s https://meta.fabricmc.net/v2/versions/loader | jq -r '.[0:3][]|"loader \(.version) \(.stable)"'
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE '[0-9.]+\+26\.[0-9.]+[a-z0-9.-]*' | sort -Vu | tail -12
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/net.fabricmc.fabric-loom.gradle.plugin/maven-metadata.xml | grep -oE '<version>[^<]+' | tail -5 || true
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -oE '<version>[^<]+' | tail -8
+          curl -s https://services.gradle.org/versions/current | jq -r .version
