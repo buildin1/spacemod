@@ -39,7 +39,7 @@ def tones(*h):
 
 (OUT / "block").mkdir(parents=True, exist_ok=True)
 (OUT / "item").mkdir(parents=True, exist_ok=True)
-ground("moon_dust", 3, tones("8f8f8e", "979796", "9d9d9b", "a4a3a1", "acaba8"), 4, 2, 2)
+ground("moon_dust", 3, tones("999998", "9d9d9c", "a09f9e", "a3a2a0", "a7a6a3"), 5, 1)
 ground("moon_soil", 5, tones("7b7a79", "848382", "8b8a88", "92918e"), 6, 1, 1)
 ground("moon_rock", 11, tones("5f6063", "696a6d", "717275", "7a7b7d", "838486"), 9, 1)
 ground("moon_basalt", 13, tones("36383d", "3e4045", "45474d", "4d4f55"), 9, 1, 2)
@@ -81,3 +81,19 @@ for x, y in ((4, 9), (4, 10), (3, 10), (3, 11), (4, 11), (3, 12), (2, 12), (2, 1
     s.set(15 - x, y, shade(ORANGE, 0.8))
 s.set(7, 14, rgb("ffd35a")); s.set(8, 14, rgb("ffb13a")); s.set(7, 15, rgb("ff8a2a"))
 s.save(OUT / "item/rocket_t1.png")
+
+# the picture in the list of mods: the rocket over the Moon
+s = Sheet(32, 32, 31)
+s.fill(0, 0, 32, 32, rgb("0a0f1d"))
+for _ in range(26):
+    s.set(s.r.randrange(32), s.r.randrange(24), shade(rgb("cfe0ff"), s.r.uniform(0.4, 1)))
+for y in range(32):
+    for x in range(32):
+        d = ((x - 13) ** 2 + (y - 46) ** 2) ** 0.5
+        if d < 23:
+            s.set(x, y, shade(mix(rgb("c9c8c4"), rgb("6c6e74"), min(1, max(0, (x - 4) / 30 + (y - 24) / 26))), s.r.uniform(0.9, 1.06)))
+from PIL import Image
+im = s.im.resize((128, 128), Image.Resampling.NEAREST)
+ship = Image.open(OUT / "item/rocket_t1.png").resize((96, 96), Image.Resampling.NEAREST).rotate(-24, Image.Resampling.NEAREST)
+im.paste(ship, (18, 8), ship)
+im.save(OUT.parent / "icon.png", optimize=True)

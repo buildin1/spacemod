@@ -51,7 +51,8 @@ public final class SpaceSky {
 
     private static @Nullable MappableRingBuffer buffer;
     private static boolean lite;
-    private static boolean warm;
+    private static boolean rehearsing;
+    private static int rehearsals;
     private static final Vector4f[] values = new Vector4f[VECTORS];
     private static float opacity;
     private static double seenHeight;
@@ -135,6 +136,7 @@ public final class SpaceSky {
     public static void prepare(SkyRenderState state) {
         Minecraft game = Minecraft.getInstance();
         opacity = 0;
+        rehearsing = false;
         frames++;
         if (game.level == null || state.skyColor == null || RouteMap.covers()) {
             return;
@@ -148,9 +150,12 @@ public final class SpaceSky {
         ClientFlight flight = ClientFlight.flying();
         boolean earthBelow = game.level.dimension().equals(Level.OVERWORLD);
         opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Ease.ramp(150, 320, h)) : 1;
-        if (opacity <= 0) {
+        // Drawn unseen a few times while one still sits on the pad, so that the graphics driver has it ready before the climb.
+        rehearsing = opacity <= 0 && ClientFlight.get() != null && rehearsals < 4;
+        if (opacity <= 0 && !rehearsing) {
             return;
         }
+        rehearsals++;
         float[] haze = {0, 0, 0};
         if (h < 1e5) {
             Vector4f c = game.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.fogData.color;
@@ -253,11 +258,7 @@ public final class SpaceSky {
     }
 
     public static void draw(RenderPass pass) {
-        if (opacity <= 0 || buffer == null) {
-            if (!warm && ClientFlight.get() != null) { // compiled while one still sits on the pad, not in the middle of the climb
-                warm = true;
-                RenderSystem.getCompiledPipeline(FULL, pass.activeSubpass());
-            }
+        if (opacity <= 0 && !rehearsing || buffer == null) {
             return;
         }
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());

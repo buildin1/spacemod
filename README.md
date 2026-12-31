@@ -6,7 +6,7 @@
 
 星际工业是一个面向 Minecraft 26.4.1（Fabric）的真实太空模组。自己造火箭，一路飞过太空再着陆，中间没有加载界面。
 
-**现在处于早期开发，还不能玩。**
+**现在处于早期开发。**[Releases](../../releases) 里的测试版可以从地球飞到月球再飞回来，还没有生存玩法。
 
 ### 先做什么
 1. 地球到月球的无缝往返飞行。画面有两种：沉浸画面，以及给低配电脑用的二维航线图。
@@ -35,7 +35,7 @@
 
 Stellar Industries is a realistic space mod for Minecraft 26.4.1 on Fabric. You build a rocket, fly it through space and land, with no loading screen on the way.
 
-**This is early development and there is nothing to play yet.**
+**This is early development.** The test builds under [Releases](../../releases) fly from Earth to the Moon and back; there is no survival gameplay yet.
 
 ### What comes first
 1. A seamless flight from Earth to the Moon and back, with an immersive view and a flat route map for weak computers.

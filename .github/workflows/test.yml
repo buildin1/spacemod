@@ -49,6 +49,26 @@ jobs:
       - name: Fly to the Moon and back
         run: tools/ci/client.sh ${{ matrix.backend }}
 
+  release:
+    needs: [build, client]
+    if: github.ref == 'refs/heads/beta' && contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v5
+        with: { name: mod-jar, path: dist }
+      - name: Publish the tested jar as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          awk -v v="## $version" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "v$version" dist/*.jar --prerelease --target "$GITHUB_SHA" --title "Stellar Industries $version" --notes-file notes.md
+
   api:
     if: contains(github.event.head_commit.message, '[api]')
     runs-on: ubuntu-latest

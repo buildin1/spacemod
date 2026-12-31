@@ -188,7 +188,7 @@ public final class ClientTests implements FabricClientGameTest {
                 return;
             }
             boolean down = s.phase == FlightPhase.ASCENT || s.phase == FlightPhase.LANDING || s.phase == FlightPhase.APPROACH;
-            context.getInput().lookAt(-45 + 20 * part, down ? 35 : s.phase == FlightPhase.CRUISE && part == 0 ? 40 : 10);
+            context.getInput().lookAt(-45 + 20 * part, down ? 35 : s.phase == FlightPhase.CRUISE && part == 0 ? 40 : s.phase == FlightPhase.CRUISE ? 0 : 10);
             context.waitTicks(2);
             picture((s.brief ? "back_" : "out_") + s.phase.id() + "_" + part);
         }

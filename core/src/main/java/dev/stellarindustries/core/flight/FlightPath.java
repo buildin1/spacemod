@@ -112,8 +112,8 @@ public final class FlightPath {
         } else {
             fromOrigin = between - fromDestination;
         }
-        // The flip takes the middle of the cruise. Before it the destination is overhead, after it the origin is.
-        double flip = Ease.smoother(Ease.ramp(0.42, 0.68, way));
+        // The flip takes most of the cruise, so that both bodies slowly pass the windows. Before it the destination is overhead, after it the origin is.
+        double flip = Ease.smoother(Ease.ramp(0.16, 0.84, way));
         Vec originDir = Vec.DOWN.rotate(FLIP_AXIS, Math.PI * flip);
         Vec destinationDir = Vec.UP.rotate(FLIP_AXIS, Math.PI * flip);
         // On the ground the other body stands somewhere in the sky, not exactly overhead.
