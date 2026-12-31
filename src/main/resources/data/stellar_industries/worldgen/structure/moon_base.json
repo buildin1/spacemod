@@ -1,0 +1,6 @@
+{
+  "type": "stellar_industries:moon_base",
+  "biomes": "stellar_industries:moon_plains",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

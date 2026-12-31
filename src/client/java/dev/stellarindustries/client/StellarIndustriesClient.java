@@ -7,6 +7,10 @@ import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.flight.ShipMotion;
+import dev.stellarindustries.relic.RelicMenu;
+import dev.stellarindustries.client.life.RelicScreen;
+import dev.stellarindustries.client.journal.JournalHud;
+import dev.stellarindustries.client.journal.JournalScreen;
 import dev.stellarindustries.client.life.GearScreen;
 import dev.stellarindustries.client.life.LifeHud;
 import dev.stellarindustries.client.life.Quiet;
@@ -65,6 +69,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, SIMachines.MENU, MachineScreen::new);
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Airlock.ENTITY, AirlockRenderer::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, GearMenu.TYPE, GearScreen::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, RelicMenu.TYPE, RelicScreen::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.CARRIER, CarrierRenderer::new);
         dev.stellarindustries.client.creature.Creatures.init();
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
@@ -98,6 +103,8 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         }
         KeyMappingHelper.registerKeyMapping(RouteMap.KEY);
         KeyMappingHelper.registerKeyMapping(GearScreen.KEY);
+        KeyMappingHelper.registerKeyMapping(JournalScreen.KEY);
+        HudElementRegistry.addLast(StellarIndustries.id("journal"), new JournalHud());
         RocketEntity.clientClock = ClientFlight::clockOf;
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
@@ -110,6 +117,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
                     ClientPlayNetworking.send(new FlightPayloads.Act(FlightPayloads.Act.GEAR));
                 }
             }
+            JournalHud.tick(game);
             ClientFlight.tick(game);
             if (game.level != null && !game.isPaused()) {
                 for (Entity e : game.level.entitiesForRendering()) {

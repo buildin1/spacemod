@@ -6,6 +6,7 @@ Hand-written files stay as they are; everything listed here is written anew each
 import json
 import pathlib
 import shutil
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA, ASSETS = ROOT / "src/main/resources/data", ROOT / "src/client/resources/assets/stellar_industries"
@@ -33,7 +34,7 @@ METALS = {"aluminum": True, "tin": True, "lead": True, "steel": False, "titanium
 MACHINES = ["hand_press", "coal_generator", "solar_panel", "battery_box", "electric_press", "crusher", "electric_furnace", "arc_furnace", "circuit_fabricator", "fluid_tank",
             "refinery", "electrolyzer", "oxygen_collector", "oxygen_compressor", "oxygen_sealer", "oxygen_bubbler", "fuel_pump", "assembly_gantry", "suit_bench"]
 MOON_ORES = {"ilmenite_ore": "ilmenite", "lunar_ice_ore": "lunar_ice", "rare_earth_ore": "rare_earth", "helium3_regolith": "helium3_dust"}
-cubes = ["silica_sand", "airlock_frame", "airlock_controller"] + list(MOON_ORES) + [p + o + "_ore" for o in ORES for p in ("", "deepslate_")] + [m + "_block" for m in METALS] + ["raw_" + m + "_block" for m in METALS if METALS[m]]
+cubes = ["silica_sand", "crumbling_rock", "hot_groove", "airlock_frame", "airlock_controller"] + list(MOON_ORES) + [p + o + "_ore" for o in ORES for p in ("", "deepslate_")] + [m + "_block" for m in METALS] + ["raw_" + m + "_block" for m in METALS if METALS[m]]
 lines = ["aluminum_wire", "fluid_pipe"]
 for b in cubes:
     write(ASSETS / f"models/block/{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + "block/" + b}})
@@ -72,12 +73,13 @@ for m in MACHINES:
 # ---- items ---------------------------------------------------------------------------------------------------
 items = ["rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data", "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter",
          "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "crude_oil_bucket", "rocket_fuel_bucket", "liquid_oxygen_bucket",
-         "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube", "satellite_carrier", "rescue_beacon", "orbital_suit"]
+         "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube", "satellite_carrier", "station_kit", "rescue_beacon", "orbital_suit"]
 for m, mined in METALS.items():
     items += [m + "_ingot", m + "_nugget", m + "_plate"] + (["raw_" + m, m + "_dust"] if mined else [])
 items += ["iron_dust", "copper_dust", "gold_dust"]
 MOBS = {"moondust_hare": ("moon_fluff", 1, 2), "glass_crab": ("crab_glass", 0, 2), "hollow_suit": ("suit_scrap", 1, 3)}
 items += [d[0] for d in MOBS.values()] + [m + "_spawn_egg" for m in MOBS]
+items += ["lunar_mech_crab_king_spawn_egg", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves"]
 for i in items:
     write(ASSETS / f"models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": NS + "item/" + i}})
     write(ASSETS / f"items/{i}.json", {"model": {"type": "minecraft:model", "model": NS + "item/" + i}})
@@ -90,7 +92,7 @@ def loot(block, entries):
     write(OUT / f"loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"entries": entries, "rolls": 1}], "random_sequence": NS + "blocks/" + block})
 
 
-for b in ["launch_pad"] + GROUND + [c for c in cubes if not c.endswith("_ore") and c not in ("silica_sand", "helium3_regolith")] + lines + MACHINES:
+for b in ["launch_pad"] + GROUND + [c for c in cubes if not c.endswith("_ore") and c not in ("silica_sand", "helium3_regolith", "hot_groove")] + lines + MACHINES:
     loot(b, [{"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": NS + b}])
 
 
@@ -107,6 +109,22 @@ for o, thing in MOON_ORES.items():
     ore(o, thing, count={"type": "minecraft:uniform", "min": 1, "max": 2} if o in ("lunar_ice_ore", "ilmenite_ore") else None)
 ore("silica_sand", "silica", count={"type": "minecraft:uniform", "min": 2, "max": 3})
 
+
+
+def chest(name, rolls, *things):
+    """Things as (name, weight, low, high)."""
+    write(OUT / f"loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": [{"rolls": {"type": "minecraft:uniform", "min": rolls[0], "max": rolls[1]}, "entries": [
+        {"type": "minecraft:item", "name": own(n), "weight": w, "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}]} for n, w, low, high in things]}], "random_sequence": NS + "chests/" + name})
+
+
+chest("base_quarters", (6, 9), ("minecraft:bread", 10, 2, 5), ("minecraft:dried_kelp", 8, 3, 8), ("minecraft:carrot", 8, 2, 6), ("minecraft:book", 6, 1, 3), ("sealed_fabric", 6, 1, 4), ("suit_scrap", 6, 1, 3), ("battery", 4, 1, 2), ("minecraft:music_disc_mellohi", 1, 1, 1))
+chest("base_command", (6, 9), ("basic_chip", 8, 1, 3), ("sensor", 6, 1, 2), ("minecraft:map", 5, 1, 2), ("minecraft:redstone", 8, 4, 10), ("rescue_beacon", 3, 1, 1), ("titanium_ingot", 6, 1, 3), ("minecraft:gold_ingot", 5, 2, 5))
+chest("base_laboratory", (7, 10), ("silicon_wafer", 8, 2, 5), ("basic_chip", 7, 1, 3), ("pressure_glass_lens", 6, 1, 2), ("helium3_dust", 7, 2, 6), ("rare_earth", 6, 1, 4), ("crab_glass", 5, 1, 3), ("filter", 6, 1, 2), ("minecraft:diamond", 2, 1, 2))
+chest("base_workshop", (7, 10), ("steel_plate", 9, 3, 8), ("aluminum_plate", 9, 4, 10), ("titanium_ingot", 6, 2, 5), ("motor", 6, 1, 2), ("valve", 6, 1, 3), ("small_rocket_tube", 5, 1, 3), ("minecraft:iron_pickaxe", 3, 1, 1), ("oxygen_tank_medium", 3, 1, 1))
+chest("station_supplies", (7, 9), ("minecraft:bread", 9, 3, 6), ("minecraft:golden_carrot", 6, 2, 5), ("oxygen_tank_medium", 6, 1, 1), ("filter", 6, 1, 2), ("aluminum_plate", 8, 4, 10), ("rescue_beacon", 5, 1, 1), ("minecraft:glass", 7, 4, 10), ("minecraft:cookie", 6, 4, 9))
+write(DATA / "stellar_industries/worldgen/structure/moon_base.json", {"type": NS + "moon_base", "biomes": NS + "moon_plains", "spawn_overrides": {}, "step": "surface_structures"})
+write(DATA / "stellar_industries/worldgen/structure_set/moon_bases.json", {"placement": {"type": "minecraft:random_spread", "salt": 731904221, "separation": 14, "spacing": 30}, "structures": [{"structure": NS + "moon_base", "weight": 1}]})
+
 for m, (drop, low, high) in MOBS.items():
     pools = [{"entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}},
                                                                   {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}], "name": NS + drop}], "rolls": 1}]
@@ -120,6 +138,8 @@ write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [NS + b fo
 write(DATA / "minecraft/tags/block/mineable/shovel.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "silica_sand", "helium3_regolith")]})
 write(DATA / "minecraft/tags/block/needs_stone_tool.json", {"values": [NS + c for c in cubes if c.endswith("_ore")]})
 write(OUT / "tags/block/moon_ground.json", {"values": [NS + b for b in GROUND + ["ilmenite_ore", "helium3_regolith", "rare_earth_ore"]]})
+loot("hot_groove", [{"type": "minecraft:item", "name": NS + "moon_dust"}])
+write(OUT / "tags/block/magnetic.json", {"values": ["minecraft:iron_block", "minecraft:iron_bars", "minecraft:iron_trapdoor", "minecraft:iron_door", "minecraft:hopper", "#minecraft:anvil"] + [NS + m + "_block" for m in METALS] + [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door", NS + "launch_pad"]})
 write(OUT / "tags/block/airtight.json", {"values": [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door"]})
 for name, effects in (("suffocation", "drowning"), ("cold", "freezing")):
     write(OUT / f"damage_type/{name}.json", {"exhaustion": 0.0, "message_id": "stellar_industries." + name, "scaling": "never", "effects": effects})
@@ -195,6 +215,7 @@ machine("assembly", "rocket_hull_t1", 400, 8000, [("aluminum_plate", 12), ("stee
 machine("assembly", "rocket_engine_t1", 400, 8000, [("steel_plate", 6), ("valve", 2), ("minecraft:flint_and_steel", 1), ("flight_data", 1)], [("rocket_engine_t1", 1)])
 machine("assembly", "basic_fins", 160, 3200, [("aluminum_plate", 4), ("minecraft:iron_nugget", 4)], [("basic_fins", 1)])
 machine("assembly", "landing_legs", 200, 4000, [("steel_plate", 4), ("motor", 1)], [("landing_legs", 1)])
+machine("assembly", "station_kit", 500, 15000, [("aluminum_plate", 24), ("steel_plate", 8), ("solar_cell", 4), ("basic_chip", 2), ("sealed_fabric", 4)], [("station_kit", 1)])
 machine("assembly", "rocket_t1", 600, 18000, [("rocket_nose_t1", 1), ("rocket_hull_t1", 1), ("rocket_engine_t1", 1), ("basic_fins", 1), ("landing_legs", 1)], [("rocket_t1", 1)])
 
 A, S, T = "aluminum_plate", "steel_plate", "tin_plate"
@@ -273,8 +294,23 @@ feature("silica_sand", {"type": "minecraft:disk", "state_provider": provider("si
         [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
          {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "fluids": "minecraft:water", "state": {"source": "true"}}}])
 
+# ---- the logbook ---------------------------------------------------------------------------------------------
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from journal import CHAPTERS  # noqa: E402
+
+spoken = {}
+for name, order, place, title, steps in CHAPTERS:
+    spoken[f"journal.stellar_industries.{name}"] = title
+    out = []
+    for step, icon, check, about, needs, gift, en, zh in steps:
+        key = f"journal.stellar_industries.{name}.{step}"
+        spoken[key], spoken[key + ".more"] = (en[0], zh[0]), (en[1], zh[1])
+        out.append({"id": step, "text": key, "icon": own(icon), "check": NS + check, **({"of": own(about) if check in ("item", "placed") else about} if about else {}),
+                    **({"needs": [own(n) for n in needs]} if needs else {}), **({"gift": [{"item": own(g), "count": n} for g, n in gift]} if gift else {})})
+    write(DATA / f"stellar_industries/stellar_industries/journal/{name}.json", {"order": order, "title": f"journal.stellar_industries.{name}", "place": place, "steps": out})
+
 # ---- names ---------------------------------------------------------------------------------------------------
-names = json.loads((pathlib.Path(__file__).parent / "names.json").read_text(encoding="utf-8"))
+names = {**json.loads((pathlib.Path(__file__).parent / "names.json").read_text(encoding="utf-8")), **spoken}
 blocks = set(solid + lines + ["airlock_door", "crude_oil", "rocket_fuel", "liquid_oxygen", "hydrogen"])
 for k, language in enumerate(("en_us", "zh_cn")):
     path = ASSETS / f"lang/{language}.json"

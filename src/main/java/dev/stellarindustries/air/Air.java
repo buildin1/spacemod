@@ -5,17 +5,26 @@ import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.machine.MachineLogic.State;
 import dev.stellarindustries.machine.Machines;
 import dev.stellarindustries.machine.Tank;
+import dev.stellarindustries.registry.SISounds;
 import dev.stellarindustries.registry.SITags;
 import dev.stellarindustries.world.Places;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +58,13 @@ public final class Air {
     private final ServerLevel level;
     private final Map<BlockPos, Room> rooms = new HashMap<>();
     private final Map<BlockPos, Bubble> bubbles = new HashMap<>();
+    private final Map<BlockPos, Survey> surveys = new HashMap<>();
+    private final List<Gust> gusts = new ArrayList<>();
+
+    /** The air of a room on its way out through a hole. */
+    private record Gust(LongOpenHashSet cells, Vec3 hole, long since) {
+        static final int LENGTH = 34;
+    }
 
     private Air(ServerLevel level) {
         this.level = level;
@@ -60,6 +76,12 @@ public final class Air {
 
     public static void init() {
         ServerLevelEvents.UNLOAD.register((server, level) -> ALL.remove(level));
+        ServerTickEvents.END_LEVEL_TICK.register(level -> {
+            Air air = ALL.get(level);
+            if (air != null && !air.gusts.isEmpty()) {
+                air.blow();
+            }
+        });
     }
 
     /** Whether one can breathe here without a suit. */
@@ -86,6 +108,53 @@ public final class Air {
     public void forget(BlockPos machine) {
         rooms.remove(machine);
         bubbles.remove(machine);
+        surveys.remove(machine);
+    }
+
+    /** A door has opened or closed here, so the rooms beside it look at themselves at once. */
+    public void changed(BlockPos door) {
+        for (Survey s : surveys.values()) {
+            if (s.cells == null) {
+                continue;
+            }
+            for (Direction d : Direction.values()) {
+                if (s.cells.contains(door.relative(d).asLong())) {
+                    s.wait = 0;
+                    s.scan = null;
+                    break;
+                }
+            }
+        }
+    }
+
+    /** Whoever stands in a room that loses its air goes with it. */
+    private void blow() {
+        long now = level.getGameTime();
+        gusts.removeIf(g -> now - g.since > Gust.LENGTH);
+        for (Gust g : gusts) {
+            double strong = (1 - (now - g.since) / (double) Gust.LENGTH) * Math.clamp(g.cells.size() / 400.0, 0.12, 1); // a large room has more to lose
+            for (Entity e : level.getEntities((Entity) null, AABB.ofSize(g.hole, 30, 14, 30), e -> !e.isSpectator() && !(e instanceof Player p && p.getAbilities().flying) && g.cells.contains(BlockPos.asLong(e.getBlockX(), (int) Math.floor(e.getY() + 0.4), e.getBlockZ())))) {
+                Vec3 way = g.hole.subtract(e.position());
+                double far = way.length();
+                if (far > 0.6) {
+                    Vec3 push = way.scale(strong * 0.16 / far / (1 + far * 0.12));
+                    e.push(push.x, push.y * 0.4 + 0.012 * strong, push.z);
+                    if (e instanceof ServerPlayer) {
+                        e.syncVelocity = true;
+                    }
+                }
+            }
+            if (now % 2 == 0 && !g.cells.isEmpty()) {
+                for (int i = 0; i < 5; i++) {
+                    double a = level.getRandom().nextDouble() * Math.PI * 2, r = 1 + level.getRandom().nextDouble() * 4;
+                    BlockPos p = BlockPos.containing(g.hole.x + Math.cos(a) * r, g.hole.y, g.hole.z + Math.sin(a) * r);
+                    if (g.cells.contains(p.asLong())) {
+                        Vec3 way = g.hole.subtract(Vec3.atCenterOf(p)).normalize();
+                        level.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5, g.hole.y - 0.3 + level.getRandom().nextDouble(), p.getZ() + 0.5, 0, way.x, way.y, way.z, 0.45 * strong);
+                    }
+                }
+            }
+        }
     }
 
     // ---- the sealer ------------------------------------------------------------------------------------------
@@ -95,13 +164,19 @@ public final class Air {
         BlockPos pos = m.getBlockPos();
         Survey s = m.memo instanceof Survey known ? known : new Survey();
         m.memo = s;
+        surveys.put(pos, s);
         look(s, pos);
         if (s.last == RoomScan.Result.LOOKING) {
             m.note = Machines.N_LOOKING;
             return State.IDLE;
         }
         if (s.last != RoomScan.Result.SEALED) {
-            rooms.remove(pos);
+            Room was = rooms.remove(pos);
+            if (was != null && !s.way.isEmpty() && Places.airless(level.dimension())) {
+                int[] hole = s.way.getLast();
+                gusts.add(new Gust(was.cells, new Vec3(hole[0] + 0.5, hole[1] + 0.5, hole[2] + 0.5), level.getGameTime()));
+                level.playSound(null, new BlockPos(hole[0], hole[1], hole[2]), SISounds.HISS, SoundSource.BLOCKS, 1.6f, 0.6f);
+            }
             m.note = s.last == RoomScan.Result.LEAKS ? Machines.N_LEAK : Machines.N_TOO_LARGE;
             if (!s.way.isEmpty()) {
                 int[] hole = s.way.getLast();

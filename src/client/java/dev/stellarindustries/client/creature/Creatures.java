@@ -25,6 +25,8 @@ public final class Creatures {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.MOON_HARE, c -> new CreatureRenderer<>(c, new Hare(), 0.3f));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.GLASS_CRAB, c -> new CreatureRenderer<>(c, new Crab(), 0.5f));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.HOLLOW_SUIT, c -> new CreatureRenderer<>(c, new Suit(), 0.4f));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.CRAB_KING, c -> new CreatureRenderer<>(c, new CrabKingLooks(), 2.6f));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.DRILL_BOLT, BoltRenderer::new);
     }
 
     private static float sin(double x) {

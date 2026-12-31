@@ -17,6 +17,8 @@ public final class Looks {
     public final Spring sway = new Spring(1.6, 0.25), bob = new Spring(2.1, 0.3);
     /** Anything else a creature wants to remember, from tick to tick. */
     public final double[] keep = new double[8], kept = new double[8];
+    /** And whatever does not fit into numbers. */
+    public Object own;
     private final RigPose pose;
     private int last = Integer.MIN_VALUE;
 

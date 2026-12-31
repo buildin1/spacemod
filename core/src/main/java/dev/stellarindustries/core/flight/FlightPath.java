@@ -17,14 +17,34 @@ public final class FlightPath {
     /** Kilometres above the ground when the ship has climbed that far. From there to orbit nothing of the ground is drawn block by block. */
     private static final double KM_AT_TOP = 60;
 
-    private final Body origin;
-    private final Body destination;
+    /** Blocks between a ship and the station when the last leg begins, and when it has cast off. */
+    public static final double DOCKING = 150;
+    /** Kilometres between a station and a ship that sets out for it from below. */
+    private static final double BEHIND = 2400;
+
+    private final Stop from, to;
+    private final Body origin, destination, other;
     private final FlightTimes times;
 
+    public FlightPath(Stop from, Stop to, FlightTimes pace) {
+        this.from = from;
+        this.to = to;
+        origin = from.body();
+        destination = to.body();
+        other = origin != destination ? destination : origin == Body.EARTH ? Body.MOON : Body.EARTH;
+        times = pace.on(from, to);
+    }
+
     public FlightPath(Body origin, Body destination, FlightTimes times) {
-        this.origin = origin;
-        this.destination = destination;
-        this.times = times;
+        this(origin == Body.MOON ? Stop.MOON : Stop.EARTH, destination == Body.MOON ? Stop.MOON : Stop.EARTH, times);
+    }
+
+    public Stop from() {
+        return from;
+    }
+
+    public Stop to() {
+        return to;
     }
 
     public Body origin() {
@@ -35,6 +55,20 @@ public final class FlightPath {
         return destination;
     }
 
+    /** The body that {@link Sky#destinationDir} speaks of: the destination, or the far one when the flight stays with one body. */
+    public Body other() {
+        return other;
+    }
+
+    public boolean stays() {
+        return origin == destination;
+    }
+
+    /** Whether the ship is next to a station and not over the ground, if it is next to anything. */
+    public boolean docking(FlightPhase phase) {
+        return phase.where() == FlightPhase.Where.ORIGIN ? from.station() : phase.where() == FlightPhase.Where.DESTINATION && to.station();
+    }
+
     public FlightTimes times() {
         return times;
     }
@@ -43,10 +77,10 @@ public final class FlightPath {
     public double climb(FlightPhase phase, double ticks) {
         double t = Ease.ramp(0, times.of(phase), ticks);
         return switch (phase) {
-            case ASCENT -> CLIMB * rise(t);
+            case ASCENT -> from.station() ? DOCKING * t * t : CLIMB * rise(t);
             case ORBIT, CRUISE -> 0;
-            case APPROACH -> CLIMB;
-            case LANDING -> CLIMB * sink(t);
+            case APPROACH -> to.station() ? DOCKING : CLIMB;
+            case LANDING -> to.station() ? DOCKING * dock(t) : CLIMB * sink(t);
             default -> 0;
         };
     }
@@ -64,20 +98,34 @@ public final class FlightPath {
         return 0.94 * u * u * u + 0.06 * u * u;
     }
 
+    /** Ever slower, with a stop shortly before the end to line up. */
+    private static double dock(double t) {
+        double line = 0.022;
+        return t < 0.7 ? line + (1 - line) * Math.pow(1 - Ease.smooth(t / 0.7), 1.6) : line * (1 - Ease.smooth((t - 0.76) / 0.24));
+    }
+
     /** What the sky shows. Distances are real ones in kilometres; only time runs faster than in reality. */
     public Sky sky(FlightPhase phase, double ticks) {
         double t = Ease.ramp(0, times.of(phase), ticks);
+        if (stays()) {
+            double km = switch (phase) {
+                case BOARDING, IGNITION -> from.station() ? origin.orbit() : 0;
+                case ASCENT -> from.station() ? origin.orbit() : kilometres(climb(phase, ticks));
+                case ORBIT -> from.station() ? origin.orbit() : toOrbit(t);
+                case CRUISE -> origin.orbit();
+                case APPROACH -> to.station() ? origin.orbit() : Ease.geometric(origin.orbit(), KM_AT_TOP, Ease.smooth(t));
+                case LANDING -> to.station() ? origin.orbit() : kilometres(climb(phase, ticks));
+                case ARRIVAL -> to.station() ? origin.orbit() : 0;
+            };
+            return new Sky(Vec.DOWN, km, origin.otherInSky(), Body.EARTH_MOON - origin.radius() - other.radius() - km, 0, 0);
+        }
         double fromOrigin; // kilometres above the ground of the origin, or -1 when the destination is the nearer one
         double fromDestination = -1;
         double way = 0; // 0 at the origin, 1 at the destination, for turning the sky
         switch (phase) {
-            case BOARDING, IGNITION -> fromOrigin = 0;
-            case ASCENT -> fromOrigin = kilometres(climb(phase, ticks));
-            case ORBIT -> { // carries the speed of the climb over and lets it run out
-                double way2 = origin.orbit() - KM_AT_TOP;
-                double speed = Math.min(climbRateAtTop() * times.orbit(), 2.9 * way2);
-                fromOrigin = KM_AT_TOP + speed * t * (1 - t) * (1 - t) + way2 * Ease.smooth(t);
-            }
+            case BOARDING, IGNITION -> fromOrigin = from.station() ? origin.orbit() : 0;
+            case ASCENT -> fromOrigin = from.station() ? origin.orbit() : kilometres(climb(phase, ticks));
+            case ORBIT -> fromOrigin = from.station() ? origin.orbit() : toOrbit(t);
             case CRUISE -> {
                 double cruise = Ease.smooth(t);
                 double far = Body.EARTH_MOON / 2, a = Math.log(far / origin.orbit()), b = Math.log(far / destination.orbit());
@@ -92,17 +140,17 @@ public final class FlightPath {
             }
             case APPROACH -> {
                 fromOrigin = -1;
-                fromDestination = Ease.geometric(destination.orbit(), KM_AT_TOP, Ease.smooth(t));
+                fromDestination = to.station() ? destination.orbit() : Ease.geometric(destination.orbit(), KM_AT_TOP, Ease.smooth(t));
                 way = 1;
             }
             case LANDING -> {
                 fromOrigin = -1;
-                fromDestination = kilometres(climb(phase, ticks));
+                fromDestination = to.station() ? destination.orbit() : kilometres(climb(phase, ticks));
                 way = 1;
             }
             default -> {
                 fromOrigin = -1;
-                fromDestination = 0;
+                fromDestination = to.station() ? destination.orbit() : 0;
                 way = 1;
             }
         }
@@ -122,6 +170,12 @@ public final class FlightPath {
         destinationDir = Vec.slerp(destinationDir, origin.otherInSky(), settledAtStart);
         originDir = Vec.slerp(originDir, destination.otherInSky(), settledAtEnd);
         return new Sky(originDir, fromOrigin, destinationDir, fromDestination, flip, way);
+    }
+
+    /** Carries the speed of the climb over and lets it run out. */
+    private double toOrbit(double t) {
+        double way = origin.orbit() - KM_AT_TOP, speed = Math.min(climbRateAtTop() * times.orbit(), 2.9 * way);
+        return KM_AT_TOP + speed * t * (1 - t) * (1 - t) + way * Ease.smooth(t);
     }
 
     private static final Vec FLIP_AXIS = new Vec(0.96, 0, 0.28).normalize();
@@ -145,6 +199,13 @@ public final class FlightPath {
 
     /** Kilometres still to fly, for the display. */
     public double remaining(FlightPhase phase, double ticks) {
+        if (docking(phase) && phase == FlightPhase.LANDING) {
+            return climb(phase, ticks) / 1000;
+        }
+        if (stays()) {
+            double left = 1 - Ease.clamp01(progress(phase, ticks) / progress(FlightPhase.LANDING, 0));
+            return (to.station() ? DOCKING / 1000 : KM_AT_TOP) + BEHIND * left * left;
+        }
         return sky(phase, ticks).toDestination();
     }
 

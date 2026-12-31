@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 
 /** Draws a creature of ours. What it looks like at a moment comes from a {@link Kind}. */
 public final class CreatureRenderer<T extends LivingEntity> extends EntityRenderer<T, CreatureRenderer.State> {
@@ -19,6 +20,12 @@ public final class CreatureRenderer<T extends LivingEntity> extends EntityRender
         RigPose pose;
         float turn, tilt, roll, lift, size;
         boolean red;
+        /** Drawn in the world's directions around its feet, or null. */
+        Extra draw;
+    }
+
+    public interface Extra {
+        void submit(PoseStack stack, SubmitNodeCollector out);
     }
 
     /** The movements of one kind of creature. */
@@ -30,6 +37,11 @@ public final class CreatureRenderer<T extends LivingEntity> extends EntityRender
 
         /** Every frame: everything that depends on where it looks and how fast it goes. */
         void pose(T e, Looks looks, RigPose pose, Seen seen);
+
+        /** How many blocks it sticks out of its box, so that it is still drawn when only a leg is in sight. */
+        default double reach() {
+            return 0;
+        }
     }
 
     /** @param walk how far along in its steps, @param speed how fast, 0 to 1, @param look left and right, @param nod up and down, both against the body in degrees */
@@ -49,6 +61,11 @@ public final class CreatureRenderer<T extends LivingEntity> extends EntityRender
         super(context);
         this.kind = kind;
         shadowRadius = shadow;
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(T e, float partial) {
+        return super.getBoundingBoxForCulling(e, partial).inflate(kind.reach());
     }
 
     @Override
@@ -82,6 +99,9 @@ public final class CreatureRenderer<T extends LivingEntity> extends EntityRender
             stack.scale(state.size, state.size, state.size);
             RigDraw.submit(stack, out, state.pose, state.lightCoords, OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(state.red)));
             stack.popPose();
+            if (state.draw != null) {
+                state.draw.submit(stack, out);
+            }
         }
         super.submit(state, stack, out, camera);
     }

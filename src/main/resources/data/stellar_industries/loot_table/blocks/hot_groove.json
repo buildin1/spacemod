@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stellar_industries:moon_dust"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "stellar_industries:blocks/hot_groove"
+}

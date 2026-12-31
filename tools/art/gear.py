@@ -181,6 +181,14 @@ def lumps(b, spots, dark, light, size=5):
 b = ground("moon_basalt", 1)
 lumps(b, [(3, 3), (10, 2), (12, 9), (4, 11), (8, 7)], rgb("2f2b3c"), rgb("a99fc4"))
 b.save(OUT / "textures/block/ilmenite_ore.png")
+b = ground("moon_rock", 6)  # cracked through, with nothing behind it
+for k, (cx, cy, d) in enumerate(((8, 7, 0.3), (8, 7, 1.7), (8, 7, 2.9), (8, 7, 4.1), (8, 7, 5.3))):
+    x, y = cx, cy
+    for i in range(10):
+        b.set(round(x) % 16, round(y) % 16, rgb("2b2a2f")), b.mul(round(x + 1) % 16, round(y + 1) % 16, 1.18)
+        d += b.r.uniform(-0.55, 0.55)
+        x, y = x + math.cos(d), y + math.sin(d)
+b.save(OUT / "textures/block/crumbling_rock.png")
 b = ground("moon_rock", 2)
 lumps(b, [(2, 4), (9, 3), (13, 12), (6, 10)], rgb("3f8f74"), rgb("a8f0c8"), 4)
 lumps(b, [(12, 6), (3, 13)], rgb("b0578c"), rgb("f0b4dc"), 3)
@@ -225,6 +233,7 @@ def f(x, y, w, h, c, grain=0.03):
 
 icon("orbital_suit", 1, f(4, 6, 8, 8, WHITE), f(2, 6, 2, 6, WHITE), f(12, 6, 2, 6, WHITE), f(4, 1, 8, 6, GREY), f(5, 2, 6, 4, GOLD, 0), f(5, 2, 2, 1, "fff6d8", 0), f(6, 8, 4, 2, "0f2c38", 0), f(4, 11, 8, 1, ORANGE), f(2, 11, 2, 1, DARK), f(12, 11, 2, 1, DARK))
 icon("small_rocket_tube", 2, f(6, 1, 4, 13, WHITE), f(6, 4, 4, 2, ORANGE), f(5, 13, 6, 1, DARK))
+icon("station_kit", 21, f(4, 4, 8, 8, "c9ced3"), f(4, 7, 8, 1, "d9622b", 0), f(1, 5, 3, 6, "2d6fa8"), f(12, 5, 3, 6, "2d6fa8"), f(6, 5, 4, 1, "5fb7d8", 0), f(7, 2, 2, 2, "9aa3ab"), f(6, 9, 4, 2, "5a646e"))
 icon("satellite_carrier", 3, f(6, 5, 4, 8, WHITE), f(7, 1, 2, 2, ORANGE), f(6, 3, 4, 2, ORANGE), f(3, 10, 3, 4, ORANGE), f(10, 10, 3, 4, ORANGE), f(6, 7, 4, 1, "5fb7d8", 0), f(7, 13, 2, 2, "ffb14a", 0))
 icon("rescue_beacon", 4, f(4, 7, 8, 7, ORANGE), f(5, 9, 6, 2, WHITE), f(7, 3, 2, 4, GREY), f(6, 1, 4, 2, "ff5a42", 0), f(2, 13, 12, 2, DARK))
 icon("sensor", 5, f(3, 9, 10, 5, "1f6b4a"), f(4, 10, 8, 1, "d8b45a", 0), f(6, 4, 4, 5, GREY), f(6, 2, 4, 3, "c08bea", 0), f(7, 2, 1, 1, "ffffff", 0), f(4, 14, 1, 1, "d8b45a", 0), f(11, 14, 1, 1, "d8b45a", 0))

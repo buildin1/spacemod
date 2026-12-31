@@ -1,6 +1,8 @@
 package dev.stellarindustries.registry;
 
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.boss.CrabKing;
+import dev.stellarindustries.boss.DrillBolt;
 import dev.stellarindustries.creature.GlassCrab;
 import dev.stellarindustries.creature.HollowSuit;
 import dev.stellarindustries.creature.MoonHare;
@@ -36,6 +38,10 @@ public final class SIEntities {
             b -> b.defaultAttributes(GlassCrab::attributes).spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GlassCrab::canStart)).sized(0.95f, 0.65f).eyeHeight(0.6f).clientTrackingRange(8));
     public static final EntityType<HollowSuit> HOLLOW_SUIT = mob("hollow_suit", FabricEntityType.Builder.<HollowSuit>createMob(HollowSuit::new, MobCategory.MONSTER,
             b -> b.defaultAttributes(HollowSuit::attributes).spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, HollowSuit::canStart)).sized(0.65f, 2).eyeHeight(1.75f).clientTrackingRange(8));
+
+    public static final EntityType<CrabKing> CRAB_KING = mob("lunar_mech_crab_king", FabricEntityType.Builder.<CrabKing>createMob(CrabKing::new, MobCategory.MONSTER, b -> b.defaultAttributes(CrabKing::attributes))
+            .sized(4.4f, 5).eyeHeight(5.6f).fireImmune().clientTrackingRange(10).updateInterval(1).noLootTable());
+    public static final EntityType<DrillBolt> DRILL_BOLT = mob("drill_bolt", EntityType.Builder.<DrillBolt>of(DrillBolt::new, MobCategory.MISC).sized(0.6f, 0.6f).fireImmune().noLootTable().noSave().clientTrackingRange(8).updateInterval(1));
 
     private static <T extends Entity> EntityType<T> mob(String name, EntityType.Builder<T> builder) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, StellarIndustries.id(name));

@@ -80,6 +80,16 @@ public final class Pixels {
         return Math.abs(y) > 0.84 ? ice[shade] : a > 0.35 ? land[shade] : water[shade];
     }
 
+    /** A station that crosses in front of its body, wings and all. */
+    static void station(GuiGraphicsExtractor g, int cx, int cy, double time, double alpha) {
+        int x = cx + (int) Math.round(Math.cos(time * 0.02) * 9), y = cy - 5;
+        g.fill(x - 5, y, x + 6, y + 1, alpha(0x4FC3E8, alpha));
+        g.fill(x - 5, y - 1, x - 2, y + 2, alpha(0x2D6FA8, alpha));
+        g.fill(x + 3, y - 1, x + 6, y + 2, alpha(0x2D6FA8, alpha));
+        g.fill(x - 1, y - 2, x + 2, y + 3, alpha(0xE8ECEF, alpha));
+        g.fill(x, y - 3, x + 1, y - 2, alpha(Math.sin(time * 0.2) > 0.4 ? 0xFF6B57 : 0x9AA3AB, alpha));
+    }
+
     /** The rocket seen from the side, nose along one of 16 directions, 7 pixels long. */
     static void ship(GuiGraphicsExtractor g, double x, double y, double angle, int size, double thrust, double alpha) {
         double c = Math.cos(angle), s = Math.sin(angle);

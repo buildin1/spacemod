@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:iron_block",
+    "minecraft:iron_bars",
+    "minecraft:iron_trapdoor",
+    "minecraft:iron_door",
+    "minecraft:hopper",
+    "#minecraft:anvil",
+    "stellar_industries:aluminum_block",
+    "stellar_industries:tin_block",
+    "stellar_industries:lead_block",
+    "stellar_industries:steel_block",
+    "stellar_industries:titanium_block",
+    "stellar_industries:airlock_frame",
+    "stellar_industries:airlock_controller",
+    "stellar_industries:airlock_door",
+    "stellar_industries:launch_pad"
+  ]
+}

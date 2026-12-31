@@ -15,6 +15,9 @@ public final class SITags {
     /** Air does not get through these, whatever their shape. */
     public static final TagKey<Block> AIRTIGHT = TagKey.create(Registries.BLOCK, StellarIndustries.id("airtight"));
 
+    /** Magnetic boots hold on these. */
+    public static final TagKey<Block> MAGNETIC = TagKey.create(Registries.BLOCK, StellarIndustries.id("magnetic"));
+
     private SITags() {
     }
 }

@@ -3,7 +3,7 @@ package dev.stellarindustries.client.flight;
 import dev.stellarindustries.client.life.LifeHud;
 import dev.stellarindustries.client.ui.Pixels;
 import dev.stellarindustries.client.ui.WindowScreen;
-import dev.stellarindustries.core.flight.Body;
+import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.registry.SIItems;
@@ -30,7 +30,7 @@ public final class Checklist {
 
     static List<Row> rows(Player p, ClientFlight flight, boolean landing) {
         List<Row> all = new ArrayList<>();
-        if (flight.path().destination() != Body.MOON) {
+        if (flight.path().to() == Stop.EARTH) {
             return all;
         }
         Gear gear = Gear.of(p);

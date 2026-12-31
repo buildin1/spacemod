@@ -1,11 +1,11 @@
 package dev.stellarindustries.client.flight;
 
 import dev.stellarindustries.client.anim.Seen;
-import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightClock;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightTimes;
+import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.network.FlightPayloads;
@@ -30,7 +30,11 @@ public final class ClientFlight {
     private FlightPath path;
     private int rate = 1;
     private float fuel;
-    private int verdict;
+    private int verdict, pace = -1;
+    private boolean needsKit;
+    /** Which part of the flight the base belongs to: a station and the way there are in the same world. */
+    private FlightPhase.@Nullable Where placedFor;
+    private boolean left, right;
     private boolean waiting;
     private Vec3 base = Vec3.ZERO;
     /** The base belongs to the world the player is in now. */
@@ -48,6 +52,8 @@ public final class ClientFlight {
     private boolean hurrying;
     private boolean sneaking;
     private float shake;
+    /** Just now another place was chosen, to one side or the other. */
+    private float turned;
     private float shakeBefore;
     private int age;
     private @Nullable Entity seat;
@@ -85,10 +91,12 @@ public final class ClientFlight {
         Minecraft game = Minecraft.getInstance();
         boolean fresh = path == null;
         ship = s.ship();
-        FlightTimes times = FlightTimes.pace(s.pace());
-        if (path == null || !path.origin().id().equals(s.origin()) || !path.destination().id().equals(s.destination()) || path.times() != times) {
-            path = new FlightPath(Body.byId(s.origin()), Body.byId(s.destination()), times);
+        if (path == null || !path.from().id().equals(s.origin()) || !path.to().id().equals(s.destination()) || pace != s.pace()) {
+            path = new FlightPath(Stop.byId(s.origin()), Stop.byId(s.destination()), FlightTimes.pace(s.pace()));
+            pace = s.pace();
         }
+        FlightTimes times = path.times();
+        needsKit = s.needsKit();
         FlightPhase phase = FlightPhase.values()[Math.clamp(s.phase(), 0, FlightPhase.values().length - 1)];
         int length = times.of(phase);
         boolean samePhase = phase == clock.phase();
@@ -115,6 +123,7 @@ public final class ClientFlight {
         placed = level != null && belongs(phase, level);
         if (placed) {
             base = at;
+            placedFor = phase.where();
         }
         if (phase != FlightPhase.APPROACH) {
             sawGround = false;
@@ -123,12 +132,11 @@ public final class ClientFlight {
     }
 
     private boolean belongs(FlightPhase phase, ClientLevel level) {
-        Body here = Places.body(level.dimension());
-        return switch (phase.where()) {
-            case ORIGIN -> here == path.origin();
-            case SPACE -> level.dimension().equals(Places.SPACE);
-            case DESTINATION -> here == path.destination();
-        };
+        return level.dimension().equals(switch (phase.where()) {
+            case ORIGIN -> Places.level(path.from());
+            case SPACE -> Places.SPACE;
+            case DESTINATION -> Places.level(path.to());
+        });
     }
 
     // ---- every tick ------------------------------------------------------------------------------------------
@@ -160,7 +168,7 @@ public final class ClientFlight {
                 break;
             }
         }
-        if (placed && !belongs(clock.phase(), level)) {
+        if (placed && (!belongs(clock.phase(), level) || clock.phase().where() != placedFor)) {
             placed = false;
         }
         if (placed) {
@@ -218,6 +226,15 @@ public final class ClientFlight {
             letGo = true;
             warned &= phase == FlightPhase.BOARDING;
         }
+        boolean toLeft = free && phase == FlightPhase.BOARDING && game.options.keyLeft.isDown(), toRight = free && phase == FlightPhase.BOARDING && game.options.keyRight.isDown();
+        if (toLeft && !left || toRight && !right) {
+            send(toRight ? FlightPayloads.Act.NEXT_STOP : FlightPayloads.Act.LAST_STOP);
+            warned = false;
+            turned = toRight ? 1 : -1;
+        }
+        left = toLeft;
+        right = toRight;
+        turned *= 0.75f;
         if (phase == FlightPhase.IGNITION && sneak && !sneaking) {
             send(FlightPayloads.Act.ABORT);
         }
@@ -267,7 +284,7 @@ public final class ClientFlight {
 
     /** Blocks above the ground, or a very large number when no ground can be drawn. */
     public double height(float partial) {
-        if (clock.phase().where() == FlightPhase.Where.SPACE || !placed) {
+        if (clock.phase().where() == FlightPhase.Where.SPACE || !placed || path.docking(clock.phase())) {
             return 1e6;
         }
         return path.climb(clock.phase(), ticks(partial));
@@ -291,6 +308,15 @@ public final class ClientFlight {
 
     public float fuel() {
         return fuel;
+    }
+
+    public boolean needsKit() {
+        return needsKit;
+    }
+
+    /** 1 just after one went on to the next place, -1 after going back. */
+    public float turned() {
+        return turned;
     }
 
     public int verdict() {
@@ -335,12 +361,12 @@ public final class ClientFlight {
     public double thrust(float partial) {
         double n = ticks(partial), t = n / path.times().of(clock.phase());
         return switch (clock.phase()) {
-            case IGNITION -> 0.85 * Ease.smooth(Ease.ramp(0.45, 1, t));
-            case ASCENT -> 0.85 + 0.15 * Ease.ramp(0, 0.2, t);
+            case IGNITION -> path.from().station() ? 0.1 * Ease.smooth(Ease.ramp(0.5, 1, t)) : 0.85 * Ease.smooth(Ease.ramp(0.45, 1, t));
+            case ASCENT -> path.from().station() ? 0.1 * Ease.ramp(0, 0.1, t) + 0.75 * Ease.smooth(Ease.ramp(0.75, 1, t)) : 0.85 + 0.15 * Ease.ramp(0, 0.2, t);
             case ORBIT -> 1 - Ease.smooth(Ease.ramp(0, 0.35, t));
             case CRUISE -> 0.7 * (Ease.smooth(Ease.ramp(0.02, 0.05, t)) * (1 - Ease.smooth(Ease.ramp(0.16, 0.2, t))) + Ease.smooth(Ease.ramp(0.8, 0.84, t)) * (1 - Ease.smooth(Ease.ramp(0.93, 0.97, t))));
-            case LANDING -> 0.25 * Ease.smooth(Ease.ramp(0.02, 0.1, t)) + 0.55 * Ease.smooth(Ease.ramp(0.3, 0.6, t)) - 0.25 * Ease.smooth(Ease.ramp(0.8, 0.95, t));
-            case ARRIVAL -> 0.5 * (1 - Ease.smooth(Ease.ramp(0, 0.2, t)));
+            case LANDING -> path.to().station() ? 0.45 * (1 - Ease.smooth(Ease.ramp(0, 0.5, t))) + 0.18 * Math.max(0, Math.sin(n * 0.35)) * (1 - Ease.ramp(0.9, 1, t)) : 0.25 * Ease.smooth(Ease.ramp(0.02, 0.1, t)) + 0.55 * Ease.smooth(Ease.ramp(0.3, 0.6, t)) - 0.25 * Ease.smooth(Ease.ramp(0.8, 0.95, t));
+            case ARRIVAL -> path.to().station() ? 0 : 0.5 * (1 - Ease.smooth(Ease.ramp(0, 0.2, t)));
             default -> 0;
         };
     }

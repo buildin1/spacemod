@@ -1,6 +1,8 @@
 package dev.stellarindustries.flight;
 
+import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.registry.SIEntities;
+import dev.stellarindustries.station.Stations;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Places;
 import net.minecraft.ChatFormatting;
@@ -28,7 +30,8 @@ public final class RescueBeacon extends Item {
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer p)) {
             return InteractionResult.SUCCESS;
         }
-        if (!level.dimension().equals(Places.MOON)) {
+        Stop here = Places.stop(level.dimension(), p.getZ());
+        if (here == null || here == Stop.EARTH) {
             p.sendOverlayMessage(Component.translatable("message.stellar_industries.beacon.not_here"));
             return InteractionResult.FAIL;
         }
@@ -36,7 +39,7 @@ public final class RescueBeacon extends Item {
             p.sendOverlayMessage(Component.translatable("message.stellar_industries.beacon.coming"));
             return InteractionResult.FAIL;
         }
-        int[] site = site(server, p.getBlockX(), p.getBlockZ());
+        int[] site = here.station() ? Stations.near(p.getX(), here.body()) : site(server, p.getBlockX(), p.getBlockZ());
         RocketEntity ship = SIEntities.ROCKET.create(server, EntitySpawnReason.EVENT);
         if (ship == null) {
             return InteractionResult.FAIL;

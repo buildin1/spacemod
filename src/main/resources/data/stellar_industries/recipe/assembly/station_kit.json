@@ -1,0 +1,32 @@
+{
+  "type": "stellar_industries:assembly",
+  "ingredients": [
+    {
+      "item": "stellar_industries:aluminum_plate",
+      "count": 24
+    },
+    {
+      "item": "stellar_industries:steel_plate",
+      "count": 8
+    },
+    {
+      "item": "stellar_industries:solar_cell",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:basic_chip",
+      "count": 2
+    },
+    {
+      "item": "stellar_industries:sealed_fabric",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:station_kit"
+    }
+  ],
+  "energy": 15000,
+  "ticks": 500
+}

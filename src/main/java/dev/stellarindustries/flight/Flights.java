@@ -3,7 +3,7 @@ package dev.stellarindustries.flight;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.stellarindustries.StellarIndustries;
-import dev.stellarindustries.core.flight.Body;
+import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -62,11 +62,11 @@ public final class Flights extends SavedData {
         this.flown = new HashMap<>(flown);
     }
 
-    public boolean hasFlown(UUID player, Body to) {
+    public boolean hasFlown(UUID player, Stop to) {
         return flown.getOrDefault(player, List.of()).contains(to.id());
     }
 
-    void hasLanded(UUID player, Body on) {
+    void hasLanded(UUID player, Stop on) {
         if (!hasFlown(player, on)) {
             List<String> all = new ArrayList<>(flown.getOrDefault(player, List.of()));
             all.add(on.id());
@@ -131,7 +131,7 @@ public final class Flights extends SavedData {
                 }
             }
         }
-        if (player.level().dimension().equals(Places.SPACE)) { // no ship and no ground: home
+        if (player.level().dimension().equals(Places.SPACE) && Places.stop(Places.SPACE, player.getZ()) == null) { // no ship and no ground: home
             player.teleport(TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING));
         }
     }

@@ -2,7 +2,9 @@ package dev.stellarindustries.creature;
 
 import dev.stellarindustries.registry.SIEntities;
 import dev.stellarindustries.registry.SITags;
+import dev.stellarindustries.journal.Journal;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -128,6 +130,9 @@ public final class MoonHare extends TamableAnimal {
                 hide(false);
                 if (random.nextInt(3) == 0) {
                     tame(player);
+                    if (player instanceof ServerPlayer p) {
+                        Journal.happened(p, "tamed_hare");
+                    }
                     getNavigation().stop();
                     level().broadcastEntityEvent(this, (byte) 7);
                 } else {

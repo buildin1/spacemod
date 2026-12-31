@@ -189,6 +189,7 @@ public final class Airlock {
                     server.playSound(null, worldPosition, now ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4f, now ? 1.5f : 1.3f);
                 }
                 open = now;
+                BlockPos.betweenClosed(low, high).forEach(p -> Air.of(server).changed(p.immutable()));
                 say(server);
             }
         }

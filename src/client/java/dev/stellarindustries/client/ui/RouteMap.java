@@ -61,6 +61,12 @@ public final class RouteMap {
         int ax = w / 7, bx = w - w / 7;
         Pixels.planet(g, ax, cy + 14, 15, unit, path.origin(), 1);
         Pixels.planet(g, bx, cy - 14, 15, unit, path.destination(), 1);
+        if (path.from().station()) {
+            Pixels.station(g, ax, cy + 14 - 8 * unit, flight.age() + partial, 1);
+        }
+        if (path.to().station()) {
+            Pixels.station(g, bx, cy - 14 - 8 * unit, flight.age() + partial, 1);
+        }
         double x0 = ax + 17 * unit, y0 = cy + 4, x1 = w / 2.0, y1 = cy - h * 0.34, x2 = bx - 17 * unit, y2 = cy - 4;
         double n = flight.ticks(partial), t = span(path, flight.phase(), n);
         for (int i = 0; i <= 60; i++) {
@@ -73,8 +79,8 @@ public final class RouteMap {
         double flip = path.sky(flight.phase(), n).flip(); // engines first on the way down
         Pixels.ship(g, x, y, ahead + Math.PI * flip, Math.max(1, unit), flight.thrust(partial), 1);
         var font = Minecraft.getInstance().font;
-        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.origin().id()), ax, cy + 20 + 15 * unit, 0xFFE6EEF4);
-        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.destination().id()), bx, cy - 8 + 15 * unit, 0xFFE6EEF4);
+        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.from().id()), ax, cy + 20 + 15 * unit, 0xFFE6EEF4);
+        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.to().id()), bx, cy - 8 + 15 * unit, 0xFFE6EEF4);
     }
 
     /** 0..1 along the arc between the two bodies. */

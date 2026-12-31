@@ -7,6 +7,9 @@ import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightTimes;
 import dev.stellarindustries.core.flight.RocketSpec;
+import dev.stellarindustries.core.flight.Stop;
+import dev.stellarindustries.station.Stations;
+import dev.stellarindustries.journal.Journal;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.world.LaunchPadBlock;
@@ -57,7 +60,7 @@ import java.util.function.Function;
 public final class RocketEntity extends Entity {
     /** Phase and ticks in one number, set when a phase begins. Onlookers count on from there by themselves. */
     private static final EntityDataAccessor<Integer> STAMP = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> TO_MOON = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> ROUTE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PACE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> BASE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Float> BUILT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
@@ -66,8 +69,6 @@ public final class RocketEntity extends Entity {
     public static final int SEATS = 4;
     /** What the tank holds, in thousandths of a bucket. */
     public static final int TANK = 8000;
-    /** What a trip between Earth and the Moon costs, in the numbers of {@link RocketSpec}. */
-    public static final double MOON_COST = 45;
     /** Chunks around the landing place that must be there before the ship comes down. */
     private static final int LANDING_CHUNKS = 3;
     private static final int LONGEST_WAIT = 1200;
@@ -84,6 +85,8 @@ public final class RocketEntity extends Entity {
     private double baseX, baseY, baseZ;
     /** Where the ship last stood on each body, so that it comes back to the same pad. */
     private @Nullable BlockPos padEarth, padMoon;
+    /** Whose stations it flies to: whoever sat in front when it was launched. */
+    private @Nullable UUID pilot;
     private float arrivalSun;
     private final Set<UUID> crew = new LinkedHashSet<>();
     private final Set<UUID> seesGround = new HashSet<>();
@@ -122,7 +125,7 @@ public final class RocketEntity extends Entity {
 
     /** What the tank must hold to get to the other body and home again. */
     public int fuelForReturn() {
-        return (int) Math.min(TANK, Math.ceil(2 * spec.burn(MOON_COST, 0) * TANK));
+        return (int) Math.min(TANK, Math.ceil(2 * spec.burn(cost(), 0) * TANK));
     }
 
     /** @return how much of it went in */
@@ -148,12 +151,36 @@ public final class RocketEntity extends Entity {
     }
 
     public FlightTimes times() {
-        return FlightTimes.pace(entityData.get(PACE));
+        return path().times();
     }
 
+    public Stop from() {
+        return Stop.byNumber(entityData.get(ROUTE) & 15);
+    }
+
+    public Stop to() {
+        return Stop.byNumber(entityData.get(ROUTE) >> 4);
+    }
+
+    private void route(Stop from, Stop to) {
+        entityData.set(ROUTE, from.number() | to.number() << 4);
+        path = null;
+    }
+
+    private double cost() {
+        return from().costTo(to());
+    }
+
+    private @Nullable FlightPath path;
+    private int pathOf = -1;
+
     public FlightPath path() {
-        boolean toMoon = entityData.get(TO_MOON);
-        return new FlightPath(toMoon ? Body.EARTH : Body.MOON, toMoon ? Body.MOON : Body.EARTH, times());
+        int key = entityData.get(ROUTE) << 4 | entityData.get(PACE);
+        if (path == null || pathOf != key) {
+            path = new FlightPath(from(), to(), FlightTimes.pace(entityData.get(PACE)));
+            pathOf = key;
+        }
+        return path;
     }
 
     public Vec3 base() {
@@ -166,10 +193,20 @@ public final class RocketEntity extends Entity {
     public void standOn(double x, double y, double z) {
         setBase(x, y, z);
         setPos(x, y, z);
-        Body here = Places.body(level().dimension());
-        entityData.set(TO_MOON, here != Body.MOON);
+        Stop here = here();
+        route(here, elsewhere(here));
         rememberPad(here);
         begin(FlightPhase.BOARDING, 0);
+    }
+
+    private Stop here() {
+        Stop here = Places.stop(level().dimension(), baseZ);
+        return here == null ? Stop.EARTH : here;
+    }
+
+    /** Where most people want to go from there. */
+    private static Stop elsewhere(Stop here) {
+        return here == Stop.EARTH ? Stop.MOON : Stop.EARTH;
     }
 
     /** Comes down out of the sky to somebody who is stuck, with just enough in the tank to go home. */
@@ -177,9 +214,10 @@ public final class RocketEntity extends Entity {
         ServerLevel level = (ServerLevel) level();
         rescue = true;
         setBase(x, ground(level, Mth.floor(x), Mth.floor(z)), z);
-        entityData.set(TO_MOON, Places.body(level.dimension()) == Body.MOON);
+        Stop here = here();
+        route(elsewhere(here), here);
         setPace(1);
-        fuel = (float) Math.min(1, spec.burn(MOON_COST, 0) * 1.1);
+        fuel = (float) Math.min(1, spec.burn(cost(), 0) * 1.1);
         begin(FlightPhase.LANDING, 0);
         setPos(baseX, baseY + path().climb(clock.phase(), 0), baseZ);
     }
@@ -193,11 +231,11 @@ public final class RocketEntity extends Entity {
         entityData.set(PACE, pace);
     }
 
-    private void rememberPad(@Nullable Body here) {
+    private void rememberPad(Stop here) {
         BlockPos at = BlockPos.containing(baseX, baseY + 0.01, baseZ);
-        if (here == Body.EARTH) {
+        if (here == Stop.EARTH) {
             padEarth = at;
-        } else if (here == Body.MOON) {
+        } else if (here == Stop.MOON) {
             padMoon = at;
         }
     }
@@ -211,14 +249,18 @@ public final class RocketEntity extends Entity {
     }
 
     private void begin(FlightPhase phase, int ticks) {
-        clock.set(phase, ticks);
-        entityData.set(STAMP, phase.ordinal() << 20 | ticks);
-        waited = 0;
+        quietly(phase, ticks);
         tell();
     }
 
+    private void quietly(FlightPhase phase, int ticks) {
+        clock.set(phase, ticks);
+        entityData.set(STAMP, phase.ordinal() << 20 | ticks);
+        waited = 0;
+    }
+
     public RocketSpec.Verdict check() {
-        return spec.check(1, MOON_COST, 0, fuel);
+        return spec.check(1, cost(), 0, fuel);
     }
 
     /** Something a person on board asked for. */
@@ -228,6 +270,14 @@ public final class RocketEntity extends Entity {
             case FlightPayloads.Act.ABORT -> {
                 if (clock.phase() == FlightPhase.IGNITION) {
                     begin(FlightPhase.BOARDING, 0);
+                }
+            }
+            case FlightPayloads.Act.NEXT_STOP, FlightPayloads.Act.LAST_STOP -> {
+                if (clock.phase() == FlightPhase.BOARDING) {
+                    int step = what == FlightPayloads.Act.NEXT_STOP ? 1 : -1;
+                    Stop next = Stop.byNumber(to().number() + step);
+                    route(from(), next == from() ? Stop.byNumber(next.number() + step) : next);
+                    tell();
                 }
             }
             case FlightPayloads.Act.SEES_GROUND -> seesGround.add(who.getUUID());
@@ -244,13 +294,14 @@ public final class RocketEntity extends Entity {
     }
 
     public boolean launch(@Nullable ServerPlayer who, boolean inFull) {
-        if (clock.phase() != FlightPhase.BOARDING || !(level() instanceof ServerLevel level) || Places.body(level.dimension()) == null) {
+        if (clock.phase() != FlightPhase.BOARDING || !(level() instanceof ServerLevel level) || Places.stop(level.dimension(), baseZ) == null) {
             return false;
         }
         if (who != null && who.hasInfiniteMaterials()) {
             fuel = 1;
         }
-        if (!check().canGo() || !level.canSeeSky(BlockPos.containing(baseX, baseY + 9, baseZ))) {
+        pilot = who != null ? who.getUUID() : pilot;
+        if (to().station() && (who == null || lacksKit(who)) || !check().canGo() || !level.canSeeSky(BlockPos.containing(baseX, baseY + 9, baseZ))) {
             tell();
             return false;
         }
@@ -260,7 +311,7 @@ public final class RocketEntity extends Entity {
             Flights flights = Flights.of(level.getServer());
             boolean known = !inFull && !getPassengers().isEmpty();
             for (Entity e : getPassengers()) {
-                known &= !(e instanceof ServerPlayer p) || flights.hasFlown(p.getUUID(), path().destination());
+                known &= !(e instanceof ServerPlayer p) || flights.hasFlown(p.getUUID(), to());
             }
             setPace(known ? 1 : 0);
         }
@@ -269,7 +320,12 @@ public final class RocketEntity extends Entity {
     }
 
     private @Nullable ServerLevel destination(ServerLevel from) {
-        return from.getServer().getLevel(Places.level(path().destination()));
+        return from.getServer().getLevel(Places.level(to()));
+    }
+
+    /** Whoever wants to go to a station has to have one there, or bring one. */
+    private boolean lacksKit(ServerPlayer who) {
+        return Stations.of(who.level().getServer()).dock(who.getUUID(), to().body()) == null && !who.hasInfiniteMaterials() && who.getInventory().countItem(SIItems.STATION_KIT) == 0;
     }
 
     @Override
@@ -287,8 +343,9 @@ public final class RocketEntity extends Entity {
             return;
         }
         if (clock.phase() == FlightPhase.BOARDING) {
-            if (rescue && Places.body(level.dimension()) == Body.EARTH && getPassengers().isEmpty() && ++waited > 100) {
+            if (rescue && from() == Stop.EARTH && getPassengers().isEmpty() && ++waited > 100) {
                 fuel = 1;
+                route(Stop.EARTH, Stop.MOON);
                 launch(null, false);
             }
             return;
@@ -362,7 +419,11 @@ public final class RocketEntity extends Entity {
     }
 
     private int[] landingSite(ServerLevel there) {
-        Body to = path().destination();
+        if (to().station()) {
+            BlockPos dock = Stations.of(there.getServer()).found(pilot == null ? getUUID() : pilot, to().body());
+            return new int[]{dock.getX(), dock.getZ()};
+        }
+        Body to = to().body();
         BlockPos known = to == Body.MOON ? padMoon : padEarth;
         if (known == null) {
             BlockPos from = to == Body.MOON ? padEarth : padMoon;
@@ -383,15 +444,26 @@ public final class RocketEntity extends Entity {
     private boolean phaseBegins(ServerLevel level) {
         FlightPhase phase = clock.phase();
         rate = 1;
-        begin(phase, clock.ticks());
+        boolean moves = phase == FlightPhase.ORBIT || phase == FlightPhase.APPROACH; // then it speaks up from there
+        if (moves) {
+            quietly(phase, clock.ticks());
+        } else {
+            begin(phase, clock.ticks());
+        }
         switch (phase) {
             case ASCENT -> {
                 RocketSpec.Verdict verdict = check();
                 if (verdict.canGo()) {
-                    fuel = (float) Math.max(0, fuel - spec.burn(MOON_COST, 0));
+                    fuel = (float) Math.max(0, fuel - spec.burn(cost(), 0));
                 }
                 for (Entity e : getPassengers()) {
                     crew.add(e.getUUID());
+                }
+                if (to().station() && level.getServer().getPlayerList().getPlayer(pilot == null ? getUUID() : pilot) instanceof ServerPlayer p && Stations.of(level.getServer()).dock(p.getUUID(), to().body()) == null) {
+                    if (!p.hasInfiniteMaterials()) {
+                        p.getInventory().clearOrCountMatchingItems(s -> s.is(SIItems.STATION_KIT), false, 1, p.inventoryMenu.getCraftSlots());
+                    }
+                    Stations.of(level.getServer()).found(p.getUUID(), to().body());
                 }
             }
             case ORBIT -> {
@@ -400,16 +472,20 @@ public final class RocketEntity extends Entity {
                     return true;
                 }
                 ServerLevel space = level.getServer().getLevel(Places.SPACE);
-                if (space != null && space != level) {
+                if (space != null) {
                     Vec3 slot = slot();
                     return moveTo(space, slot.x, slot.y, slot.z);
                 }
             }
             case APPROACH -> {
                 ServerLevel there = destination(level);
-                if (there != null && there != level) {
+                if (there != null) {
                     int[] site = landingSite(there);
                     seesGround.clear();
+                    if (to().station() && Stations.of(level.getServer()).dock(pilot == null ? getUUID() : pilot, to().body()) instanceof BlockPos dock) {
+                        Stations.of(level.getServer()).build(there, dock);
+                        return moveTo(there, site[0] + 0.5, dock.getY() + LaunchPadBlock.THICKNESS, site[1] + 0.5);
+                    }
                     return moveTo(there, site[0] + 0.5, ground(there, site[0], site[1]), site[1] + 0.5);
                 }
             }
@@ -442,17 +518,22 @@ public final class RocketEntity extends Entity {
     }
 
     private void arrive() {
-        Body here = path().destination();
+        Stop here = to();
         setPos(baseX, baseY, baseZ);
         if (level() instanceof ServerLevel level) {
             Set<UUID> aboard = new HashSet<>();
-            getPassengers().forEach(e -> aboard.add(e.getUUID()));
+            getPassengers().forEach(e -> {
+                aboard.add(e.getUUID());
+                if (e instanceof ServerPlayer p && here == Stop.EARTH && from().body() == Body.MOON) {
+                    Journal.happened(p, "back_from_moon");
+                }
+            });
             crew.removeAll(aboard);
             aboard.forEach(id -> Flights.of(level.getServer()).hasLanded(id, here));
             Flights.of(level.getServer()).landedWithout(crew, level.dimension(), position().add(beside(0)));
             crew.clear();
         }
-        entityData.set(TO_MOON, here != Body.MOON);
+        route(here, elsewhere(here));
         rememberPad(here);
         begin(FlightPhase.BOARDING, 0);
     }
@@ -474,8 +555,8 @@ public final class RocketEntity extends Entity {
             return;
         }
         FlightPath path = path();
-        ServerPlayNetworking.send(p, new FlightPayloads.State(getId(), path.origin().id(), path.destination().id(), clock.phase().ordinal(), clock.ticks(), rate,
-                entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited > 5));
+        ServerPlayNetworking.send(p, new FlightPayloads.State(getId(), path.from().id(), path.to().id(), clock.phase().ordinal(), clock.ticks(), rate,
+                entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited > 5, to().station() && lacksKit(p)));
     }
 
     public boolean isCrew(UUID player) {
@@ -584,13 +665,13 @@ public final class RocketEntity extends Entity {
         if (now == clock && clock.phase() != FlightPhase.BOARDING) {
             clock.tick(times(), false);
         }
-        Body here = Places.body(level().dimension());
         FlightPath path = path();
         FlightPhase phase = now.phase();
-        boolean right = switch (phase.where()) {
-            case ORIGIN -> here == path.origin();
-            case SPACE -> here == null;
-            case DESTINATION -> here == path.destination();
+        Stop here = Places.stop(level().dimension(), baseZ);
+        boolean right = here == switch (phase.where()) {
+            case ORIGIN -> path.from();
+            case SPACE -> null;
+            case DESTINATION -> path.to();
         };
         if (right) {
             setPos(baseX, baseY + path.climb(phase, now.ticks()), baseZ);
@@ -602,7 +683,7 @@ public final class RocketEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         data.define(STAMP, 0);
-        data.define(TO_MOON, true);
+        data.define(ROUTE, Stop.EARTH.number() | Stop.MOON.number() << 4);
         data.define(PACE, 0);
         data.define(BASE, BlockPos.ZERO);
         data.define(BASE_LIFT, 0f);
@@ -628,7 +709,9 @@ public final class RocketEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
-        entityData.set(TO_MOON, in.getBooleanOr("to_moon", true));
+        boolean toMoon = in.getBooleanOr("to_moon", true); // until 0.1.0-beta.2
+        route(Stop.byId(in.getStringOr("from", toMoon ? "earth" : "moon")), Stop.byId(in.getStringOr("to", toMoon ? "moon" : "earth")));
+        pilot = in.read("pilot", UUIDUtil.CODEC).orElse(null);
         entityData.set(PACE, in.getIntOr("pace", 0));
         setBase(in.getDoubleOr("base_x", getX()), in.getDoubleOr("base_y", getY()), in.getDoubleOr("base_z", getZ()));
         fuel = in.getFloatOr("fuel", 1);
@@ -650,7 +733,9 @@ public final class RocketEntity extends Entity {
         out.putInt("format_version", 1);
         out.putString("phase", clock.phase().id());
         out.putInt("ticks", clock.ticks());
-        out.putBoolean("to_moon", entityData.get(TO_MOON));
+        out.putString("from", from().id());
+        out.putString("to", to().id());
+        out.storeNullable("pilot", UUIDUtil.CODEC, pilot);
         out.putInt("pace", entityData.get(PACE));
         out.putDouble("base_x", baseX);
         out.putDouble("base_y", baseY);

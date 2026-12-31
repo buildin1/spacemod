@@ -39,10 +39,11 @@ public final class FlightPayloads {
      * @param fuel     0..1
      * @param verdict  ordinal of the answer of the check before launch
      * @param sun      where the Sun will stand on arrival, in degrees
+     * @param needsKit there is no station yet, and nothing on board to make one of
      * @param waiting  the landing place is not ready yet, so the ship is circling
      */
     public record State(int ship, String origin, String destination, int phase, int ticks, int rate, int pace, double x, double y, double z,
-                        float fuel, int verdict, float sun, boolean waiting) implements CustomPacketPayload {
+                        float fuel, int verdict, float sun, boolean waiting, boolean needsKit) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(StellarIndustries.id("flight_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of(State::write, State::read);
 
@@ -61,11 +62,12 @@ public final class FlightPayloads {
             b.writeByte(s.verdict);
             b.writeFloat(s.sun);
             b.writeBoolean(s.waiting);
+            b.writeBoolean(s.needsKit);
         }
 
         private static State read(RegistryFriendlyByteBuf b) {
             return new State(b.readVarInt(), b.readUtf(64), b.readUtf(64), b.readByte(), b.readVarInt(), b.readByte(), b.readByte(),
-                    b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readByte(), b.readFloat(), b.readBoolean());
+                    b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readByte(), b.readFloat(), b.readBoolean(), b.readBoolean());
         }
 
         @Override
@@ -85,6 +87,8 @@ public final class FlightPayloads {
         public static final int LAUNCH_IN_FULL = 5;
         /** Not about a flight: open the window for the suit. */
         public static final int GEAR = 6;
+        /** Where to go, while the ship still stands. */
+        public static final int NEXT_STOP = 7, LAST_STOP = 8;
         public static final Type<Act> TYPE = new Type<>(StellarIndustries.id("flight_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.of((b, a) -> b.writeByte(a.what), b -> new Act(b.readByte()));
 

@@ -66,6 +66,12 @@ public final class FlightHud implements HudElement {
         int left = x + 16, right = x + w - 16, line = y + 12;
         Pixels.planet(g, left, line, 7, 1, path.origin(), in);
         Pixels.planet(g, right, line, 7, 1, path.destination(), in);
+        if (path.from().station()) {
+            Pixels.station(g, left, line, flight.age() + partial, in);
+        }
+        if (path.to().station()) {
+            Pixels.station(g, right, line, flight.age() + partial, in);
+        }
         int a = left + 12, b = right - 12, at = (int) Math.round(a + (b - a) * progress);
         g.fill(a, line, b, line + 1, Pixels.alpha(QUIET, 0.4 * in));
         g.fill(a, line, at, line + 1, Pixels.alpha(EDGE, 0.95 * in));
@@ -82,10 +88,10 @@ public final class FlightHud implements HudElement {
 
         int row = y + 25;
         Component name = Component.translatable(KEY + "phase." + phase.id());
-        g.text(font, name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
-        boolean far = phase.where() == FlightPhase.Where.SPACE || phase == FlightPhase.APPROACH;
-        double number = far ? path.remaining(phase, n) : FlightPath.kilometres(path.climb(phase, n)) * 1000;
-        Component before = Component.translatable(KEY + (far ? "left" : "height")), unit = Component.translatable(KEY + (far ? "km" : "m"), "");
+        g.text(font, phase == FlightPhase.LANDING && path.to().station() ? Component.translatable(KEY + "phase.docking") : name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
+        boolean far = phase.where() == FlightPhase.Where.SPACE || phase == FlightPhase.APPROACH, near = path.docking(phase) && phase != FlightPhase.APPROACH;
+        double number = far ? path.remaining(phase, n) : near ? path.climb(phase, n) : FlightPath.kilometres(path.climb(phase, n)) * 1000;
+        Component before = Component.translatable(KEY + (far ? "left" : near ? "distance" : "height")), unit = Component.translatable(KEY + (far ? "km" : "m"), "");
         int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + (w - all3) / 2;
         g.text(font, before, mx, row, Pixels.alpha(QUIET, in), false);
         Pixels.rolling(g, font, number, mx + font.width(before) + 4, row, TEXT, in);
@@ -117,12 +123,36 @@ public final class FlightHud implements HudElement {
         return Component.translatable(KEY + "km", String.format(Locale.ROOT, "%,d", Math.round(km)));
     }
 
+    /** Where to: the name slides to the side when one goes on to the next place. */
+    private void where(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, int cx, int y) {
+        Component name = Component.translatable(KEY + "to", Component.translatable(KEY + flight.path().to().id()));
+        int w = Math.max(110, game.font.width(name) + 44);
+        g.fill(cx - w / 2, y - 5, cx + w / 2, y + 13, Pixels.alpha(PANEL, 0.72 * shown));
+        g.fill(cx - w / 2, y + 12, cx + w / 2, y + 13, Pixels.alpha(EDGE, 0.7 * shown));
+        g.enableScissor(cx - w / 2 + 14, y - 4, cx + w / 2 - 14, y + 12);
+        g.text(game.font, name, cx - game.font.width(name) / 2 + Math.round(flight.turned() * 40), y, Pixels.alpha(TEXT, shown * (1 - 0.7 * Math.abs(flight.turned()))), false);
+        g.disableScissor();
+        for (int side = -1; side <= 1; side += 2) {
+            double push = Math.max(0, flight.turned() * side);
+            int ax = cx + side * (w / 2 - 8) + (int) Math.round(side * 3 * push);
+            for (int i = 0; i < 4; i++) {
+                int x = ax - side * i;
+                g.fill(x, y + 3 - i, x + 1, y + 4 + i, Pixels.alpha(push > 0.1 ? WARM : EDGE, shown));
+            }
+        }
+    }
+
     private void middle(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, float partial) {
         FlightPhase phase = flight.phase();
         double n = flight.ticks(partial);
         int cx = g.guiWidth() / 2, low = g.guiHeight() - 74;
         switch (phase) {
             case BOARDING -> {
+                where(g, game, flight, cx, low - 30);
+                if (flight.needsKit() && !game.player.hasInfiniteMaterials()) {
+                    hint(g, game.font, Component.translatable(KEY + "verdict.needs_kit"), cx, low, WARM, shown);
+                    return;
+                }
                 RocketSpec.Verdict verdict = RocketSpec.Verdict.values()[Math.clamp(flight.verdict(), 0, RocketSpec.Verdict.values().length - 1)];
                 if (!verdict.canGo() && !game.player.hasInfiniteMaterials()) {
                     hint(g, game.font, Component.translatable(KEY + "verdict." + verdict.name().toLowerCase(Locale.ROOT)), cx, low, BAD, shown);

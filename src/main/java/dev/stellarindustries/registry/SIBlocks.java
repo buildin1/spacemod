@@ -3,6 +3,8 @@ package dev.stellarindustries.registry;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Airlock;
 import dev.stellarindustries.machine.LineBlock;
+import dev.stellarindustries.world.CrumblingRock;
+import dev.stellarindustries.world.HotGroove;
 import dev.stellarindustries.world.LaunchPadBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,6 +42,9 @@ public final class SIBlocks {
     public static final Block ALUMINUM_BLOCK = metal("aluminum_block"), TIN_BLOCK = metal("tin_block"), LEAD_BLOCK = metal("lead_block"), STEEL_BLOCK = metal("steel_block"), TITANIUM_BLOCK = metal("titanium_block");
     public static final Block ILMENITE_ORE = ore("ilmenite_ore", false), LUNAR_ICE_ORE = ore("lunar_ice_ore", false), RARE_EARTH_ORE = ore("rare_earth_ore", false);
     public static final Block HELIUM3_REGOLITH = register("helium3_regolith", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(BlockSoundSets.SAND));
+    /** Holds a person, but nothing heavier. */
+    public static final Block CRUMBLING_ROCK = register("crumbling_rock", CrumblingRock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.8f, 1).sound(BlockSoundSets.GRAVEL));
+    public static final Block HOT_GROOVE = register("hot_groove", HotGroove::new, BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(0.8f, 1).lightLevel(s -> 9).sound(BlockSoundSets.GRAVEL));
     public static final Block AIRLOCK_FRAME = register("airlock_frame", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
     public static final Block AIRLOCK_CONTROLLER = register("airlock_controller", Airlock.Controller::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
     /** Fills the frame. Nobody carries it: the controller puts it there and takes it away. */

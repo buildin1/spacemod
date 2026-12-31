@@ -16,6 +16,7 @@ import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightPath;
+import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.core.math.Vec;
 import dev.stellarindustries.world.Places;
@@ -198,9 +199,9 @@ public final class SpaceSky {
             FlightPath path = flight.path();
             FlightPath.Sky sky = flight.sky(partial());
             // what counts is which one looks larger
-            boolean originFirst = path.origin().seen(sky.toOrigin())[0] >= path.destination().seen(sky.toDestination())[0];
-            near = originFirst ? path.origin() : path.destination();
-            far = originFirst ? path.destination() : path.origin();
+            boolean originFirst = path.origin().seen(sky.toOrigin())[0] >= path.other().seen(sky.toDestination())[0];
+            near = originFirst ? path.origin() : path.other();
+            far = originFirst ? path.other() : path.origin();
             nearDir = originFirst ? sky.originDir() : sky.destinationDir();
             farDir = originFirst ? sky.destinationDir() : sky.originDir();
             nearKm = originFirst ? sky.toOrigin() : sky.toDestination();
@@ -208,12 +209,12 @@ public final class SpaceSky {
             stars = Math.PI * sky.flip() + home(path.origin());
             sun = flight.sun(partial());
         } else {
-            boolean moon = level.dimension().equals(Places.MOON);
+            boolean ground = level.dimension().equals(Places.MOON), moon = ground || Places.stop(level.dimension(), Minecraft.getInstance().gameRenderer.mainCamera().position().z) == Stop.MOON_STATION;
             near = moon ? Body.MOON : Body.EARTH;
             far = moon ? Body.EARTH : Body.MOON;
             nearDir = Vec.DOWN;
             farDir = near.otherInSky();
-            nearKm = moon ? h / 1000 : near.orbit();
+            nearKm = ground ? h / 1000 : near.orbit();
             farKm = Body.EARTH_MOON - near.radius() - far.radius();
             stars = home(near);
             sun = ClientFlight.sunIn(level);

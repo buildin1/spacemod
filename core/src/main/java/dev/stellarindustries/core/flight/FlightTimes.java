@@ -13,6 +13,16 @@ public record FlightTimes(int ignition, int ascent, int orbit, int cruise, int a
         return pace == 0 ? NORMAL : pace == 1 ? SEEN : SHORT;
     }
 
+    /** Casting off and docking take less time than a climb and a landing, and there is not much to see between two places above one body. */
+    public FlightTimes on(Stop from, Stop to) {
+        boolean stays = from.body() == to.body();
+        if (!stays && !from.station() && !to.station()) {
+            return this;
+        }
+        return new FlightTimes(from.station() ? ignition / 2 : ignition, from.station() ? ascent * 3 / 8 : ascent, from.station() ? orbit / 2 : orbit, stays ? Math.max(60, cruise / 6) : cruise,
+                to.station() ? approach / 2 : approach, to.station() ? landing * 4 / 5 : landing, arrival);
+    }
+
     public int of(FlightPhase phase) {
         return switch (phase) {
             case BOARDING -> Integer.MAX_VALUE; // until somebody launches

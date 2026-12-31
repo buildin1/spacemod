@@ -6,6 +6,8 @@ import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RescueBeacon;
 import dev.stellarindustries.flight.RocketItem;
 import dev.stellarindustries.life.SuitItem;
+import dev.stellarindustries.relic.RelicMenu;
+import dev.stellarindustries.relic.Relics;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
@@ -14,7 +16,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -32,7 +39,12 @@ public final class SIItems {
     public static final BottleItem OXYGEN_TANK_SMALL = bottle("oxygen_tank_small", 600), OXYGEN_TANK_MEDIUM = bottle("oxygen_tank_medium", 1200), OXYGEN_TANK_LARGE = bottle("oxygen_tank_large", 2400);
 
     public static final SuitItem ORBITAL_SUIT = register("orbital_suit", p -> new SuitItem(-50, p), new Item.Properties().stacksTo(1));
-    public static final Item SATELLITE_CARRIER = register("satellite_carrier", CarrierEntity.Item::new, new Item.Properties().stacksTo(16)), RESCUE_BEACON = register("rescue_beacon", RescueBeacon::new, new Item.Properties().stacksTo(16));
+    public static final Item STATION_KIT = register("station_kit", Item::new, new Item.Properties().stacksTo(1)), SATELLITE_CARRIER = register("satellite_carrier", CarrierEntity.Item::new, new Item.Properties().stacksTo(16)), RESCUE_BEACON = register("rescue_beacon", RescueBeacon::new, new Item.Properties().stacksTo(16));
+
+    public static final Item SEPARATION_BLUEPRINT = register("separation_blueprint", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)), CRAB_BEARING = register("crab_bearing", Item::new, new Item.Properties().rarity(Rarity.RARE));
+    public static final Item MAGNETIC_BOOTS = register("magnetic_boots", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET).setAsset(EquipmentAssets.IRON).build()));
+    public static final Item BLINK_THRUSTER = register("blink_thruster", Relics.Blink::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)), STATIC_GLOVES = register("static_gloves", Relics.Gloves::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final Item CRAB_RELIC_CASE = register("crab_relic_case", p -> new RelicMenu.Case(() -> List.of(MAGNETIC_BOOTS, BLINK_THRUSTER, STATIC_GLOVES), p), new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
 
     static {
         for (String name : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data",
@@ -42,7 +54,7 @@ public final class SIItems {
                 "iron_dust", "copper_dust", "gold_dust", "moon_fluff", "crab_glass", "suit_scrap")) {
             register(name, Item::new, new Item.Properties());
         }
-        for (EntityType<?> type : List.of(SIEntities.MOON_HARE, SIEntities.GLASS_CRAB, SIEntities.HOLLOW_SUIT)) {
+        for (EntityType<?> type : List.of(SIEntities.MOON_HARE, SIEntities.GLASS_CRAB, SIEntities.HOLLOW_SUIT, SIEntities.CRAB_KING)) {
             register(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(type).dispensed(DispenseBehaviorIds.SPAWN_EGG));
         }
     }

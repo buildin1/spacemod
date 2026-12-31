@@ -1,0 +1,106 @@
+{
+  "order": 30,
+  "title": "journal.stellar_industries.quiet_place",
+  "place": "moon",
+  "steps": [
+    {
+      "id": "landed",
+      "text": "journal.stellar_industries.quiet_place.landed",
+      "icon": "stellar_industries:moon_dust",
+      "check": "stellar_industries:in_world",
+      "of": "stellar_industries:moon",
+      "gift": [
+        {
+          "item": "minecraft:cooked_beef",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "ilmenite",
+      "text": "journal.stellar_industries.quiet_place.ilmenite",
+      "icon": "stellar_industries:ilmenite",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:ilmenite"
+    },
+    {
+      "id": "ice",
+      "text": "journal.stellar_industries.quiet_place.ice",
+      "icon": "stellar_industries:lunar_ice",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:lunar_ice",
+      "gift": [
+        {
+          "item": "minecraft:bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "text": "journal.stellar_industries.quiet_place.home",
+      "icon": "stellar_industries:oxygen_sealer",
+      "check": "stellar_industries:own_air",
+      "of": "stellar_industries:moon",
+      "needs": [
+        "stellar_industries:oxygen_sealer",
+        "stellar_industries:airlock_controller"
+      ],
+      "gift": [
+        {
+          "item": "stellar_industries:battery",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hare",
+      "text": "journal.stellar_industries.quiet_place.hare",
+      "icon": "stellar_industries:moon_fluff",
+      "check": "stellar_industries:event",
+      "of": "tamed_hare",
+      "needs": [
+        "minecraft:carrot"
+      ],
+      "gift": [
+        {
+          "item": "minecraft:carrot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "text": "journal.stellar_industries.quiet_place.base",
+      "icon": "stellar_industries:crab_relic_case",
+      "check": "stellar_industries:inside",
+      "of": "stellar_industries:moon_base"
+    },
+    {
+      "id": "king",
+      "text": "journal.stellar_industries.quiet_place.king",
+      "icon": "stellar_industries:crab_bearing",
+      "check": "stellar_industries:killed",
+      "of": "stellar_industries:lunar_mech_crab_king",
+      "gift": [
+        {
+          "item": "minecraft:golden_apple",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "text": "journal.stellar_industries.quiet_place.back",
+      "icon": "minecraft:grass_block",
+      "check": "stellar_industries:event",
+      "of": "back_from_moon",
+      "gift": [
+        {
+          "item": "minecraft:cake",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

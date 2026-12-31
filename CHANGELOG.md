@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.0-beta.3
+
+月球有了主人，轨道上能安家，还有人给你带路。
+
+- **航行日志：** 按 J 打开。七号一步一步告诉你下一步做什么、材料去哪找，做到了会送东西。右上角能切换「跟着走、只给提示、自由探索」。
+- **废弃基地：** 在月面平坦的地方。有的房间有空气，有的没有，开错门会被气流卷出去。
+- **月球机械蟹王：** 守在基地北边的院子里。它的壳打不动，它要跳的时候站到裂开的地面上，再躲开。
+- **三件遗物挑一件：** 磁力靴、折跃喷气、静电手套。一起打的人每人都有一份。
+- **空间站：** 用装配吊臂做折叠空间站，带着上船，在座舱里按左右移动键选目的地。地球和月球的轨道上各能建一座，站里没有重量。
+- 机器按放进去的材料选最合适的配方。
+
+---
+
+The Moon has an owner now, there is room for a home in orbit, and somebody shows you the way.
+
+- **Voyage Log:** press J. Number Seven tells you step by step what comes next and where things are found, and sends you something for each step. At the top right you choose between being guided, being told only what you did, and exploring by yourself.
+- **The abandoned base:** on level ground on the Moon. Some rooms have air, others do not, and the wrong door carries you out with the wind.
+- **The Lunar Mech-Crab King:** keeps watch in the yard north of the base. Nothing gets through its shell. Stand on cracked ground when it is about to jump, then step aside.
+- **One relic of three:** magnetic boots, a blink thruster or static gloves. Everybody who fought gets their own.
+- **Stations:** make a folded station at the gantry, take it on board and choose where to go with the keys for left and right. There is one orbit around Earth and one around the Moon, and nothing has weight inside.
+- Machines pick the recipe that fits best what is in them.
+
 ## 0.1.0-beta.2
 
 第一个试玩版：在生存模式里从零开始，造机器、造火箭、飞去月球采矿，再活着回来。一个人就能玩完。

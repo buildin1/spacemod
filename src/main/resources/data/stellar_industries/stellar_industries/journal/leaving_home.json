@@ -1,0 +1,224 @@
+{
+  "order": 10,
+  "title": "journal.stellar_industries.leaving_home",
+  "place": "earth",
+  "steps": [
+    {
+      "id": "aluminum",
+      "text": "journal.stellar_industries.leaving_home.aluminum",
+      "icon": "stellar_industries:raw_aluminum",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:raw_aluminum",
+      "gift": [
+        {
+          "item": "minecraft:torch",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "tin",
+      "text": "journal.stellar_industries.leaving_home.tin",
+      "icon": "stellar_industries:raw_tin",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:raw_tin",
+      "gift": [
+        {
+          "item": "minecraft:bread",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "press",
+      "text": "journal.stellar_industries.leaving_home.press",
+      "icon": "stellar_industries:hand_press",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:hand_press",
+      "needs": [
+        "minecraft:cobblestone",
+        "minecraft:iron_ingot"
+      ]
+    },
+    {
+      "id": "plate",
+      "text": "journal.stellar_industries.leaving_home.plate",
+      "icon": "stellar_industries:aluminum_plate",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:aluminum_plate",
+      "needs": [
+        "stellar_industries:aluminum_ingot"
+      ],
+      "gift": [
+        {
+          "item": "stellar_industries:aluminum_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "generator",
+      "text": "journal.stellar_industries.leaving_home.generator",
+      "icon": "stellar_industries:coal_generator",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:coal_generator",
+      "gift": [
+        {
+          "item": "stellar_industries:aluminum_wire",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "electric_press",
+      "text": "journal.stellar_industries.leaving_home.electric_press",
+      "icon": "stellar_industries:electric_press",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:electric_press"
+    },
+    {
+      "id": "chip",
+      "text": "journal.stellar_industries.leaving_home.chip",
+      "icon": "stellar_industries:basic_chip",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:basic_chip",
+      "needs": [
+        "stellar_industries:silicon_wafer",
+        "stellar_industries:tin_plate"
+      ],
+      "gift": [
+        {
+          "item": "stellar_industries:silicon_wafer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "pad",
+      "text": "journal.stellar_industries.leaving_home.pad",
+      "icon": "stellar_industries:launch_pad",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:launch_pad",
+      "needs": [
+        "stellar_industries:launch_pad"
+      ]
+    },
+    {
+      "id": "carrier",
+      "text": "journal.stellar_industries.leaving_home.carrier",
+      "icon": "stellar_industries:flight_data",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:flight_data",
+      "needs": [
+        "stellar_industries:satellite_carrier"
+      ],
+      "gift": [
+        {
+          "item": "minecraft:firework_rocket",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "oil",
+      "text": "journal.stellar_industries.leaving_home.oil",
+      "icon": "stellar_industries:crude_oil_bucket",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:crude_oil_bucket",
+      "needs": [
+        "minecraft:bucket"
+      ]
+    },
+    {
+      "id": "refinery",
+      "text": "journal.stellar_industries.leaving_home.refinery",
+      "icon": "stellar_industries:refinery",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:refinery",
+      "gift": [
+        {
+          "item": "minecraft:bucket",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "gantry",
+      "text": "journal.stellar_industries.leaving_home.gantry",
+      "icon": "stellar_industries:assembly_gantry",
+      "check": "stellar_industries:placed",
+      "of": "stellar_industries:assembly_gantry",
+      "gift": [
+        {
+          "item": "stellar_industries:steel_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "rocket",
+      "text": "journal.stellar_industries.leaving_home.rocket",
+      "icon": "stellar_industries:rocket_t1",
+      "check": "stellar_industries:rocket",
+      "needs": [
+        "stellar_industries:rocket_nose_t1",
+        "stellar_industries:rocket_hull_t1",
+        "stellar_industries:rocket_engine_t1",
+        "stellar_industries:basic_fins",
+        "stellar_industries:landing_legs"
+      ],
+      "gift": [
+        {
+          "item": "minecraft:golden_carrot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "fuelled",
+      "text": "journal.stellar_industries.leaving_home.fuelled",
+      "icon": "stellar_industries:fuel_pump",
+      "check": "stellar_industries:rocket_ready",
+      "needs": [
+        "stellar_industries:rocket_fuel_bucket"
+      ]
+    },
+    {
+      "id": "suit",
+      "text": "journal.stellar_industries.leaving_home.suit",
+      "icon": "stellar_industries:orbital_suit",
+      "check": "stellar_industries:suit",
+      "needs": [
+        "stellar_industries:sealed_fabric"
+      ],
+      "gift": [
+        {
+          "item": "stellar_industries:sealed_fabric",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "oxygen",
+      "text": "journal.stellar_industries.leaving_home.oxygen",
+      "icon": "stellar_industries:oxygen_tank_small",
+      "check": "stellar_industries:oxygen",
+      "of": "600",
+      "needs": [
+        "stellar_industries:oxygen_tank_small"
+      ],
+      "gift": [
+        {
+          "item": "stellar_industries:rescue_beacon",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "text": "journal.stellar_industries.leaving_home.launch",
+      "icon": "stellar_industries:rocket_t1",
+      "check": "stellar_industries:flying"
+    }
+  ]
+}

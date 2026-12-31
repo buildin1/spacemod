@@ -1,8 +1,22 @@
 package dev.stellarindustries.test;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.BuiltInRegistries;
+import dev.stellarindustries.journal.Journal;
+import dev.stellarindustries.client.journal.JournalScreen;
+import java.util.function.Predicate;
+import java.util.List;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.InteractionHand;
+import dev.stellarindustries.boss.CrabKing;
+import dev.stellarindustries.boss.Boss;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Air;
 import dev.stellarindustries.client.life.GearScreen;
+import dev.stellarindustries.core.world.BasePlan;
 import dev.stellarindustries.core.world.MoonTerrain;
 import dev.stellarindustries.creature.GlassCrab;
 import dev.stellarindustries.creature.HollowSuit;
@@ -19,6 +33,7 @@ import dev.stellarindustries.registry.SIFluids;
 import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.registry.SIMachines;
 import dev.stellarindustries.world.LaunchPadBlock;
+import dev.stellarindustries.world.MoonBase;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -26,6 +41,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -55,10 +72,12 @@ public final class MoonClientTests implements FabricClientGameTest {
             w.getConnection().waitForChunksRender();
             w.getServer().runOnServer(LifeTests::moonGround);
             w.getServer().runOnServer(LifeTests::danger);
+            journal();
             carrier();
             suit();
             creatures();
             ground();
+            base();
             house();
             help();
         }
@@ -82,6 +101,33 @@ public final class MoonClientTests implements FabricClientGameTest {
 
     private Life life() {
         return context.computeOnClient(c -> Life.of(c.player));
+    }
+
+    /** The logbook: the card at the edge, a step that is done by having something, and its pages. */
+    private void journal() {
+        server((p, level) -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.getValue(StellarIndustries.id("raw_tin")), 3));
+        });
+        context.waitTicks(50);
+        shot("log_card_done");
+        check(world.getServer().computeOnServer(s -> Journal.of(s.getPlayerList().getPlayers().getFirst()).done()).equals(List.of("stellar_industries:leaving_home/tin")), "tin was found, and the log says something else");
+        check(world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().countItem(Items.BREAD)) == 6, "no bread for the tin");
+        context.waitTicks(130);
+        shot("log_card_next");
+        context.setScreen(JournalScreen::new);
+        context.waitTicks(12);
+        shot("log_opens");
+        context.waitTicks(60);
+        shot("log_chapter_1");
+        context.runOnClient(c -> ((JournalScreen) c.gui.screen()).turnTo(0, 12));
+        context.waitTicks(70);
+        shot("log_rocket");
+        context.runOnClient(c -> ((JournalScreen) c.gui.screen()).turnTo(9, 6));
+        context.waitTicks(90);
+        shot("log_moon");
+        context.setScreen(() -> null);
+        context.waitTicks(3);
     }
 
     /** The small rocket with Number Seven on board, and the plates that are still to be laid. */
@@ -299,6 +345,207 @@ public final class MoonClientTests implements FabricClientGameTest {
         shot("moon_tube");
         server((p, level) -> p.setAttached(Life.TYPE, Life.FINE));
         StellarIndustries.LOGGER.info("MACHINE pit {} {}, tunnel {} {}, life {}", at[0], at[1], there[0], there[1], life());
+    }
+
+    /** The old base: from above, inside with air, and what happens to somebody at the wrong door. */
+    private void base() {
+        BlockPos at = world.getServer().computeOnServer(s -> {
+            ServerLevel moon = s.getLevel(Places.MOON);
+            var found = moon.getChunkSource().getGenerator().findNearestMapStructure(moon, HolderSet.direct(moon.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(MoonBase.KEY)), BlockPos.ZERO, 60, false);
+            return found == null ? null : found.getFirst();
+        });
+        check(at != null, "no old base within sixty regions");
+        BlockPos o = world.getServer().computeOnServer(s -> {
+            ServerLevel moon = s.getLevel(Places.MOON);
+            for (var start : moon.getChunk(at.getX() >> 4, at.getZ() >> 4).getAllStarts().values()) {
+                var box = start.getBoundingBox();
+                return new BlockPos(box.minX(), box.minY() + BasePlan.DOWN, box.minZ());
+            }
+            return at;
+        });
+        StellarIndustries.LOGGER.info("MACHINE the old base stands at {}, found at {}", o, at);
+        server((p, level) -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        go(o.getX() + 20.5, o.getY() + 34, o.getZ() + 88.5);
+        server((p, level) -> p.getAbilities().flying = true);
+        context.getInput().lookAt(180, 34);
+        context.waitTicks(30);
+        shot("base_above");
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 2, o.getZ() + 70.5));
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(10);
+        shot("base_front");
+        server((p, level) -> {
+            p.teleportTo(o.getX() + 7.5, o.getY() + 1, o.getZ() + 47.5);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        });
+        context.waitTicks(160);
+        context.getInput().lookAt(180, 14);
+        shot("base_greenhouse");
+        check(world.getServer().computeOnServer(s -> Air.of(s.getLevel(Places.MOON)).filled(o.offset(7, 1, 42))), "no air in the old greenhouse");
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 48.2));
+        context.waitTicks(60);
+        context.getInput().lookAt(180, 4);
+        shot("base_command");
+        server((p, level) -> p.teleportTo(o.getX() + 33, o.getY() + 1, o.getZ() + 40.5));
+        context.waitTicks(100);
+        check(world.getServer().computeOnServer(s -> Air.of(s.getLevel(Places.MOON)).filled(o.offset(33, 1, 42))), "no air in the old laboratory");
+        server((p, level) -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(o.getX() + 33, o.getY() + 1, o.getZ() + 46.2); // before the door to the workshop, which has no roof
+        });
+        context.getInput().lookAt(0, 5);
+        double[] far = {0};
+        for (int i = 0; i < 60; i++) {
+            context.waitTick();
+            far[0] = Math.max(far[0], context.computeOnClient(c -> c.player.getZ()) - o.getZ());
+            if (i == 14) {
+                shot("base_wrong_door");
+            }
+        }
+        StellarIndustries.LOGGER.info("MACHINE the air took somebody from 46.2 to {}", far[0]);
+        check(far[0] > 48.5, "nobody was carried off, only to " + far[0]);
+        clear();
+        server((p, level) -> {
+            p.setHealth(20);
+            p.setAttached(Life.TYPE, Life.FINE);
+        });
+        king(o);
+    }
+
+    /** The king in its yard: every move once, the fall through the thin roof, its end and what it leaves. */
+    private void king(BlockPos o) {
+        BlockPos home = o.offset(BasePlan.RING_X, 1, BasePlan.RING_Z);
+        double[] crust = BasePlan.crusts()[0];
+        server((p, level) -> {
+            p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 33.5);
+            p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 4));
+        });
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(30);
+        shot("king_sleeps");
+        check(king(k -> k.move() == CrabKing.SLEEP && k.home().equals(home)), "no sleeping king at " + home);
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 28.5));
+        context.waitTicks(44);
+        shot("king_wakes");
+        check(king(k -> k.move() == CrabKing.WAKE), "the king sleeps on");
+        context.waitTicks(40);
+        // on solid ground first
+        act(CrabKing.SLAM);
+        context.waitTicks(18);
+        shot("king_slam_1");
+        context.waitTicks(18);
+        shot("king_slam_2");
+        context.waitTicks(20);
+        shot("king_slam_3");
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 30.5));
+        act(CrabKing.SWEEP);
+        context.waitTicks(22);
+        shot("king_sweep_1");
+        context.waitTicks(12);
+        shot("king_sweep_2");
+        act(CrabKing.LAMPS);
+        context.waitTicks(58);
+        shot("king_lamps_1");
+        context.waitTicks(40);
+        shot("king_lamps_2");
+        act(CrabKing.CALL);
+        context.waitTicks(26);
+        shot("king_calls_1");
+        context.waitTicks(20);
+        shot("king_calls_2");
+        double before = world.getServer().computeOnServer(s -> (double) kings(s.getLevel(Places.MOON)).getFirst().getHealth());
+        server((p, level) -> kings(level).getFirst().hurtServer(level, level.damageSources().playerAttack(p), 10));
+        double shell = before - world.getServer().computeOnServer(s -> (double) kings(s.getLevel(Places.MOON)).getFirst().getHealth());
+        check(shell < 1.5, "the shell lets " + shell + " through");
+        // and now where it is hollow
+        server((p, level) -> {
+            level.getEntitiesOfClass(HollowSuit.class, p.getBoundingBox().inflate(40)).forEach(Entity::discard);
+            p.teleportTo(o.getX() + crust[0], o.getY() + 1, o.getZ() + crust[1]);
+        });
+        act(CrabKing.SLAM);
+        context.waitTicks(24);
+        server((p, level) -> p.teleportTo(o.getX() + crust[0] - 2, o.getY() + 1, o.getZ() + crust[1] + 9));
+        context.getInput().lookAt(190, 12);
+        context.waitTicks(30);
+        shot("king_falls_1");
+        context.waitTicks(50);
+        shot("king_falls_2");
+        check(king(CrabKing::open), "the king did not fall");
+        server((p, level) -> kings(level).getFirst().hurtServer(level, level.damageSources().playerAttack(p), 40));
+        double open = before - shell - world.getServer().computeOnServer(s -> (double) kings(s.getLevel(Places.MOON)).getFirst().getHealth());
+        check(open > 25, "open, but only " + open + " got through");
+        server((p, level) -> kings(level).getFirst().setHealth(100));
+        context.waitTicks(150);
+        shot("king_climbs");
+        context.waitTicks(46);
+        check(king(k -> k.phase() == 1), "no second phase");
+        shot("king_breaks");
+        context.waitTicks(60);
+        server((p, level) -> kings(level).getFirst().hurtServer(level, level.damageSources().genericKill(), 10000));
+        context.waitTicks(30);
+        shot("king_dies_1");
+        context.waitTicks(45);
+        shot("king_dies_2");
+        context.waitTicks(50);
+        shot("king_gifts");
+        check(world.getServer().computeOnServer(s -> kings(s.getLevel(Places.MOON)).isEmpty()), "the king does not go");
+        check(world.getServer().computeOnServer(s -> s.getLevel(Places.MOON).getEntitiesOfClass(ItemEntity.class, new AABB(home).inflate(30)).stream().map(i -> i.getItem().getItem()).filter(i -> i == SIItems.SEPARATION_BLUEPRINT || i == SIItems.CRAB_BEARING || i == SIItems.CRAB_RELIC_CASE).count()
+                + s.getPlayerList().getPlayers().getFirst().getInventory().countItem(SIItems.CRAB_RELIC_CASE) * 3L) >= 3, "the king leaves nothing");
+        relics();
+        clear();
+        server((p, level) -> {
+            p.removeAllEffects();
+            p.setHealth(20);
+        });
+    }
+
+    /** Opens the case, takes the middle one and jumps with it. */
+    private void relics() {
+        server((p, level) -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SIItems.CRAB_RELIC_CASE));
+            p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
+        });
+        context.waitTicks(12);
+        shot("relic_1");
+        context.waitTicks(30);
+        shot("relic_2");
+        context.runOnClient(c -> c.gameMode.handleInventoryButtonClick(c.player.containerMenu.containerId, 1));
+        context.waitTicks(6);
+        check(world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().countItem(SIItems.BLINK_THRUSTER)) == 1, "the chosen one is not there");
+        double[] went = {0};
+        server((p, level) -> {
+            p.teleportTo(p.getX(), p.getY() + 5, p.getZ());
+            p.setOnGround(false);
+            p.setXRot(-30);
+            double y = p.getY();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SIItems.BLINK_THRUSTER));
+            p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
+            went[0] = p.getY() - y;
+        });
+        check(went[0] > 2, "blinked only " + went[0]);
+        context.waitTicks(3);
+        shot("relic_blink");
+        context.waitTicks(40);
+    }
+
+    private static List<CrabKing> kings(ServerLevel level) {
+        return level.getEntitiesOfClass(CrabKing.class, level.players().getFirst().getBoundingBox().inflate(60));
+    }
+
+    private boolean king(Predicate<CrabKing> is) {
+        return world.getServer().computeOnServer(s -> kings(s.getLevel(Places.MOON)).stream().anyMatch(is));
+    }
+
+    private void act(Boss.Move move) {
+        server((p, level) -> {
+            p.setHealth(20);
+            kings(level).getFirst().start(move);
+        });
     }
 
     /** A room with a sealer and an airlock: air inside, visor up, and the door opens for whoever comes. */
