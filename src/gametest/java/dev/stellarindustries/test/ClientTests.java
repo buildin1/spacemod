@@ -44,6 +44,9 @@ public final class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         this.context = context;
+        if ("machines".equals(System.getenv("STELLAR_TESTS"))) {
+            return;
+        }
         StellarIndustries.LOGGER.info("BACKEND " + context.computeOnClient(c -> RenderSystem.getDevice().getDeviceInfo().toString()));
         TestWorldSave save;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {

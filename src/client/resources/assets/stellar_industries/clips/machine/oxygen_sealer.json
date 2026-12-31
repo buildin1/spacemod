@@ -1,0 +1,5 @@
+{
+ "length": 20, "loop": true,
+ "bones": {"fan": {"turn": [[0,0,0,0],[20,0,360,0,"linear"]]}, "drum": {"turn": [[0,0,0,0],[20,0,-90,0,"linear"]]}},
+ "cues": [[0,"sound","minecraft:item.elytra.flying 1.6"]]
+}

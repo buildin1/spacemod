@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRenderer.State> {
     public static final class State extends EntityRenderState {
-        double legs, squat, thrust, air, time, height;
+        double legs, squat, thrust, air, time, height, built;
         boolean own;
         float partial;
         ShipMotion motion;
@@ -69,6 +69,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         state.lightCoords = light(rocket.level(), rocket.base(), height);
         state.groundLight = light(rocket.level(), rocket.base(), 0);
         state.height = height;
+        state.built = rocket.built();
         state.partial = partial;
         state.motion = ShipMotion.of(rocket);
     }
@@ -90,7 +91,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
     @Override
     public void submit(State state, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
         if (!state.own) {
-            ShipModel.submit(stack, out, state.legs, state.squat, state.thrust, state.air, state.time, state.lightCoords, state.motion, state.partial);
+            ShipModel.submit(stack, out, state.legs, state.squat, state.thrust, state.air, state.time, state.lightCoords, state.motion, state.partial, state.built);
             stack.pushPose();
             stack.translate(0, -state.height, 0);
             ShipModel.submitGantry(stack, out, state.groundLight, state.motion, state.partial);
@@ -118,7 +119,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
             stack.translate(0, ShipModel.EYE, 0);
             ShipModel.submitCabin(stack, context.submitNodeCollector(), light, flight.motion(), partial);
         } else {
-            ShipModel.submit(stack, context.submitNodeCollector(), flight.legs(partial), flight.squat(partial), flight.thrust(partial), height > 1e5 ? 0 : air(game.level, height), flight.age() + partial, light, flight.motion(), partial);
+            ShipModel.submit(stack, context.submitNodeCollector(), flight.legs(partial), flight.squat(partial), flight.thrust(partial), height > 1e5 ? 0 : air(game.level, height), flight.age() + partial, light, flight.motion(), partial, 1);
         }
         stack.popPose();
         if (flight.placed() && height < 400) {

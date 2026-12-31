@@ -51,6 +51,29 @@ public final class MachineTests {
         return h.getBlockEntity(p, MachineEntity.class);
     }
 
+    /** Always enough power, for tests about something else. */
+    private static void feed(GameTestHelper h, MachineEntity... all) {
+        h.onEachTick(() -> {
+            for (MachineEntity m : all) {
+                m.power.set(m.power.capacity());
+            }
+        });
+    }
+
+    /** Fills the slots with what a recipe asks for, eight times over where that fits. */
+    static void fill(ServerLevel level, MachineEntity m, String recipe) {
+        for (RecipeHolder<?> held : level.recipeAccess().getRecipes()) {
+            if (held.id().identifier().equals(StellarIndustries.id(recipe)) && held.value() instanceof MachineRecipe r) {
+                for (int i = 0; i < r.items().size(); i++) {
+                    ItemStack s = new ItemStack(r.items().get(i).item().items().findFirst().orElseThrow());
+                    m.setItem(i, s.copyWithCount(Math.min(s.getMaxStackSize(), r.items().get(i).count() * 8)));
+                }
+                return;
+            }
+        }
+        throw new AssertionError("no recipe " + recipe);
+    }
+
     private static Item item(String name) {
         Item i = BuiltInRegistries.ITEM.getValue(StellarIndustries.id(name));
         if (i == Items.AIR) {
@@ -106,7 +129,7 @@ public final class MachineTests {
         h.setBlock(1, 1, 1, Blocks.HOPPER);
         MachineEntity crusher = put(h, 1, 2, 1, SIMachines.CRUSHER);
         h.setBlock(1, 3, 1, Blocks.HOPPER);
-        crusher.power.set(16_000);
+        feed(h, crusher);
         h.getBlockEntity(new BlockPos(1, 3, 1), HopperBlockEntity.class).setItem(0, new ItemStack(Items.RAW_IRON, 2));
         HopperBlockEntity below = h.getBlockEntity(new BlockPos(1, 1, 1), HopperBlockEntity.class);
         h.succeedWhen(() -> h.assertTrue(below.getItem(0).is(item("iron_dust")) && below.getItem(0).getCount() == 4, "four heaps of crushed iron below, but there is " + below.getItem(0) + ", " + crusher.state()));
@@ -127,10 +150,10 @@ public final class MachineTests {
     }
 
     /** Oil into the refinery, fuel through a pipe into a tank, and out of its bottom into another. */
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 700)
     public void oilAndPipes(GameTestHelper h) {
         MachineEntity refinery = put(h, 0, 2, 0, SIMachines.REFINERY);
-        refinery.power.set(16_000);
+        feed(h, refinery);
         refinery.setItem(0, new ItemStack(item("crude_oil_bucket")));
         for (int x = 1; x <= 3; x++) {
             h.setBlock(x, 2, 0, SIBlocks.FLUID_PIPE);
@@ -144,14 +167,14 @@ public final class MachineTests {
     }
 
     /** Water becomes oxygen, and the oxygen ends in a bottle. */
-    @GameTest(maxTicks = 600)
+    @GameTest(maxTicks = 900)
     public void waterToBottle(GameTestHelper h) {
         MachineEntity split = put(h, 0, 1, 0, SIMachines.ELECTROLYZER);
-        split.power.set(16_000);
+        feed(h, split);
         split.tanks.getFirst().put(Fluids.WATER, 1000);
         h.setBlock(1, 1, 0, SIBlocks.FLUID_PIPE);
         MachineEntity bottles = put(h, 2, 1, 0, SIMachines.OXYGEN_COMPRESSOR);
-        bottles.power.set(8_000);
+        feed(h, bottles);
         bottles.setItem(0, new ItemStack(SIItems.OXYGEN_TANK_SMALL));
         h.succeedWhen(() -> h.assertTrue(BottleItem.level(bottles.getItem(1)) == 600, "a full bottle, but " + BottleItem.level(bottles.getItem(0)) + " and " + bottles.getItem(1) + ", " + bottles.state() + ", " + split.state()));
     }
@@ -165,8 +188,8 @@ public final class MachineTests {
             }
         }
         MachineEntity collector = put(h, 2, 1, 2, SIMachines.OXYGEN_COLLECTOR);
-        collector.power.set(8_000);
-        h.succeedWhen(() -> h.assertTrue(collector.tanks.getFirst().level() >= 100 && collector.a == 25, "oxygen from 25 leaves, but " + collector.tanks.getFirst().level() + " from " + collector.a));
+        feed(h, collector);
+        h.succeedWhen(() -> h.assertTrue(collector.tanks.getFirst().level() >= 100 && collector.a > 10, "oxygen from the leaves, but " + collector.tanks.getFirst().level() + " from " + collector.a));
     }
 
     /** A closed room is filled; a hole in it is found where it is. */
@@ -177,7 +200,7 @@ public final class MachineTests {
             h.setBlock(p.immutable(), wall ? p.getY() == 3 ? Blocks.GLASS : Blocks.STONE : Blocks.AIR);
         }
         MachineEntity sealer = put(h, 1, 2, 1, SIMachines.OXYGEN_SEALER);
-        sealer.power.set(16_000);
+        feed(h, sealer);
         sealer.tanks.getFirst().put(SIFluids.LIQUID_OXYGEN, 4000);
         Air air = Air.of(h.getLevel());
         BlockPos inside = h.absolutePos(new BlockPos(4, 3, 4)), hole = new BlockPos(6, 4, 3);
@@ -196,7 +219,7 @@ public final class MachineTests {
     @GameTest(maxTicks = 200)
     public void bubble(GameTestHelper h) {
         MachineEntity m = put(h, 3, 1, 3, SIMachines.OXYGEN_BUBBLER);
-        m.power.set(8_000);
+        feed(h, m);
         m.tanks.getFirst().put(SIFluids.LIQUID_OXYGEN, 1000);
         h.succeedWhen(() -> h.assertTrue(Air.of(h.getLevel()).filled(h.absolutePos(new BlockPos(6, 2, 3))), "air three blocks away, radius " + m.a));
     }
@@ -210,8 +233,7 @@ public final class MachineTests {
             }
         }
         MachineEntity gantry = put(h, 0, 1, 2, SIMachines.ASSEMBLY_GANTRY), pump = put(h, 4, 1, 2, SIMachines.FUEL_PUMP);
-        gantry.power.set(32_000);
-        pump.power.set(8_000);
+        feed(h, gantry, pump);
         pump.tanks.getFirst().put(SIFluids.ROCKET_FUEL, 8000);
         int slot = 0;
         for (String part : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs")) {

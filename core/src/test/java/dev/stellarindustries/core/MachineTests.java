@@ -1,5 +1,6 @@
 package dev.stellarindustries.core;
 
+import dev.stellarindustries.core.flight.Assembly;
 import dev.stellarindustries.core.machine.RoomScan;
 import dev.stellarindustries.core.machine.Shares;
 
@@ -15,6 +16,21 @@ final class MachineTests {
     static void run() {
         shares();
         rooms();
+        assembly();
+    }
+
+    private static void assembly() {
+        double hook = 0;
+        for (int k = 0; k <= 4000; k++) {
+            double b = k / 4000.0, now = Assembly.hook(b);
+            check(now >= 0 && now < Assembly.HOOK && Math.abs(now - hook) < 1.2, "the hook never jumps, at " + b);
+            hook = now;
+            for (int i = 0; i < Assembly.PIECES; i++) {
+                double up = Assembly.above(b, i);
+                check(up == -1 ? b * Assembly.PIECES <= i : b * Assembly.PIECES >= i, "a piece is there from its turn on");
+                check(b < 1 || up == 0, "in the end all are in place");
+            }
+        }
     }
 
     private static void shares() {

@@ -40,11 +40,16 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Any machine: its things, its power, its tanks, and how far it is with its work. What it does with them is up to its {@link MachineLogic}. */
 public final class MachineEntity extends BaseContainerBlockEntity implements WorldlyContainer, ExtendedMenuProvider<BlockPos> {
     /** Numbers every open window is told. */
     static final int DATA = 24, D_STATE = 0, D_NOTE = 1, D_PROGRESS = 2, D_TOTAL = 3, D_POWER = 4, D_RATE = 6, D_TANKS = 8, D_A = 20;
+
+    /** Set by the client: what a machine in sight does there every tick. */
+    public static Consumer<MachineEntity> clientTick = m -> {
+    };
 
     public final MachineType type;
     public final Power.Cell power;

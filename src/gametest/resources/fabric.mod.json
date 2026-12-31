@@ -7,7 +7,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": ["dev.stellarindustries.test.ServerTests", "dev.stellarindustries.test.MachineTests"],
-    "fabric-client-gametest": ["dev.stellarindustries.test.ClientTests"]
+    "fabric-client-gametest": ["dev.stellarindustries.test.MachineClientTests", "dev.stellarindustries.test.ClientTests"]
   },
   "depends": { "stellar_industries": "*" }
 }

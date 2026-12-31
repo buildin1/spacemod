@@ -1,0 +1,9 @@
+{
+ "length": 60, "loop": true,
+ "bones": {
+  "bridge": {"shift": [[0,0,0,-2],[10,0,0,-2],[16,0,0,1.6],[28,0,0,1.6],[34,0,0,0],[46,0,0,0],[54,0,0,-2],[60,0,0,-2]], "turn": [[0,0,0,0],[60,0,0,0]]},
+  "arm": {"shift": [[0,-3,0,0],[4,-3,-0.6,0],[10,2.6,-0.6,0,"linear"],[14,2.6,0,0],[18,-2,-0.6,0],[28,3,-0.6,0,"linear"],[32,0,0,0],[37,0,-0.9,0],[41,0,-0.9,0],[46,3,-0.4,0],[54,-3,0,0],[60,-3,0,0]]},
+  "glow_beam": {"size": [[0,0,0,0],[4,1,1.5,1,"step"],[10,0,0,0,"step"],[18,1,1.5,1,"step"],[28,0,0,0,"step"],[37,2,1.8,2,"step"],[41,0,0,0,"step"]]}
+ },
+ "cues": [[4,"sound","minecraft:block.beacon.ambient 2"],[14,"sound","minecraft:block.comparator.click 1.8"],[37,"sound","minecraft:block.comparator.click 1.4"],[38,"puff","electric 3"],[54,"sound","minecraft:block.piston.extend 1.9"]]
+}

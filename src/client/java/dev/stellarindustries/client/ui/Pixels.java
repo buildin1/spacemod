@@ -6,16 +6,16 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Small things drawn from rectangles, so that they stay sharp at every size of the interface. */
-final class Pixels {
+public final class Pixels {
     private Pixels() {
     }
 
-    static int alpha(int rgb, double a) {
+    public static int alpha(int rgb, double a) {
         return (int) Math.round(Math.clamp(a, 0, 1) * 255) << 24 | rgb & 0xFFFFFF;
     }
 
     /** The width of {@link #rolling}. */
-    static int rollingWidth(double value) {
+    public static int rollingWidth(double value) {
         int digits = wheels(value);
         return digits * 6 + (digits - 1) / 3 * 3;
     }
@@ -26,7 +26,7 @@ final class Pixels {
     }
 
     /** A number on small wheels, like the mileage of a car: a wheel turns on while the one to its right passes nine. */
-    static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha) {
+    public static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha) {
         value = Math.max(0, value);
         int width = rollingWidth(value), at = x + width, c = alpha(rgb, alpha);
         int digits = wheels(value);
@@ -51,7 +51,7 @@ final class Pixels {
     }
 
     /** A round planet, lit from the upper left. {@code cells} is its radius in squares of {@code size} pixels. */
-    static void planet(GuiGraphicsExtractor g, int cx, int cy, int cells, int size, Body body, double alpha) {
+    public static void planet(GuiGraphicsExtractor g, int cx, int cy, int cells, int size, Body body, double alpha) {
         for (int y = -cells; y < cells; y++) {
             double half = Math.sqrt(cells * cells - (y + 0.5) * (y + 0.5));
             int from = (int) -Math.round(half), to = -from, start = from, last = 0;

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -22,7 +23,10 @@ public final class RigDraw {
     private RigDraw() {
     }
 
-    /** Draws with the origin of the model at the origin of the pose stack. Its lengths are pixels, so 16 of them are a block. */
+    /**
+     * Draws with the origin of the model at the origin of the pose stack. Its lengths are pixels, so 16 of them are a block. Bones
+     * whose name begins with "glow_" shine by themselves.
+     */
     public static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light) {
         Rig rig = pose.rig();
         Matrix4f[] at = place(pose);
@@ -41,16 +45,18 @@ public final class RigDraw {
     }
 
     private static void write(Rig rig, Matrix4f[] at, PoseStack.Pose entry, VertexConsumer buffer, int light) {
-        {
-            Vector3f p = new Vector3f(), n = new Vector3f();
-            List<Rig.Bone> bones = rig.bones();
-            for (int i = 0; i < bones.size(); i++) {
-                for (float[] q : bones.get(i).quads()) {
-                    at[i].transformDirection(n.set(q[20], q[21], q[22])).normalize();
-                    for (int k = 0; k < 20; k += 5) {
-                        at[i].transformPosition(p.set(q[k], q[k + 1], q[k + 2]));
-                        vertex(entry, buffer, p, q[k + 3], q[k + 4], light, n);
-                    }
+        Vector3f p = new Vector3f(), n = new Vector3f();
+        List<Rig.Bone> bones = rig.bones();
+        for (int i = 0; i < bones.size(); i++) {
+            if (at[i].m00() == 0 && at[i].m01() == 0 && at[i].m02() == 0) { // made as small as nothing: not there
+                continue;
+            }
+            int own = bones.get(i).name().startsWith("glow_") ? LightCoordsUtil.pack(15, 15) : light;
+            for (float[] q : bones.get(i).quads()) {
+                at[i].transformDirection(n.set(q[20], q[21], q[22])).normalize();
+                for (int k = 0; k < 20; k += 5) {
+                    at[i].transformPosition(p.set(q[k], q[k + 1], q[k + 2]));
+                    vertex(entry, buffer, p, q[k + 3], q[k + 4], own, n);
                 }
             }
         }

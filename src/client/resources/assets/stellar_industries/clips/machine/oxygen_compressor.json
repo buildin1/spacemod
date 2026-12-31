@@ -1,0 +1,8 @@
+{
+ "length": 24, "loop": true,
+ "bones": {
+  "piston_1": {"shift": [[0,0,0,0],[8,0,-2.8,0],[12,0,-2.8,0],[20,0,0,0],[24,0,0,0]]},
+  "piston_2": {"shift": [[0,0,-2.8,0],[8,0,0,0],[12,0,0,0],[20,0,-2.8,0],[24,0,-2.8,0]]}
+ },
+ "cues": [[6,"sound","minecraft:block.piston.contract 1.7"],[18,"sound","minecraft:block.piston.contract 1.5"]]
+}

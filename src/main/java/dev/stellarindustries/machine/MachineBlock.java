@@ -138,6 +138,7 @@ public final class MachineBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level instanceof ServerLevel server ? createTickerHelper(type, SIMachines.ENTITY, (l, pos, s, m) -> m.serverTick(server)) : null;
+        return level instanceof ServerLevel server ? createTickerHelper(type, SIMachines.ENTITY, (l, pos, s, m) -> m.serverTick(server))
+                : createTickerHelper(type, SIMachines.ENTITY, (l, pos, s, m) -> MachineEntity.clientTick.accept(m));
     }
 }

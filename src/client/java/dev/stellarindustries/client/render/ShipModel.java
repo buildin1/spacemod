@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.flight.ShipMotion;
 import dev.stellarindustries.core.anim.RigPose;
+import dev.stellarindustries.core.flight.Assembly;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -17,6 +18,9 @@ public final class ShipModel {
     /** Height of the eyes of the person in the seat above the feet of the ship, in blocks. */
     public static final double EYE = 5.6;
 
+    /** What belongs to each piece of {@link Assembly}. */
+    private static final String[][] PIECES = {{"engine", "leg_1", "leg_2", "leg_3", "leg_4"}, {"hull"}, {"fin_1", "fin_2", "fin_3", "fin_4", "hatch"}, {"nose"}};
+
     private ShipModel() {
     }
 
@@ -26,10 +30,23 @@ public final class ShipModel {
      * @param thrust 0..1
      * @param air    0..1; in thin air the flame spreads out
      * @param time   ticks, for everything that flickers
+     * @param built  below 1 it is still being put together
      */
-    public static void submit(PoseStack stack, SubmitNodeCollector out, double legs, double squat, double thrust, double air, double time, int light, ShipMotion motion, float partial) {
+    public static void submit(PoseStack stack, SubmitNodeCollector out, double legs, double squat, double thrust, double air, double time, int light, ShipMotion motion, float partial, double built) {
         RigPose pose = new RigPose(RigFile.get(ROCKET));
         motion.poseShip(pose, partial);
+        if (built < 1) {
+            for (int i = 0; i < PIECES.length; i++) {
+                double up = Assembly.above(built, i);
+                for (String bone : PIECES[i]) {
+                    if (up < 0) {
+                        pose.size(bone, 0, 0, 0);
+                    } else {
+                        pose.shift(bone, 0, (float) up, 0);
+                    }
+                }
+            }
+        }
         float deployed = (float) legs, press = (float) squat;
         for (int i = 1; i <= 4; i++) {
             pose.turn("leg_" + i, 0, 0, 26 * deployed + 5 * press);

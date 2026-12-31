@@ -281,7 +281,8 @@ public final class Machines {
 
     // ---- oxygen ----------------------------------------------------------------------------------------------
 
-    private static final int COLLECTOR_REACH = 4, COLLECTOR_POWER = 8, MOST_LEAVES = 60;
+    private static final int COLLECTOR_REACH = 4, COLLECTOR_POWER = 8;
+    public static final int MOST_LEAVES = 60;
 
     public static State collector(MachineEntity m, ServerLevel level) { // a: leaves in reach, b: part of a millibucket
         if (m.age() % 80 == 1) {

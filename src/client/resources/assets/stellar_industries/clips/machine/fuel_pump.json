@@ -1,0 +1,5 @@
+{
+ "length": 16, "loop": true,
+ "bones": {"reel": {"turn": [[0,0,0,0],[4,3,0,0],[8,0,0,0],[12,-3,0,0],[16,0,0,0]]}},
+ "cues": [[3,"sound","minecraft:block.brewing_stand.brew 0.6"]]
+}

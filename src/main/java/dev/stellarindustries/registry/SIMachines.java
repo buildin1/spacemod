@@ -45,20 +45,20 @@ public final class SIMachines {
     public static final Block ELECTRIC_PRESS = add(16, process("electric_press", false, PRESSING, 1, 1));
     public static final Block CRUSHER = add(16, process("crusher", false, CRUSHING, 1, 2));
     public static final Block ELECTRIC_FURNACE = add(16, process("electric_furnace", true, HEATING, 2, 1));
-    public static final Block ARC_FURNACE = add(16, process("arc_furnace", false, ARC_SMELTING, 3, 1).power(32_000, 400, 0));
+    public static final Block ARC_FURNACE = add(16, process("arc_furnace", false, ARC_SMELTING, 3, 1).power(12_000, 400, 0));
     public static final Block CIRCUIT_FABRICATOR = add(16, process("circuit_fabricator", false, FABRICATING, 3, 1));
     public static final Block FLUID_TANK = add(16, MachineType.of("fluid_tank", Machines::store).tankBoth(16).noWindow());
     public static final Block REFINERY = add(16, MachineType.of("refinery", new Machines.Process(false, false)).slots(Role.DRAIN, 1).slots(Role.FILL, 1)
-            .tankIn(8, f -> f == SIFluids.CRUDE_OIL).tankOut(8).power(16_000, 200, 0).recipes(REFINING));
+            .tankIn(8, f -> f == SIFluids.CRUDE_OIL).tankOut(8).power(6_000, 200, 0).recipes(REFINING));
     public static final Block ELECTROLYZER = add(16, MachineType.of("electrolyzer", new Machines.Process(false, false)).slots(Role.DRAIN, 1).slots(Role.FILL, 1)
-            .tankIn(8, f -> f == Fluids.WATER).tankOut(8).tankOut(8).power(16_000, 200, 0).recipes(ELECTROLYSIS));
-    public static final Block OXYGEN_COLLECTOR = add(16, MachineType.of("oxygen_collector", Machines::collector).slots(Role.FILL, 1).tankOut(4).power(8_000, 100, 0));
+            .tankIn(8, f -> f == Fluids.WATER).tankOut(8).tankOut(8).power(6_000, 200, 0).recipes(ELECTROLYSIS));
+    public static final Block OXYGEN_COLLECTOR = add(16, MachineType.of("oxygen_collector", Machines::collector).slots(Role.FILL, 1).tankOut(4).power(3_000, 100, 0));
     public static final Block OXYGEN_COMPRESSOR = add(16, MachineType.of("oxygen_compressor", new Machines.Compressor()).slots(Role.INPUT, 1).slots(Role.OUTPUT, 1)
-            .tankIn(4, SIMachines::isOxygen).power(8_000, 100, 0));
-    public static final Block OXYGEN_SEALER = add(16, MachineType.of("oxygen_sealer", new Machines.Sealer()).slots(Role.DRAIN, 1).tankIn(8, SIMachines::isOxygen).power(16_000, 200, 0));
-    public static final Block OXYGEN_BUBBLER = add(14, MachineType.of("oxygen_bubbler", new Machines.Bubbler()).slots(Role.DRAIN, 1).tankIn(4, SIMachines::isOxygen).power(8_000, 100, 0));
-    public static final Block FUEL_PUMP = add(16, MachineType.of("fuel_pump", Machines::fuelPump).slots(Role.DRAIN, 1).tankIn(8, f -> f == SIFluids.ROCKET_FUEL).power(8_000, 100, 0));
-    public static final Block ASSEMBLY_GANTRY = add(16, MachineType.of("assembly_gantry", new Machines.Gantry()).slots(Role.INPUT, 6).slots(Role.OUTPUT, 1).power(32_000, 400, 0).recipes(ASSEMBLY));
+            .tankIn(4, SIMachines::isOxygen).power(3_000, 100, 0));
+    public static final Block OXYGEN_SEALER = add(16, MachineType.of("oxygen_sealer", new Machines.Sealer()).slots(Role.DRAIN, 1).tankIn(8, SIMachines::isOxygen).power(6_000, 200, 0));
+    public static final Block OXYGEN_BUBBLER = add(14, MachineType.of("oxygen_bubbler", new Machines.Bubbler()).slots(Role.DRAIN, 1).tankIn(4, SIMachines::isOxygen).power(3_000, 100, 0));
+    public static final Block FUEL_PUMP = add(16, MachineType.of("fuel_pump", Machines::fuelPump).slots(Role.DRAIN, 1).tankIn(8, f -> f == SIFluids.ROCKET_FUEL).power(3_000, 100, 0));
+    public static final Block ASSEMBLY_GANTRY = add(16, MachineType.of("assembly_gantry", new Machines.Gantry()).slots(Role.INPUT, 6).slots(Role.OUTPUT, 1).power(8_000, 400, 0).recipes(ASSEMBLY));
 
     public static final BlockEntityType<MachineEntity> ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, StellarIndustries.id("machine"),
             FabricBlockEntityTypeBuilder.<MachineEntity>create(MachineEntity::new, BLOCKS.toArray(Block[]::new)).build());
@@ -85,7 +85,7 @@ public final class SIMachines {
 
     private static MachineType.Builder process(String id, boolean smelts, MachineRecipe.Kind kind, int in, int out) {
         MachineLogic logic = new Machines.Process(smelts, false);
-        return MachineType.of(id, logic).slots(Role.INPUT, in).slots(Role.OUTPUT, out).power(16_000, 200, 0).recipes(kind);
+        return MachineType.of(id, logic).slots(Role.INPUT, in).slots(Role.OUTPUT, out).power(4_000, 200, 0).recipes(kind);
     }
 
     private static MachineRecipe.Kind kind(String name) {

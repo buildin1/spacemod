@@ -1,0 +1,8 @@
+{
+ "length": 40, "loop": true,
+ "bones": {
+  "drum_l": {"turn": [[0,0,0,0],[40,0,0,-360,"linear"]]},
+  "drum_r": {"turn": [[0,0,0,0],[40,0,0,360,"linear"]]}
+ },
+ "cues": [[3,"sound","minecraft:block.stone.break 0.6"],[14,"sound","minecraft:block.gravel.break 0.7"],[26,"sound","minecraft:block.stone.break 0.7"],[33,"puff","crit 3"]]
+}

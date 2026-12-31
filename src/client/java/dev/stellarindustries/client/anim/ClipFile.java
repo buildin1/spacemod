@@ -39,6 +39,12 @@ public final class ClipFile {
         return clip;
     }
 
+    /** The clip, or {@link Clip#NONE} without a word when there is no such file. */
+    public static Clip ifThere(String ownName) {
+        Identifier id = StellarIndustries.id(ownName);
+        return LOADED.containsKey(id) || Minecraft.getInstance().getResourceManager().getResource(id.withPath(p -> "clips/" + p + ".json")).isPresent() ? get(id) : Clip.NONE;
+    }
+
     public static void forgetAll() {
         LOADED.clear();
     }

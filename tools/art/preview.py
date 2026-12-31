@@ -38,12 +38,17 @@ def quads(shape):
                     c = c if up > 0 else [c[0], c[3], c[2], c[1]]
                     yield c, [t(q) for q in c]
     else:
-        a, b, (u, v, w, h) = np.array(shape["from"], float), np.array(shape["to"], float), shape["uv"]
+        a, b, (u, v, w, h) = np.array(shape["from"], float), np.array(shape["to"], float), shape.get("uv", (0, 0, 1, 1))
         c = lambda x, y, z: (b[0] if x else a[0], b[1] if y else a[1], b[2] if z else a[2])
         uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
         m, R = (a + b) / 2, rot(*shape.get("turn", (0, 0, 0)))
-        for f in ([(0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)], [(1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)], [(1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)],
-                  [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)], [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], [(0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)]):
+        for k, f in enumerate(([(0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)], [(1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)], [(1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)],
+                  [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)], [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], [(0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)])):
+            if "faces" in shape:
+                if not shape["faces"][k]:
+                    continue
+                u, v, w, h = shape["faces"][k]
+                uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
             yield [tuple(R @ np.array(c(*q))) for q in f], uv  # a cube turns around the middle axis of the model
 
 
@@ -51,10 +56,10 @@ def main():
     rig = json.loads((A / f"rigs/{sys.argv[1]}.json").read_text())
     tex = np.asarray(Image.open(A / rig["texture"].split(":")[1])).astype(float)
     yaw = float(sys.argv[3]) if len(sys.argv) > 3 else 30
-    pose = {k: [float(x) for x in v.split(",")] for k, v in (x.split("=") for x in sys.argv[4:])}
-    size, scale = (420, 760), 4.4
+    pose = {k: [float(x) for x in v.split(",")] for k, v in (x.split("=") for x in sys.argv[4:] if "=" in x)}
+    size, scale = ((300, 330), 9.5) if "--machine" in sys.argv else ((420, 760), 4.4)
     img, depth = np.zeros((size[1], size[0], 3)) + (18, 20, 30), np.full((size[1], size[0]), -1e9)
-    view = rot(14, 0, 0) @ rot(0, yaw, 0)
+    view = rot(24 if "--machine" in sys.argv else 14, 0, 0) @ rot(0, yaw, 0)
     mats = {}
     for b in rig["bones"]:
         p = np.array(b["pivot"], float)

@@ -1,7 +1,7 @@
 name: test
 # Every push outside main is only tested. Nothing here ever touches main.
 # Tags in the commit message: [client] also drives a real client on both graphics backends and keeps pictures,
-# [api] prints game sources for the developer, [release] publishes a pre-release if every test passed.
+# [machines] does the same but skips the flight, [api] prints game sources for the developer, [release] publishes a pre-release if every test passed.
 on:
   push:
     branches-ignore: [main]
@@ -33,7 +33,7 @@ jobs:
           retention-days: 30
 
   client:
-    if: contains(github.event.head_commit.message, '[client]') || contains(github.event.head_commit.message, '[release]')
+    if: contains(github.event.head_commit.message, '[client]') || contains(github.event.head_commit.message, '[machines]') || contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -46,7 +46,9 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v6
       - run: bash tools/ci/screen.sh
-      - name: Fly to the Moon and back
+      - name: Play
+        env:
+          STELLAR_TESTS: ${{ contains(github.event.head_commit.message, '[machines]') && 'machines' || 'all' }}
         run: tools/ci/client.sh ${{ matrix.backend }}
 
   release:

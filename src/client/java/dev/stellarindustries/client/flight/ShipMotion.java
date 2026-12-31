@@ -64,7 +64,7 @@ public final class ShipMotion {
         hatch.speed(near ? 1 : -1.4);
         hatch.advance(1, cue -> Cues.play(cue, ship));
         if (ship instanceof RocketEntity r) {
-            pad = ship.level().getBlockState(BlockPos.containing(r.base().subtract(0, 0.05, 0))).is(SIBlocks.LAUNCH_PAD);
+            pad = r.built() >= 1 && ship.level().getBlockState(BlockPos.containing(r.base().subtract(0, 0.05, 0))).is(SIBlocks.LAUNCH_PAD);
             double up = ship.getY() - r.base().y;
             boolean away = phase.ordinal() > FlightPhase.ASCENT.ordinal() && phase != FlightPhase.ARRIVAL || phase == FlightPhase.ASCENT && up > 60;
             if (age == 1 && (phase != FlightPhase.BOARDING || ship.tickCount > 40)) { // has been standing here before one came
