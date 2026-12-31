@@ -1,7 +1,11 @@
 package dev.stellarindustries.client.render;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.stellarindustries.core.anim.Rig;
 import dev.stellarindustries.core.anim.RigPose;
 import net.minecraft.client.renderer.SubmitNodeCollector;

@@ -46,7 +46,7 @@ public final class FlightHud implements HudElement {
     }
 
     private void strip(GuiGraphicsExtractor g, Font font, ClientFlight flight, float partial) {
-        int full = Math.min(280, g.guiWidth() - 24), h = 38, w = Math.round(full * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
+        int most = Math.min(280, g.guiWidth() - 24), h = 38, w = Math.round(most * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
         double panel = part("panel", 1), in = part("text", 1);
         g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * panel));
         g.fill(x, y + h - 1, x + w, y + h, Pixels.alpha(EDGE, 0.55 * panel));
