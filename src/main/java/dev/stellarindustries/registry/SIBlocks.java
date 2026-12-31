@@ -1,6 +1,7 @@
 package dev.stellarindustries.registry;
 
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.air.Airlock;
 import dev.stellarindustries.machine.LineBlock;
 import dev.stellarindustries.world.LaunchPadBlock;
 import net.minecraft.core.Registry;
@@ -37,6 +38,12 @@ public final class SIBlocks {
     public static final Block SILICA_SAND = register("silica_sand", p -> new ColoredFallingBlock(new ColorRGBA(0xE4DCC8FF), p), BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(BlockSoundSets.SAND));
     public static final Block RAW_ALUMINUM_BLOCK = raw("raw_aluminum_block"), RAW_TIN_BLOCK = raw("raw_tin_block"), RAW_LEAD_BLOCK = raw("raw_lead_block");
     public static final Block ALUMINUM_BLOCK = metal("aluminum_block"), TIN_BLOCK = metal("tin_block"), LEAD_BLOCK = metal("lead_block"), STEEL_BLOCK = metal("steel_block"), TITANIUM_BLOCK = metal("titanium_block");
+    public static final Block ILMENITE_ORE = ore("ilmenite_ore", false), LUNAR_ICE_ORE = ore("lunar_ice_ore", false), RARE_EARTH_ORE = ore("rare_earth_ore", false);
+    public static final Block HELIUM3_REGOLITH = register("helium3_regolith", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.6f).sound(BlockSoundSets.SAND));
+    public static final Block AIRLOCK_FRAME = register("airlock_frame", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
+    public static final Block AIRLOCK_CONTROLLER = register("airlock_controller", Airlock.Controller::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
+    /** Fills the frame. Nobody carries it: the controller puts it there and takes it away. */
+    public static final Block AIRLOCK_DOOR = registerAlone("airlock_door", Airlock.Door::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3_600_000).noLootTable().noOcclusion().sound(BlockSoundSets.METAL));
     public static final Block ALUMINUM_WIRE = register("aluminum_wire", p -> new LineBlock(LineBlock.Kind.POWER, 4, p), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4f).sound(BlockSoundSets.WOOL));
     public static final Block FLUID_PIPE = register("fluid_pipe", p -> new LineBlock(LineBlock.Kind.FLUID, 6, p), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f).sound(BlockSoundSets.METAL));
 
@@ -56,6 +63,11 @@ public final class SIBlocks {
 
     private static Block metal(String name) {
         return register(name, Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
+    }
+
+    private static Block registerAlone(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, StellarIndustries.id(name));
+        return Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
     }
 
     static Block register(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {

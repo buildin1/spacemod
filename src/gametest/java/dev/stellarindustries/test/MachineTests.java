@@ -306,8 +306,7 @@ public final class MachineTests {
             }
         });
         for (String found : List.of("raw_aluminum", "raw_tin", "raw_lead", "silica", "bauxite_ore", "deepslate_bauxite_ore", "cassiterite_ore", "deepslate_cassiterite_ore", "galena_ore", "deepslate_galena_ore", "silica_sand", "crude_oil_bucket",
-                "ilmenite", "moon_dust", "moon_soil", "moon_rock", "moon_basalt", // from the Moon
-                "flight_data", // from launching a small rocket, the next thing to be made
+                "ilmenite", "lunar_ice", "rare_earth", "helium3_dust", "ilmenite_ore", "lunar_ice_ore", "rare_earth_ore", "helium3_regolith", "moon_dust", "moon_soil", "moon_rock", "moon_basalt", // from the Moon
                 "rocket_fuel_bucket", "liquid_oxygen_bucket")) { // out of machines
             have.add(item(found));
         }
@@ -331,6 +330,9 @@ public final class MachineTests {
                     continue;
                 }
                 in.forEach(i -> i.items().forEach(t -> used.add(t.value())));
+                if (have.contains(item("satellite_carrier"))) {
+                    have.add(item("flight_data")); // it brings that back
+                }
                 if (in.stream().allMatch(i -> i.items().anyMatch(t -> have.contains(t.value())))) {
                     more |= have.addAll(out);
                 }

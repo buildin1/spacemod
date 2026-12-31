@@ -1,5 +1,8 @@
 {
   "values": [
+    "stellar_industries:ilmenite_ore",
+    "stellar_industries:lunar_ice_ore",
+    "stellar_industries:rare_earth_ore",
     "stellar_industries:bauxite_ore",
     "stellar_industries:deepslate_bauxite_ore",
     "stellar_industries:cassiterite_ore",

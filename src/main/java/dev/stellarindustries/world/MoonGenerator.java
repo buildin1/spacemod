@@ -28,6 +28,8 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
@@ -82,17 +84,56 @@ public final class MoonGenerator extends ChunkGenerator {
         BlockState rock = SIBlocks.MOON_ROCK.defaultBlockState(), basalt = SIBlocks.MOON_BASALT.defaultBlockState(), bedrock = Blocks.BEDROCK.defaultBlockState();
         Heightmap floor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG), surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        BlockState air = Blocks.AIR.defaultBlockState(), ilmenite = SIBlocks.ILMENITE_ORE.defaultBlockState(), rare = SIBlocks.RARE_EARTH_ORE.defaultBlockState();
+        BlockState ice = SIBlocks.LUNAR_ICE_ORE.defaultBlockState(), helium = SIBlocks.HELIUM3_REGOLITH.defaultBlockState();
+        List<MoonTerrain.Vein> veins = new ArrayList<>();
+        for (int i = -1; i <= 1; i++) {
+            for (int k = -1; k <= 1; k++) {
+                veins.addAll(terrain.veins(chunk.getPos().x() + i, chunk.getPos().z() + k));
+            }
+        }
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                int top = terrain.height(x0 + x, z0 + z);
+                int bx = x0 + x, bz = z0 + z, ground = terrain.surface(bx, bz), top = ground;
+                double[] pit = terrain.pit(bx, bz);
+                int[] tube = pit == null ? terrain.tube(bx, bz) : null;
+                int from = pit != null ? (int) pit[0] + 1 : tube != null ? tube[0] : Integer.MAX_VALUE, to; // the part that is hollow
+                if (pit != null) {
+                    to = pit[1] < 1 ? ground : from + (int) Math.round(MoonTerrain.UNDER_HEIGHT * Math.sqrt(Math.max(0, (MoonTerrain.UNDER - pit[1]) / (MoonTerrain.UNDER - 1)))) - 1;
+                } else {
+                    to = tube == null ? 0 : terrain.skylight(bx, bz) ? ground : tube[1];
+                }
                 long h = terrain.hash(x0 + x, z0 + z, 9);
+                boolean patch = terrain.helium(bx, bz);
                 boolean sea = terrain.sea(x0 + x, z0 + z) > 0.47 + 0.06 * ((h & 255) / 255.0);
                 int soft = 3 + (int) ((h >>> 9) & 1);
                 for (int y = MoonTerrain.MIN_Y; y <= top; y++) {
                     int deep = top - y;
                     BlockState s = y < 1 + ((h >>> 14) & 3) ? bedrock : deep == 0 && !sea ? dust : deep < soft ? (sea && deep > 0 ? basalt : soil) : deep < 14 && sea ? basalt : rock;
-                    chunk.setBlockState(at.set(x0 + x, y, z0 + z), s);
+                    if (y >= from && y <= to) {
+                        s = air;
+                    } else if (s != bedrock) {
+                        double ragged = (terrain.hash(bx * 31 + y, bz, 10) & 255) / 255.0;
+                        if (deep == 0 && patch) {
+                            s = helium;
+                        } else if (pit != null && y < from && y >= from - 2 && ragged < (pit[1] < 0.8 ? 0.12 : 0.42)) {
+                            s = ice;
+                        } else {
+                            for (MoonTerrain.Vein v : veins) {
+                                if (v.holds(bx, y, bz, ragged)) {
+                                    s = v.ore() == MoonTerrain.Ore.ILMENITE ? ilmenite : rare;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (s != air) {
+                        chunk.setBlockState(at.set(bx, y, bz), s);
+                    }
+                }
+                if (to >= ground) {
+                    top = from - 1;
                 }
                 BlockState last = chunk.getBlockState(at.set(x0 + x, top, z0 + z));
                 floor.update(x, top, z, last);

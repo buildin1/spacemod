@@ -59,6 +59,11 @@ public final class MachineClientTests implements FabricClientGameTest {
             double[][] views = {{4.5, 1.1, 4.6, 180, 14}, {13.5, 1.1, 4.6, 180, 14}, {4.5, 1.1, 3, 0, 12}, {12.5, 1.3, 2.6, 0, 8}, {9, 0.4, 2.4, 180, 18}, {15.6, 0.4, 2.4, 180, 18}, {2.5, 0.4, 5.2, 0, 18}};
             for (int i = 0; i < views.length; i++) {
                 double[] v = views[i];
+                places.forEach((id, at) -> {
+                    if (!id.equals("battery_box") && !id.equals("coal_generator") && MachineType.byId(id).powerIn > 0) {
+                        keepOn(world, at);
+                    }
+                });
                 stand(world, v[0], v[1], v[2], (float) v[3], (float) v[4]);
                 context.waitTicks(i == 0 ? 50 : 12);
                 context.takeScreenshot("machines_" + (i + 1));
@@ -106,6 +111,7 @@ public final class MachineClientTests implements FabricClientGameTest {
                 m.setItem(slot++, stack(food));
             }
             switch (id) {
+                case "suit_bench" -> give(level, m, "tailoring/orbital_suit");
                 case "circuit_fabricator" -> give(level, m, "fabricating/basic_chip");
                 case "refinery" -> m.tanks.getFirst().put(SIFluids.CRUDE_OIL, 7000);
                 case "electrolyzer" -> m.tanks.getFirst().put(Fluids.WATER, 7000);
@@ -158,7 +164,11 @@ public final class MachineClientTests implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             p.teleportTo(at.getX() + 0.5, at.getY() + 1.2, at.getZ() + (at.getZ() > origin.getZ() ? -1 : 2));
-            p.openMenu((MachineEntity) p.level().getBlockEntity(at));
+            MachineEntity m = (MachineEntity) p.level().getBlockEntity(at);
+            if (!type.id.equals("battery_box") && type.powerIn > 0) {
+                m.power.set(m.power.capacity());
+            }
+            p.openMenu(m);
         });
         context.waitFor(c -> c.gui.screen() instanceof MachineScreen, 60);
         if (type.id.equals("crusher")) {

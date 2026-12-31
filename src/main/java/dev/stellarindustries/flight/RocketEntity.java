@@ -89,6 +89,8 @@ public final class RocketEntity extends Entity {
     private final Set<UUID> seesGround = new HashSet<>();
     private int hits;
     private int abandoned;
+    /** Sent by Number Seven to fetch somebody. It flies away again by itself once it has brought them home. */
+    private boolean rescue;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -168,6 +170,22 @@ public final class RocketEntity extends Entity {
         entityData.set(TO_MOON, here != Body.MOON);
         rememberPad(here);
         begin(FlightPhase.BOARDING, 0);
+    }
+
+    /** Comes down out of the sky to somebody who is stuck, with just enough in the tank to go home. */
+    public void fetch(double x, double z) {
+        ServerLevel level = (ServerLevel) level();
+        rescue = true;
+        setBase(x, ground(level, Mth.floor(x), Mth.floor(z)), z);
+        entityData.set(TO_MOON, Places.body(level.dimension()) == Body.MOON);
+        setPace(1);
+        fuel = (float) Math.min(1, spec.burn(MOON_COST, 0) * 1.1);
+        begin(FlightPhase.LANDING, 0);
+        setPos(baseX, baseY + path().climb(clock.phase(), 0), baseZ);
+    }
+
+    public boolean isRescue() {
+        return rescue;
     }
 
     /** See {@link FlightTimes#pace}. */
@@ -269,6 +287,10 @@ public final class RocketEntity extends Entity {
             return;
         }
         if (clock.phase() == FlightPhase.BOARDING) {
+            if (rescue && Places.body(level.dimension()) == Body.EARTH && getPassengers().isEmpty() && ++waited > 100) {
+                fuel = 1;
+                launch(null, false);
+            }
             return;
         }
         boolean ready = true;
@@ -373,6 +395,10 @@ public final class RocketEntity extends Entity {
                 }
             }
             case ORBIT -> {
+                if (rescue && getPassengers().isEmpty()) {
+                    discard();
+                    return true;
+                }
                 ServerLevel space = level.getServer().getLevel(Places.SPACE);
                 if (space != null && space != level) {
                     Vec3 slot = slot();
@@ -510,7 +536,7 @@ public final class RocketEntity extends Entity {
         if (!player.hasInfiniteMaterials() && ++hits < 4) {
             return true;
         }
-        if (!player.hasInfiniteMaterials()) {
+        if (!player.hasInfiniteMaterials() && !rescue) {
             spawnAtLocation(level, new ItemStack(SIItems.ROCKET_T1));
         }
         discard();
@@ -607,6 +633,7 @@ public final class RocketEntity extends Entity {
         setBase(in.getDoubleOr("base_x", getX()), in.getDoubleOr("base_y", getY()), in.getDoubleOr("base_z", getZ()));
         fuel = in.getFloatOr("fuel", 1);
         entityData.set(BUILT, in.getFloatOr("built", 1));
+        rescue = in.getBooleanOr("rescue", false);
         arrivalSun = in.getFloatOr("arrival_sun", 0);
         padEarth = in.read("pad_earth", BlockPos.CODEC).orElse(null);
         padMoon = in.read("pad_moon", BlockPos.CODEC).orElse(null);
@@ -630,6 +657,7 @@ public final class RocketEntity extends Entity {
         out.putDouble("base_z", baseZ);
         out.putFloat("fuel", fuel);
         out.putFloat("built", built());
+        out.putBoolean("rescue", rescue);
         out.putFloat("arrival_sun", arrivalSun);
         out.storeNullable("pad_earth", BlockPos.CODEC, padEarth);
         out.storeNullable("pad_moon", BlockPos.CODEC, padMoon);

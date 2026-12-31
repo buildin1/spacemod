@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "L": "minecraft:loom",
+    "S": "stellar_industries:sensor"
+  },
+  "pattern": [
+    "ALA",
+    "ASA",
+    "A A"
+  ],
+  "result": {
+    "id": "stellar_industries:suit_bench"
+  }
+}

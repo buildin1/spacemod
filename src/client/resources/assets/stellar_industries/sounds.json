@@ -1,0 +1,20 @@
+{
+  "breath": {
+    "sounds": [
+      "stellar_industries:breath"
+    ],
+    "subtitle": "subtitles.stellar_industries.breath"
+  },
+  "warning": {
+    "sounds": [
+      "stellar_industries:warning"
+    ],
+    "subtitle": "subtitles.stellar_industries.warning"
+  },
+  "hiss": {
+    "sounds": [
+      "stellar_industries:hiss"
+    ],
+    "subtitle": "subtitles.stellar_industries.hiss"
+  }
+}

@@ -43,6 +43,8 @@ public final class ClientFlight {
     private boolean sawGround;
     private int alone;
     private int held;
+    /** They have been told that something is missing, and the key has been let go since. */
+    private boolean warned, letGo;
     private boolean hurrying;
     private boolean sneaking;
     private float shake;
@@ -202,11 +204,19 @@ public final class ClientFlight {
         boolean jump = free && game.options.keyJump.isDown(), sneak = free && game.options.keyShift.isDown();
         FlightPhase phase = clock.phase();
         if (phase == FlightPhase.BOARDING && jump) {
-            if (++held == HOLD) {
+            if (warned && !letGo) {
+                held = 0;
+            } else if (++held == HOLD && !warned && Checklist.risky(game.player, this)) {
+                warned = true;
+                letGo = false;
+                held = 0;
+            } else if (held == HOLD) {
                 send(Seen.shortens() ? FlightPayloads.Act.LAUNCH : FlightPayloads.Act.LAUNCH_IN_FULL);
             }
         } else {
             held = 0;
+            letGo = true;
+            warned &= phase == FlightPhase.BOARDING;
         }
         if (phase == FlightPhase.IGNITION && sneak && !sneaking) {
             send(FlightPayloads.Act.ABORT);
@@ -293,6 +303,11 @@ public final class ClientFlight {
 
     public int rate() {
         return rate;
+    }
+
+    /** Something is missing, and they still have to say that they want to go. */
+    public boolean warned() {
+        return warned;
     }
 
     public int age() {

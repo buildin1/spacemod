@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "stellar_industries:basic_chip",
+    "F": "stellar_industries:airlock_frame"
+  },
+  "pattern": [
+    "C",
+    "F"
+  ],
+  "result": {
+    "id": "stellar_industries:airlock_controller"
+  }
+}

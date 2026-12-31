@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "S": "stellar_industries:steel_plate"
+  },
+  "pattern": [
+    "ASA",
+    "S S",
+    "ASA"
+  ],
+  "result": {
+    "id": "stellar_industries:airlock_frame",
+    "count": 4
+  }
+}

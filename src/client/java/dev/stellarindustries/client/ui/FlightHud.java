@@ -2,6 +2,7 @@ package dev.stellarindustries.client.ui;
 
 import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.Cues;
+import dev.stellarindustries.client.flight.Checklist;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.core.anim.Playhead;
 import dev.stellarindustries.core.flight.FlightPath;
@@ -128,7 +129,8 @@ public final class FlightHud implements HudElement {
                     return;
                 }
                 float held = flight.held(partial);
-                hint(g, game.font, Component.translatable(KEY + "hint.launch", game.options.keyJump.getTranslatedKeyMessage()), cx, low, TEXT, shown);
+                Checklist.draw(g, game.font, game.player, flight, false, shown);
+                hint(g, game.font, flight.warned() ? Component.translatable("gui.stellar_industries.check.again") : Component.translatable(KEY + "hint.launch", game.options.keyJump.getTranslatedKeyMessage()), cx, low, flight.warned() ? BAD : TEXT, shown);
                 int w = 120;
                 g.fill(cx - w / 2, low + 13, cx + w / 2, low + 15, Pixels.alpha(QUIET, 0.35 * shown));
                 if (held > 0) {
@@ -150,7 +152,9 @@ public final class FlightHud implements HudElement {
                     hint(g, game.font, Component.translatable(KEY + "hint.hurry", game.options.keyJump.getTranslatedKeyMessage()), cx, low, QUIET, fade);
                 }
             }
+            case LANDING -> Checklist.draw(g, game.font, game.player, flight, true, Ease.ramp(5, 25, n));
             case APPROACH -> {
+                Checklist.draw(g, game.font, game.player, flight, true, Ease.ramp(5, 25, n));
                 if (flight.waiting()) {
                     hint(g, game.font, Component.translatable(KEY + "waiting"), cx, low, QUIET, 0.7 + 0.3 * Math.sin(flight.age() * 0.15));
                 }

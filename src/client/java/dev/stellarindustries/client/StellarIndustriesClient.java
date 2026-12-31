@@ -1,19 +1,29 @@
 package dev.stellarindustries.client;
 
 import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.air.Airlock;
 import dev.stellarindustries.client.anim.Body;
 import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.flight.ShipMotion;
+import dev.stellarindustries.client.life.GearScreen;
+import dev.stellarindustries.client.life.LifeHud;
+import dev.stellarindustries.client.life.Quiet;
+import dev.stellarindustries.client.life.Suits;
 import dev.stellarindustries.client.machine.MachineMotion;
 import dev.stellarindustries.client.machine.MachineRenderer;
 import dev.stellarindustries.client.machine.MachineScreen;
+import dev.stellarindustries.client.render.AirlockRenderer;
+import dev.stellarindustries.client.render.CarrierRenderer;
+import dev.stellarindustries.client.render.PadGhost;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.client.render.RocketRenderer;
 import dev.stellarindustries.client.ui.FlightHud;
 import dev.stellarindustries.client.ui.RouteMap;
+import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RocketEntity;
+import dev.stellarindustries.life.GearMenu;
 import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIEntities;
@@ -24,18 +34,24 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
@@ -47,12 +63,29 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.ROCKET, RocketRenderer::new);
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, SIMachines.ENTITY, MachineRenderer::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, SIMachines.MENU, MachineScreen::new);
+        BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Airlock.ENTITY, AirlockRenderer::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, GearMenu.TYPE, GearScreen::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.CARRIER, CarrierRenderer::new);
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new Suits.Layer(avatar));
+            }
+        });
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            String hint = "hint." + id.getNamespace() + "." + id.getPath();
+            if (id.getNamespace().equals(StellarIndustries.ID) && Language.getInstance().has(hint)) {
+                lines.add(Component.translatable(hint).withStyle(ChatFormatting.DARK_AQUA));
+            }
+        });
         MachineEntity.clientTick = MachineMotion::tick;
         for (String liquid : List.of("crude_oil", "rocket_fuel", "liquid_oxygen")) {
             FluidRenderingRegistry.register(BuiltInRegistries.FLUID.getValue(StellarIndustries.id(liquid)), new FluidModel.Unbaked(
                     new Material(StellarIndustries.id("block/" + liquid + "_still")), new Material(StellarIndustries.id("block/" + liquid + "_flow")), null, null));
         }
         LevelRenderEvents.COLLECT_SUBMITS.register(RocketRenderer::submitOwn);
+        LevelRenderEvents.COLLECT_SUBMITS.register(PadGhost::submit);
+        HudElementRegistry.addFirst(StellarIndustries.id("life"), new LifeHud());
         HudElementRegistry.addLast(StellarIndustries.id("flight"), new FlightHud());
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
@@ -63,15 +96,26 @@ public final class StellarIndustriesClient implements ClientModInitializer {
             });
         }
         KeyMappingHelper.registerKeyMapping(RouteMap.KEY);
+        KeyMappingHelper.registerKeyMapping(GearScreen.KEY);
         RocketEntity.clientClock = ClientFlight::clockOf;
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
             RouteMap.tick();
+            PadGhost.tick(game);
+            Suits.tick(game);
+            Quiet.tick(game);
+            while (GearScreen.KEY.consumeClick()) {
+                if (ClientFlight.flying() == null && ClientPlayNetworking.canSend(FlightPayloads.Act.TYPE)) {
+                    ClientPlayNetworking.send(new FlightPayloads.Act(FlightPayloads.Act.GEAR));
+                }
+            }
             ClientFlight.tick(game);
             if (game.level != null && !game.isPaused()) {
                 for (Entity e : game.level.entitiesForRendering()) {
                     if (e instanceof RocketEntity ship) {
                         ShipMotion.tick(ship);
+                    } else if (e instanceof CarrierEntity carrier) {
+                        CarrierRenderer.smoke(carrier);
                     }
                 }
                 ShipMotion.cleanUp();

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "stellar_industries:aluminum_plate",
+    "G": "minecraft:gunpowder"
+  },
+  "pattern": [
+    "AGA",
+    "AGA",
+    "AGA"
+  ],
+  "result": {
+    "id": "stellar_industries:small_rocket_tube"
+  }
+}

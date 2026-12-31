@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "M": "minecraft:amethyst_shard",
+    "B": "stellar_industries:basic_chip",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    " M ",
+    "CBC",
+    " M "
+  ],
+  "result": {
+    "id": "stellar_industries:sensor"
+  }
+}

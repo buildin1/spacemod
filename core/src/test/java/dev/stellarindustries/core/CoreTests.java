@@ -32,6 +32,7 @@ public final class CoreTests {
         rigs();
         AnimTests.run();
         MachineTests.run();
+        LifeTests.run();
         System.out.println("core: " + checks + " checks passed");
     }
 

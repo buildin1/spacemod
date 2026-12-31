@@ -2,7 +2,10 @@ package dev.stellarindustries.registry;
 
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.BottleItem;
+import dev.stellarindustries.flight.CarrierEntity;
+import dev.stellarindustries.flight.RescueBeacon;
 import dev.stellarindustries.flight.RocketItem;
+import dev.stellarindustries.life.SuitItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
@@ -25,9 +28,12 @@ public final class SIItems {
     public static final Item ROCKET_T1 = register("rocket_t1", RocketItem::new, new Item.Properties().stacksTo(1));
     public static final BottleItem OXYGEN_TANK_SMALL = bottle("oxygen_tank_small", 600), OXYGEN_TANK_MEDIUM = bottle("oxygen_tank_medium", 1200), OXYGEN_TANK_LARGE = bottle("oxygen_tank_large", 2400);
 
+    public static final SuitItem ORBITAL_SUIT = register("orbital_suit", p -> new SuitItem(-50, p), new Item.Properties().stacksTo(1));
+    public static final Item SATELLITE_CARRIER = register("satellite_carrier", CarrierEntity.Item::new, new Item.Properties().stacksTo(16)), RESCUE_BEACON = register("rescue_beacon", RescueBeacon::new, new Item.Properties().stacksTo(16));
+
     static {
         for (String name : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data",
-                "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite",
+                "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite", "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube",
                 "raw_aluminum", "aluminum_dust", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_dust", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_dust", "lead_ingot", "lead_nugget", "lead_plate",
                 "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate",
                 "iron_dust", "copper_dust", "gold_dust")) {

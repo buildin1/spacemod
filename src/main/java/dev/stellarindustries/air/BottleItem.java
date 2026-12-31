@@ -1,5 +1,7 @@
 package dev.stellarindustries.air;
 
+import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.life.SuitItem;
 import dev.stellarindustries.machine.Tank;
 import dev.stellarindustries.registry.SIComponents;
 import dev.stellarindustries.registry.SIFluids;
@@ -9,10 +11,16 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantItemStorage;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+
+import net.minecraft.world.level.Level;
 
 import java.util.function.Consumer;
 
@@ -38,6 +46,20 @@ public final class BottleItem extends Item {
         ItemStack s = new ItemStack(this);
         s.set(SIComponents.OXYGEN, size);
         return s;
+    }
+
+    /** Into the suit one wears, in place of the emptier bottle. */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        Gear gear = Gear.of(player);
+        if (!gear.closed()) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer p) {
+            int slot = gear.left().isEmpty() ? 1 : gear.right().isEmpty() || level(gear.right()) < level(gear.left()) ? 2 : 1;
+            SuitItem.swap(p, hand, slot);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

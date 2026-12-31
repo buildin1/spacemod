@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "stellar_industries:sensor",
+    "T": "stellar_industries:tin_plate",
+    "B": "stellar_industries:battery"
+  },
+  "pattern": [
+    " S ",
+    "TBT"
+  ],
+  "result": {
+    "id": "stellar_industries:rescue_beacon"
+  }
+}

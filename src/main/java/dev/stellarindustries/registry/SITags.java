@@ -4,9 +4,13 @@ import dev.stellarindustries.StellarIndustries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 public final class SITags {
     public static final TagKey<Item> OXYGEN_BOTTLES = TagKey.create(Registries.ITEM, StellarIndustries.id("oxygen_bottles"));
+
+    /** Air does not get through these, whatever their shape. */
+    public static final TagKey<Block> AIRTIGHT = TagKey.create(Registries.BLOCK, StellarIndustries.id("airtight"));
 
     private SITags() {
     }

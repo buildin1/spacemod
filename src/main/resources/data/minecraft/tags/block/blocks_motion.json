@@ -6,6 +6,12 @@
     "stellar_industries:moon_rock",
     "stellar_industries:moon_basalt",
     "stellar_industries:silica_sand",
+    "stellar_industries:airlock_frame",
+    "stellar_industries:airlock_controller",
+    "stellar_industries:ilmenite_ore",
+    "stellar_industries:lunar_ice_ore",
+    "stellar_industries:rare_earth_ore",
+    "stellar_industries:helium3_regolith",
     "stellar_industries:bauxite_ore",
     "stellar_industries:deepslate_bauxite_ore",
     "stellar_industries:cassiterite_ore",
@@ -37,6 +43,7 @@
     "stellar_industries:oxygen_sealer",
     "stellar_industries:oxygen_bubbler",
     "stellar_industries:fuel_pump",
-    "stellar_industries:assembly_gantry"
+    "stellar_industries:assembly_gantry",
+    "stellar_industries:suit_bench"
   ]
 }

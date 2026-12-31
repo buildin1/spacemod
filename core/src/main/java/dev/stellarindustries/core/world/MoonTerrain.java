@@ -1,5 +1,8 @@
 package dev.stellarindustries.core.world;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The shape of the Moon's ground. A pure function of the seed and the place: any thread may ask for any column at any time, and the
  * landing computer knows the ground before the world has made it.
@@ -18,9 +21,97 @@ public final class MoonTerrain {
         this.seed = seed;
     }
 
-    /** The y of the highest solid block. */
+    /** The y of the highest solid block, also at the bottom of a hole. */
     public int height(int x, int z) {
+        double[] pit = pit(x, z);
+        return pit != null && pit[1] < 1 ? (int) pit[0] : (int) Math.floor(exact(x, z));
+    }
+
+    /** What the ground would be without holes in it. */
+    public int surface(int x, int z) {
         return (int) Math.floor(exact(x, z));
+    }
+
+    // ---- holes: pits that the Sun never reaches, and tunnels where lava ran --------------------------------------
+
+    private static final double PIT_CELL = 230;
+    /** How far the bottom of a pit goes on under the rock, as a share of its radius, and how high it is there. */
+    public static final double UNDER = 1.75;
+    public static final int UNDER_HEIGHT = 6;
+
+    /** The pit at this place as {floor, distance from its middle in radii}, or null. Its shaft ends at 1, the hall below at {@link #UNDER}. */
+    public double[] pit(int x, int z) {
+        int cx = (int) Math.floor(x / PIT_CELL), cz = (int) Math.floor(z / PIT_CELL);
+        long h = hash(cx, cz, 71);
+        if (Math.floorMod(h, 10) >= 5) {
+            return null;
+        }
+        double radius = 8 + 6 * unit(h, 8), px = (cx + 0.2 + 0.6 * unit(h, 20)) * PIT_CELL, pz = (cz + 0.2 + 0.6 * unit(h, 32)) * PIT_CELL;
+        double dx = x - px, dz = z - pz, wobble = 1 + 0.12 * Math.sin(3 * Math.atan2(dz, dx) + unit(h, 40) * 6), d = Math.sqrt(dx * dx + dz * dz) / (radius * wobble);
+        return d >= UNDER ? null : new double[]{Math.max(MIN_Y + 10, Math.floor(exact(px, pz)) - 34), d};
+    }
+
+    /** The tunnel under this place as {lowest, highest} block of air, or null. They run under the dark plains. */
+    public int[] tube(int x, int z) {
+        double sea = sea(x, z);
+        if (sea < 0.5) {
+            return null;
+        }
+        double n = Math.abs(fbm(x / 170.0, z / 170.0, 81, 2) - 0.5) / 0.022;
+        if (n >= 1) {
+            return null;
+        }
+        double middle = LEVEL - 34 + 9 * (noise(x / 90.0, z / 90.0, 83) - 0.5), high = Math.sqrt(1 - n * n);
+        int low = (int) Math.floor(middle - 2.4 * high), top = (int) Math.floor(middle + 5.2 * high);
+        return top - low < 2 ? null : new int[]{low, top};
+    }
+
+    /** Where the roof of a tunnel has fallen in, so that one can look down into it. */
+    public boolean skylight(int x, int z) {
+        if (noise(x / 23.0, z / 23.0, 85) < 0.86) {
+            return false;
+        }
+        return Math.abs(fbm(x / 170.0, z / 170.0, 81, 2) - 0.5) / 0.022 < 0.8 && tube(x, z) != null;
+    }
+
+    /** No place to put a ship. */
+    public boolean hollow(int x, int z) {
+        return pit(x, z) != null || tube(x, z) != null;
+    }
+
+    // ---- ores ----------------------------------------------------------------------------------------------------
+
+    public enum Ore {
+        ILMENITE, RARE_EARTH
+    }
+
+    /** A lump of ore around a point. */
+    public record Vein(Ore ore, double x, double y, double z, double radius) {
+        /** @param ragged 0..1, different for each block */
+        public boolean holds(int bx, int by, int bz, double ragged) {
+            double dx = bx - x, dy = (by - y) * 1.3, dz = bz - z;
+            return dx * dx + dy * dy + dz * dz < radius * radius * (0.6 + 0.6 * ragged);
+        }
+    }
+
+    /** The lumps whose middle lies in this chunk. */
+    public List<Vein> veins(int cx, int cz) {
+        List<Vein> all = new ArrayList<>();
+        for (int k = 0; k < 9; k++) {
+            long h = hash(cx, cz, 90 + k);
+            double x = cx * 16 + 16 * unit(h, 4), z = cz * 16 + 16 * unit(h, 16), down = unit(h, 28);
+            boolean plain = sea(x, z) > 0.5;
+            if (plain ? k < 9 : k < 3) {
+                int top = surface((int) x, (int) z);
+                all.add(new Vein(plain ? Ore.ILMENITE : Ore.RARE_EARTH, x, plain ? top - 1 - 46 * down * down : top - 6 - 40 * down, z, (plain ? 1.5 : 1.2) + 0.9 * unit(h, 40)));
+            }
+        }
+        return all;
+    }
+
+    /** Patches of dust that has caught what the Sun blows out. */
+    public boolean helium(int x, int z) {
+        return sea(x, z) > 0.2 && noise(x / 15.0, z / 15.0, 87) > 0.83;
     }
 
     private double exact(double x, double z) {
@@ -84,6 +175,9 @@ public final class MoonTerrain {
                 int y = height(x + i, z + j);
                 low = Math.min(low, y);
                 high = Math.max(high, y);
+                if (hollow(x + i, z + j)) {
+                    return 100;
+                }
             }
         }
         return high - low;

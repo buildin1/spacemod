@@ -1,0 +1,22 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:sealed_fabric",
+      "count": 8
+    },
+    {
+      "item": "stellar_industries:pressure_glass_lens"
+    },
+    {
+      "item": "stellar_industries:oxygen_tank_small"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:orbital_suit"
+    }
+  ],
+  "energy": 0,
+  "ticks": 200
+}

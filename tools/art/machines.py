@@ -391,6 +391,14 @@ m.bone("cable", (8, 188, -24), "jib").add((7.7, 172, -24.3), (8.3, 188, -23.7), 
 m.bone("hook", (8, 188, -24), "jib").add((6, 168, -26), (10, 172, -22), "orange").add((7.4, 165, -24.6), (8.6, 168, -23.4), "iron")
 m.save()
 
+m = Machine("suit_bench")
+m.box((0, 0, 2), (2, 11, 4), "steel").box((14, 0, 2), (16, 11, 4), "steel").box((0, 0, 13), (2, 11, 15), "steel").box((14, 0, 13), (16, 11, 15), "steel").box((0, 11, 1), (16, 13, 16), "alu").box((0, 11.6, 0.6), (16, 12.6, 1), "orange").box((1, 3, 4), (15, 4, 14), "belt")
+m.box((0.5, 13, 14.5), (15.5, 16, 15.5), "board").box((2, 4, 6), (6, 8, 11), "leafy").box((9, 4, 6), (14, 7, 12), "filter").lamp(13, 13.2, 13.4, 1.4)
+m.bone("work", (6, 13.6, 7))
+m.bone("spool", (12, 14.8, 5)).add((10.6, 13.2, 3.6), (13.4, 16.4, 6.4), "orange").add((11.4, 13, 4.4), (12.6, 17, 5.6), "brass")
+m.bone("needle", (6, 14, 7)).add((3.4, 17.6, 6), (8.6, 19.6, 8), "steel").add((5.7, 14.2, 6.7), (6.3, 17.6, 7.3), "iron").add((3.4, 13, 13), (4.6, 19.6, 14), "steel").add((3.4, 18.6, 8), (4.6, 19.6, 13), "steel")
+m.save()
+
 (OUT / "textures/block").mkdir(parents=True, exist_ok=True)
 s.save(OUT / "textures/block/machines.png")
 s.im.crop((*TILES["alu"], TILES["alu"][0] + 16, TILES["alu"][1] + 16)).save(OUT / "textures/block/machine_particle.png")
@@ -414,7 +422,7 @@ if len(sys.argv) > 1:  # everything on one picture, still parts and moving ones
         cells.append(Image.open(folder / (m.name + ".png")))
     (OUT / "rigs/preview_tmp.json").unlink()
     w, h = cells[0].size
-    page = Image.new("RGB", (w * 6, h * 3))
+    page = Image.new("RGB", (w * 6, h * 4))
     for i, c in enumerate(cells):
         page.paste(c, (i % 6 * w, i // 6 * h))
     page.save(folder / "all.png")

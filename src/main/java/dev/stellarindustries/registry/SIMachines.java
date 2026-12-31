@@ -36,7 +36,7 @@ public final class SIMachines {
     public static final List<Block> BLOCKS = new ArrayList<>();
 
     public static final MachineRecipe.Kind PRESSING = kind("pressing"), CRUSHING = kind("crushing"), HEATING = kind("heating"), ARC_SMELTING = kind("arc_smelting"),
-            FABRICATING = kind("fabricating"), REFINING = kind("refining"), ELECTROLYSIS = kind("electrolysis"), ASSEMBLY = kind("assembly");
+            FABRICATING = kind("fabricating"), REFINING = kind("refining"), ELECTROLYSIS = kind("electrolysis"), ASSEMBLY = kind("assembly"), TAILORING = kind("tailoring");
 
     public static final Block HAND_PRESS = add(12, MachineType.of("hand_press", new Machines.Process(false, true)).slots(Role.INPUT, 1).slots(Role.OUTPUT, 1).recipes(PRESSING).noWindow());
     public static final Block COAL_GENERATOR = add(16, MachineType.of("coal_generator", Machines::coal).slots(Role.FUEL, 1).power(16_000, 0, 200));
@@ -49,7 +49,7 @@ public final class SIMachines {
     public static final Block CIRCUIT_FABRICATOR = add(16, process("circuit_fabricator", false, FABRICATING, 3, 1));
     public static final Block FLUID_TANK = add(16, MachineType.of("fluid_tank", Machines::store).tankBoth(16).noWindow());
     public static final Block REFINERY = add(16, MachineType.of("refinery", new Machines.Process(false, false)).slots(Role.DRAIN, 1).slots(Role.FILL, 1)
-            .tankIn(8, f -> f == SIFluids.CRUDE_OIL).tankOut(8).power(6_000, 200, 0).recipes(REFINING));
+            .tankIn(8, f -> f == SIFluids.CRUDE_OIL || f == SIFluids.HYDROGEN).tankOut(8).power(6_000, 200, 0).recipes(REFINING));
     public static final Block ELECTROLYZER = add(16, MachineType.of("electrolyzer", new Machines.Process(false, false)).slots(Role.DRAIN, 1).slots(Role.FILL, 1)
             .tankIn(8, f -> f == Fluids.WATER).tankOut(8).tankOut(8).power(6_000, 200, 0).recipes(ELECTROLYSIS));
     public static final Block OXYGEN_COLLECTOR = add(16, MachineType.of("oxygen_collector", Machines::collector).slots(Role.FILL, 1).tankOut(4).power(3_000, 100, 0));
@@ -59,6 +59,8 @@ public final class SIMachines {
     public static final Block OXYGEN_BUBBLER = add(14, MachineType.of("oxygen_bubbler", new Machines.Bubbler()).slots(Role.DRAIN, 1).tankIn(4, SIMachines::isOxygen).power(3_000, 100, 0));
     public static final Block FUEL_PUMP = add(16, MachineType.of("fuel_pump", Machines::fuelPump).slots(Role.DRAIN, 1).tankIn(8, f -> f == SIFluids.ROCKET_FUEL).power(3_000, 100, 0));
     public static final Block ASSEMBLY_GANTRY = add(16, MachineType.of("assembly_gantry", new Machines.Gantry()).slots(Role.INPUT, 6).slots(Role.OUTPUT, 1).power(8_000, 400, 0).recipes(ASSEMBLY));
+
+    public static final Block SUIT_BENCH = add(16, MachineType.of("suit_bench", new Machines.Process(false, false)).slots(Role.INPUT, 4).slots(Role.OUTPUT, 1).recipes(TAILORING));
 
     public static final BlockEntityType<MachineEntity> ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, StellarIndustries.id("machine"),
             FabricBlockEntityTypeBuilder.<MachineEntity>create(MachineEntity::new, BLOCKS.toArray(Block[]::new)).build());

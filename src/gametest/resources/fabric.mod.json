@@ -6,8 +6,8 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.stellarindustries.test.ServerTests", "dev.stellarindustries.test.MachineTests"],
-    "fabric-client-gametest": ["dev.stellarindustries.test.MachineClientTests", "dev.stellarindustries.test.ClientTests"]
+    "fabric-gametest": ["dev.stellarindustries.test.ServerTests", "dev.stellarindustries.test.MachineTests", "dev.stellarindustries.test.LifeTests"],
+    "fabric-client-gametest": ["dev.stellarindustries.test.MachineClientTests", "dev.stellarindustries.test.MoonClientTests", "dev.stellarindustries.test.ClientTests"]
   },
   "depends": { "stellar_industries": "*" }
 }

@@ -1,6 +1,8 @@
 package dev.stellarindustries;
 
 import dev.stellarindustries.flight.Flights;
+import dev.stellarindustries.air.Airlock;
+import dev.stellarindustries.life.Life;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIBlocks;
 import dev.stellarindustries.registry.SIComponents;
@@ -8,6 +10,7 @@ import dev.stellarindustries.registry.SIEntities;
 import dev.stellarindustries.registry.SIFluids;
 import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.registry.SIMachines;
+import dev.stellarindustries.registry.SISounds;
 import dev.stellarindustries.world.EarthGround;
 import dev.stellarindustries.world.MoonGenerator;
 import net.fabricmc.api.ModInitializer;
@@ -33,10 +36,13 @@ public final class StellarIndustries implements ModInitializer {
         SIMachines.init();
         SIEntities.init();
         SIItems.init();
+        SISounds.init();
         MoonGenerator.register();
         EarthGround.init();
         FlightPayloads.register();
         Flights.init();
+        Life.init();
+        Airlock.init();
         LOGGER.info("Stellar Industries is ready.");
     }
 }

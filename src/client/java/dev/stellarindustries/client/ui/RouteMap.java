@@ -12,7 +12,8 @@ import net.minecraft.network.chat.Component;
 
 /** The flight as a flat map, for weak computers: nothing of space has to be drawn behind it. */
 public final class RouteMap {
-    public static final KeyMapping KEY = new KeyMapping("key.stellar_industries.route_map", InputConstants.KEY_M, KeyMapping.Category.register(StellarIndustries.id("main")));
+    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(StellarIndustries.id("main"));
+    public static final KeyMapping KEY = new KeyMapping("key.stellar_industries.route_map", InputConstants.KEY_M, CATEGORY);
     private static boolean on;
 
     private RouteMap() {

@@ -1,9 +1,7 @@
 package dev.stellarindustries.client.machine;
 
-import dev.stellarindustries.client.anim.ClipFile;
-import dev.stellarindustries.client.anim.Cues;
 import dev.stellarindustries.client.ui.Pixels;
-import dev.stellarindustries.core.anim.Playhead;
+import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.machine.MachineLogic.State;
@@ -15,7 +13,6 @@ import dev.stellarindustries.machine.Machines;
 import dev.stellarindustries.machine.Tank;
 import dev.stellarindustries.registry.SIMachines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -27,8 +24,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** The window of every machine: what goes in on the left, what comes out on the right, and between them a look inside. */
-public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
-    static final int PANEL = 0x0C131C, INSET = 0x141F2B, EDGE = 0x4FC3E8, TEXT = 0xE6EEF4, QUIET = 0x8FA3B3, WARM = 0xFFB347, BAD = 0xFF6B57, GOOD = 0x7CE0A0;
+public final class MachineScreen extends WindowScreen<MachineMenu> {
     private static final String GUI = "gui.stellar_industries.";
 
     /** Something finished on its way into its slot. */
@@ -43,7 +39,6 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         }
     }
 
-    private final Playhead open = new Playhead(ClipFile.get("ui/machine_window"));
     private final MachineScene scene;
     private final double[] levels;
     private final int[] counts;
@@ -60,17 +55,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         counts = new int[menu.type.slots.size()];
     }
 
-    /** How far things come towards where they should be in this frame. */
-    private static double near(double from, double to, double ticks) {
-        return Math.abs(to - from) < 0.0005 ? to : to + (from - to) * Math.exp(-ticks * 0.35);
-    }
-
-    private void advance(double ticks) {
-        open.advance(ticks, cue -> {
-            if (minecraft.player != null) {
-                Cues.play(cue, minecraft.player);
-            }
-        });
+    @Override
+    protected void advance(double ticks) {
         long capacity = Math.max(1, menu.type.capacity);
         power = near(power, menu.power() / (double) capacity, first ? 100 : ticks);
         rate = near(rate, Math.abs(menu.rate()), ticks);
@@ -98,67 +84,6 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
     private int size(int tank) {
         return menu.type.tanks.get(tank).buckets() * 1000;
-    }
-
-    private float part(String name) {
-        return open.clip().value(name, open.time(1), 1);
-    }
-
-    private static void box(GuiGraphicsExtractor g, int x, int y, int w, int h, int rgb, double a) {
-        g.fill(x, y, x + w, y + h, Pixels.alpha(rgb, a));
-    }
-
-    private static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, int rgb, double a) {
-        box(g, x - 1, y - 1, w + 2, 1, rgb, a);
-        box(g, x - 1, y + h, w + 2, 1, rgb, a);
-        box(g, x - 1, y, 1, h, rgb, a);
-        box(g, x + w, y, 1, h, rgb, a);
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
-        super.extractBackground(g);
-        advance(Math.min(4, g.deltaTracker().getRealtimeDeltaTicks()));
-        int w = Math.round(imageWidth * part("wide")), h = Math.round(imageHeight * part("tall")), x = leftPos + (imageWidth - w) / 2, y = topPos + (imageHeight - h) / 2;
-        box(g, x, y, w, h, PANEL, 0.94);
-        box(g, x, y, w, 1, EDGE, 0.8);
-        box(g, x, y + h - 1, w, 1, EDGE, 0.8);
-        float c = part("corners");
-        int len = Math.round(9 * c);
-        for (int side = 0; side < 2; side++) { // brackets that grow at the four corners
-            int cx = side == 0 ? x - 1 : x + w - 1;
-            box(g, cx, y - 1, 2, len, WARM, c);
-            box(g, cx, y + h + 1 - len, 2, len, WARM, c);
-            box(g, side == 0 ? x - 1 : x + w + 1 - len, y - 1, len, 2, WARM, c);
-            box(g, side == 0 ? x - 1 : x + w + 1 - len, y + h - 1, len, 2, WARM, c);
-        }
-    }
-
-    @Override
-    public void extractContents(GuiGraphicsExtractor g) {
-        int h = Math.round(imageHeight * Math.min(1, part("tall"))), y = topPos + (imageHeight - h) / 2;
-        if (part("wide") < 1) {
-            return;
-        }
-        boolean closed = h < imageHeight;
-        if (closed) {
-            g.enableScissor(leftPos, y, leftPos + imageWidth, y + h);
-        }
-        g.pose().pushMatrix();
-        g.pose().translate(leftPos, topPos);
-        inside(g);
-        g.pose().popMatrix();
-        super.extractContents(g);
-        g.pose().pushMatrix();
-        g.pose().translate(leftPos, topPos);
-        g.nextStratum();
-        hopping(g);
-        g.pose().popMatrix();
-        if (closed) {
-            g.disableScissor();
-        } else {
-            tooltips(g);
-        }
     }
 
     @Override
@@ -227,7 +152,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         return net.minecraft.network.chat.ComponentUtils.formatList(parts, Component.literal(" "));
     }
 
-    private void inside(GuiGraphicsExtractor g) {
+    @Override
+    protected void inside(GuiGraphicsExtractor g) {
         double t = scene.time();
         int top = MachineType.TOP, height = MachineType.BOTTOM - top;
         if (menu.type.capacity > 0) {
@@ -252,8 +178,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         for (Slot s : menu.slots) {
             boolean own = s.index < menu.type.slots.size();
             Role role = own ? menu.type.slots.get(s.index).role() : null;
-            box(g, s.x, s.y, 16, 16, INSET, 1);
-            frame(g, s.x, s.y, 16, 16, role == Role.OUTPUT || role == Role.FILL ? WARM : own ? EDGE : QUIET, own ? 0.55 : 0.22);
+            slot(g, s.x, s.y, role == Role.OUTPUT || role == Role.FILL ? WARM : own ? EDGE : QUIET, own ? 0.55 : 0.22);
             if (own && s.getItem().isEmpty()) {
                 sign(g, role, s.x, s.y);
             }
@@ -325,7 +250,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         return r << 16 | gr << 8 | bl;
     }
 
-    private void hopping(GuiGraphicsExtractor g) {
+    @Override
+    protected void above(GuiGraphicsExtractor g) {
         Box b = menu.type.scene;
         for (Hop h : hops) {
             Slot s = menu.slots.get(h.slot);
@@ -334,7 +260,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         }
     }
 
-    private void tooltips(GuiGraphicsExtractor g) {
+    @Override
+    protected void tooltips(GuiGraphicsExtractor g) {
         int mx = g.mouseX(), my = g.mouseY();
         if (menu.type.capacity > 0 && over(mx, my, new Box(9, MachineType.TOP, 10, MachineType.BOTTOM - MachineType.TOP))) {
             g.setTooltipForNextFrame(Component.translatable(GUI + "power", menu.power(), menu.type.capacity), mx, my);

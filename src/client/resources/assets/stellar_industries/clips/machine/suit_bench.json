@@ -1,0 +1,8 @@
+{
+ "length": 12, "loop": true,
+ "bones": {
+  "needle": {"shift": [[0,0,0,0],[3,0,-1,0,"in"],[6,0,0,0,"out"],[9,0,-1,0,"in"],[12,0,0,0,"out"]]},
+  "spool": {"turn": [[0,0,0,0],[12,0,90,0,"linear"]]}
+ },
+ "cues": [[3,"sound","minecraft:block.wool.hit 1.6"],[9,"sound","minecraft:block.wool.hit 1.5"]]
+}

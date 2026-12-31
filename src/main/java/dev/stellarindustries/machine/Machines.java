@@ -113,7 +113,7 @@ public final class Machines {
                 RecipeHolder<MachineRecipe> held = level.recipeAccess().getRecipeFor(m.type.recipes.type, input, level).orElse(null);
                 if (held != null) {
                     MachineRecipe r = held.value();
-                    return new Job(held.id(), byHand ? 5 * HandPress.PULL : r.ticks(), Math.max(1, r.energy() / r.ticks()), r.results().stream().map(o -> o.item().create()).toList(), r);
+                    return new Job(held.id(), byHand ? 5 * HandPress.PULL : r.ticks(), r.energy() == 0 ? 0 : Math.max(1, r.energy() / r.ticks()), r.results().stream().map(o -> o.item().create()).toList(), r);
                 }
             }
             if (smelts) {

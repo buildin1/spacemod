@@ -5,6 +5,7 @@ import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.machine.MachineLogic.State;
 import dev.stellarindustries.machine.Machines;
 import dev.stellarindustries.machine.Tank;
+import dev.stellarindustries.registry.SITags;
 import dev.stellarindustries.world.Places;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -197,6 +198,9 @@ public final class Air {
             }
             Direction way = Direction.getNearest(dx, dy, dz, Direction.UP);
             BlockState there = level.getBlockState(to);
+            if (there.is(SITags.AIRTIGHT) && !Airlock.isOpen(there)) {
+                return false;
+            }
             if (!there.getFluidState().isEmpty() || !there.isAir() && there.isFaceSturdy(level, to, way.getOpposite())) {
                 return false;
             }

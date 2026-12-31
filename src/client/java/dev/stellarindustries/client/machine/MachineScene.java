@@ -85,6 +85,7 @@ final class MachineScene {
             case "oxygen_bubbler" -> bubbler(g, w, h);
             case "fuel_pump" -> pump(g, w, h);
             case "assembly_gantry" -> gantry(g, w, h);
+            case "suit_bench" -> suit(g, w, h);
             default -> {
                 List<ItemStack> in = items(Role.INPUT);
                 if (!in.isEmpty()) {
@@ -126,7 +127,7 @@ final class MachineScene {
         g.pose().popMatrix();
     }
 
-    static void item(GuiGraphicsExtractor g, ItemStack stack, double x, double y, double sx, double sy, float angle) {
+    public static void item(GuiGraphicsExtractor g, ItemStack stack, double x, double y, double sx, double sy, float angle) {
         if (stack.isEmpty() || sx < 0.03 || sy < 0.03) {
             return;
         }
@@ -605,6 +606,42 @@ final class MachineScene {
             for (int i = 0; i <= 40; i++) { // the hose, with gulps going through it
                 double t = i / 40.0, y = Ease.lerp(h - 20, 34, t) + 26 * t * (1 - t), gulp = Math.pow(Math.max(0, Math.sin(t * 14 - turned * 0.4)), 4) * speed;
                 r(g, Ease.lerp(from + 12, to, t) - 1, y - 1 - gulp, 2, 3 + 2 * gulp, MachineScreen.mix(0x222A33, fuel, gulp), 1);
+            }
+        }
+    }
+
+    /** A suit on a stand, sewn together from the boots up. */
+    private void suit(GuiGraphicsExtractor g, int w, int h) {
+        double c = w / 2.0, floor = h - 8;
+        r(g, c - 20, floor, 40, 3, DARK, 1);
+        String[] rows = {"   gggggg   ", "  gyyyyyyg  ", "  gyyyyyyg  ", "  gyyyyyyg  ", "   gggggg   ", " oowwwwwwoo ", " wwwwwwwwww ", " wwwbbbbwww ", " wwwbbbbwww ", " ww wwww ww ", " dd oooo dd ", "    wwww    ", "    ww ww   ", "    ww ww   ", "    ww ww   ", "    dd dd   ", "   ddd ddd  "};
+        double done = progress * rows.length, size = 2.7;
+        for (int y = 0; y < rows.length; y++) {
+            boolean there = rows.length - 1 - y < done;
+            for (int x = 0; x < 12; x++) {
+                int rgb = switch (rows[y].charAt(x)) {
+                    case 'g' -> STEEL;
+                    case 'y' -> 0xE0A33A;
+                    case 'o' -> 0xD9622B;
+                    case 'w' -> 0xE4E7E9;
+                    case 'b' -> 0x0F2C38;
+                    case 'd' -> 0x545C65;
+                    default -> -1;
+                };
+                if (rgb >= 0) {
+                    r(g, c + (x - 6) * size, floor - (rows.length - y) * size, size + 0.4, size + 0.4, there ? rgb : QUIET, there ? 1 : 0.16);
+                }
+            }
+        }
+        List<ItemStack> in = items(Role.INPUT);
+        for (int i = 0; i < in.size(); i++) {
+            item(g, in.get(i), c - 38 + (i % 2) * 76, 14 + (i / 2) * 20 + Math.sin(time * 0.08 + i) * 1.5, 0.9, 0.9, 0);
+        }
+        if (speed > 0.05) { // the needle runs to and fro along the seam
+            double x = c + 17 * Math.sin(turned * 0.35), y = floor - done * size;
+            r(g, x - 0.5, y - 9 + 3 * Math.abs(Math.sin(turned * 0.9)), 1.4, 9, SHINE, speed);
+            for (int i = 0; i < 12; i++) {
+                r(g, x + (c + 34 - x) * i / 12, y - 6 + 4 * Math.sin(i * 0.5 + turned * 0.2), 1.2, 1.2, WARM, speed * 0.8);
             }
         }
     }
