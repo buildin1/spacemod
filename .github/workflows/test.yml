@@ -70,7 +70,7 @@ jobs:
           gh release create "v$version" dist/*.jar --prerelease --target "$GITHUB_SHA" --title "Stellar Industries $version" --notes-file notes.md
 
   api:
-    if: contains(github.event.head_commit.message, '[api]')
+    if: contains(github.event.head_commit.message, '[api]') || contains(github.event.head_commit.message, '[libs]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -78,4 +78,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v6
-      - run: bash tools/ci/sources.sh
+      - if: contains(github.event.head_commit.message, '[api]')
+        run: bash tools/ci/sources.sh
+      - if: contains(github.event.head_commit.message, '[libs]')
+        run: bash tools/ci/libs.sh

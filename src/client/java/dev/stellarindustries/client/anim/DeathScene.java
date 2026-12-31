@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -117,7 +116,7 @@ public final class DeathScene {
         }
         if (playing() && current.age > 24) {
             Component text = Component.translatable("scene.stellar_industries.skip");
-            int a = (int) (110 * Mth.clamp((current.age - 24 + partial) / 10, 0, 1));
+            int a = (int) (110 * Math.clamp((current.age - 24 + partial) / 10, 0, 1));
             g.text(game.font, text, w - 8 - game.font.width(text), h - 14, a << 24 | 0xFFFFFF, false);
         }
     }
