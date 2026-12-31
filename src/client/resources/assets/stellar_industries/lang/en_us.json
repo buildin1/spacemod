@@ -245,5 +245,14 @@
   "subtitles.stellar_industries.warning": "Suit warning",
   "subtitles.stellar_industries.hiss": "Air hisses",
   "message.stellar_industries.sleep.no_air": "You can only sleep where there is air",
-  "message.stellar_industries.seven.home": "<Number Seven> There was no air left in your house up there, so I brought you back to Earth."
+  "message.stellar_industries.seven.home": "<Number Seven> There was no air left in your house up there, so I brought you back to Earth.",
+  "item.stellar_industries.moon_fluff": "Moon Fluff",
+  "item.stellar_industries.crab_glass": "Crab Glass",
+  "item.stellar_industries.suit_scrap": "Suit Scrap",
+  "item.stellar_industries.moondust_hare_spawn_egg": "Moondust Hare Spawn Egg",
+  "item.stellar_industries.glass_crab_spawn_egg": "Glass Crab Spawn Egg",
+  "item.stellar_industries.hollow_suit_spawn_egg": "Hollow Suit Spawn Egg",
+  "entity.stellar_industries.moondust_hare": "Moondust Hare",
+  "entity.stellar_industries.glass_crab": "Glass Crab",
+  "entity.stellar_industries.hollow_suit": "Hollow Suit"
 }

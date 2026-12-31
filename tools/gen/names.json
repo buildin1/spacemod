@@ -121,5 +121,15 @@
   "hint.stellar_industries.ilmenite": ["The arc furnace makes titanium of it", "用电弧炉炼成钛"],
   "hint.stellar_industries.helium3_dust": ["Keep it, later engines will want it", "先留着，以后的引擎要用"],
   "hint.stellar_industries.rare_earth": ["Keep it, later machines will want it", "先留着，以后的机器要用"],
-  "hint.stellar_industries.rescue_beacon": ["Stuck on the Moon? Use it and a ship will come", "困在月球上就用它，会有船来接"]
+  "hint.stellar_industries.rescue_beacon": ["Stuck on the Moon? Use it and a ship will come", "困在月球上就用它，会有船来接"],
+
+  "moon_fluff": ["Moon Fluff", "月尘绒"],
+  "crab_glass": ["Crab Glass", "蟹壳玻璃"],
+  "suit_scrap": ["Suit Scrap", "旧宇航服碎布"],
+  "moondust_hare_spawn_egg": ["Moondust Hare Spawn Egg", "月尘兔生物蛋"],
+  "glass_crab_spawn_egg": ["Glass Crab Spawn Egg", "玻璃蟹生物蛋"],
+  "hollow_suit_spawn_egg": ["Hollow Suit Spawn Egg", "空壳宇航员生物蛋"],
+  "entity.stellar_industries.moondust_hare": ["Moondust Hare", "月尘兔"],
+  "entity.stellar_industries.glass_crab": ["Glass Crab", "玻璃蟹"],
+  "entity.stellar_industries.hollow_suit": ["Hollow Suit", "空壳宇航员"]
 }

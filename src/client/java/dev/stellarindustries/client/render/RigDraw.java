@@ -28,9 +28,14 @@ public final class RigDraw {
      * whose name begins with "glow_" shine by themselves.
      */
     public static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light) {
+        submit(stack, out, pose, light, OverlayTexture.NO_OVERLAY);
+    }
+
+    /** @param overlay see {@link OverlayTexture}, red for something that was just hurt */
+    public static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light, int overlay) {
         Rig rig = pose.rig();
         Matrix4f[] at = place(pose);
-        out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(Identifier.parse(rig.texture())), (entry, buffer) -> write(rig, at, entry, buffer, light));
+        out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(Identifier.parse(rig.texture())), (entry, buffer) -> write(rig, at, entry, buffer, light, overlay));
     }
 
     /** For tests: all the work for one model but handing it to the graphics card. */
@@ -40,11 +45,11 @@ public final class RigDraw {
             pose.turn(bone.name(), 5, 3, 1);
         }
         try (ByteBufferBuilder memory = ByteBufferBuilder.exactlySized(1 << 20)) {
-            write(pose.rig(), place(pose), new PoseStack().last(), new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY), 0);
+            write(pose.rig(), place(pose), new PoseStack().last(), new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY), 0, OverlayTexture.NO_OVERLAY);
         }
     }
 
-    private static void write(Rig rig, Matrix4f[] at, PoseStack.Pose entry, VertexConsumer buffer, int light) {
+    private static void write(Rig rig, Matrix4f[] at, PoseStack.Pose entry, VertexConsumer buffer, int light, int overlay) {
         Vector3f p = new Vector3f(), n = new Vector3f();
         List<Rig.Bone> bones = rig.bones();
         for (int i = 0; i < bones.size(); i++) {
@@ -56,14 +61,14 @@ public final class RigDraw {
                 at[i].transformDirection(n.set(q[20], q[21], q[22])).normalize();
                 for (int k = 0; k < 20; k += 5) {
                     at[i].transformPosition(p.set(q[k], q[k + 1], q[k + 2]));
-                    vertex(entry, buffer, p, q[k + 3], q[k + 4], own, n);
+                    vertex(entry, buffer, p, q[k + 3], q[k + 4], own, overlay, n);
                 }
             }
         }
     }
 
-    private static void vertex(PoseStack.Pose entry, VertexConsumer buffer, Vector3f p, float u, float v, int light, Vector3f n) {
-        buffer.addVertex(entry, p.x, p.y, p.z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(entry, n.x, n.y, n.z);
+    private static void vertex(PoseStack.Pose entry, VertexConsumer buffer, Vector3f p, float u, float v, int light, int overlay, Vector3f n) {
+        buffer.addVertex(entry, p.x, p.y, p.z).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(entry, n.x, n.y, n.z);
     }
 
     /** One matrix for each bone, from pixels of the model to blocks. */

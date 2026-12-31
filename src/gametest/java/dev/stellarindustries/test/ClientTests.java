@@ -171,6 +171,8 @@ public final class ClientTests implements FabricClientGameTest {
 
     /** Digs out a piece of ore with the pickaxe, by looking at it and holding the button. */
     private void mine(TestSingleplayerContext world) {
+        context.waitFor(c -> c.player.onGround(), 200);
+        context.waitTicks(3);
         BlockPos ore = world.getServer().computeOnServer(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             BlockPos at = p.blockPosition().relative(p.getDirection(), 2).below();

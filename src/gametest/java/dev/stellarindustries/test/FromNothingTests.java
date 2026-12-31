@@ -51,7 +51,7 @@ import java.util.TreeMap;
  */
 public final class FromNothingTests {
     /** What one finds, cuts and shears in the usual world. */
-    private static final List<String> FOUND = List.of("oak_log", "cobblestone", "coal", "raw_iron", "raw_copper", "redstone", "sand", "gravel", "flint", "white_wool", "string", "leather", "dried_kelp",
+    private static final List<String> FOUND = List.of("oak_log", "cobblestone", "coal", "raw_iron", "raw_copper", "redstone", "sand", "gravel", "flint", "white_wool", "string", "leather", "dried_kelp", "sugar_cane",
             "gunpowder", "amethyst_shard", "quartz", "stellar_industries:raw_aluminum", "stellar_industries:raw_tin", "stellar_industries:raw_lead", "stellar_industries:silica", "stellar_industries:crude_oil_bucket");
     /** Where the machines stand in the test, the wire runs between them. */
     private static final Map<String, BlockPos> PLACES = Map.ofEntries(Map.entry("hand_press", new BlockPos(0, 1, 0)), Map.entry("electric_press", new BlockPos(1, 1, 0)), Map.entry("electric_furnace", new BlockPos(2, 1, 0)),
@@ -90,6 +90,7 @@ public final class FromNothingTests {
         // the plan, in the order in which somebody would want things
         take(SIBlocks.LAUNCH_PAD.asItem(), 9);
         steps.add(new Step(new Way(Kind.PLACE, StellarIndustries.id("launch_pad"), null, List.of(), SIBlocks.LAUNCH_PAD.asItem(), 9), List.of(), 1));
+        machine("electric_press");
         machine("assembly_gantry");
         for (String part : List.of("rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs")) {
             take(item("stellar_industries:" + part), 1);
@@ -168,6 +169,7 @@ public final class FromNothingTests {
         }
         Item data = item("stellar_industries:flight_data");
         open.add(new Way(Kind.LAUNCH, StellarIndustries.id("flight_data"), null, List.of(Map.entry(Ingredient.of(SIItems.SATELLITE_CARRIER), 1)), data, 1));
+        open.sort(Comparator.comparing(Way::kind)); // by hand rather than in a furnace, and there rather than in a machine
         for (int round = 1; round < 40; round++) {
             Map<Item, Way> news = new LinkedHashMap<>();
             for (Way w : open) {

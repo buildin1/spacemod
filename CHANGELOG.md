@@ -17,12 +17,13 @@
 
 月球上有什么：
 - 右下角的数字告诉你还能待多久。氧气会用完，影子里和坑底很冷。
+- 月尘兔趴在月尘里，走近才弹起来，喂胡萝卜能驯养。玻璃蟹会横着绕到你背后。空壳宇航员还在巡逻，打破它的氧气罐会乱飞。
 - 钛铁矿、永影坑里的水冰、含氦月壤、稀土岩，还有熔岩管。
 - 用密封机和气闸搭一间有空气的房子，就能摘头盔和睡觉。
 - 水冰能化成水，再变成氧气和回程的燃料。
 - 回不来的时候，用求救信标叫一艘船来。
 
-还没有的：月球生物、废弃基地、首领、空间站、任务日志和剧情。
+还没有的：废弃基地、首领、空间站、任务日志和剧情。
 
 ---
 
@@ -41,12 +42,13 @@ The way to the Moon:
 
 On the Moon:
 - The number at the lower right tells how long you can stay. Oxygen runs out, and shadows and pits are cold.
+- Moondust hares lie in the dust and leap when you come near; carrots tame them. Glass crabs go around you sideways. Hollow suits are still on patrol, and fly about when their tank is hit.
 - Ilmenite, ice in pits that never see the Sun, regolith with helium, rare earth rock, and lava tubes.
 - A room with an oxygen sealer and an airlock has air: take off the helmet and sleep there.
 - Ice becomes water, then oxygen and fuel for the way home.
 - If you cannot get back, a rescue beacon calls a ship.
 
-Not in it yet: creatures on the Moon, the abandoned base, the boss, stations, the logbook and the story.
+Not in it yet: the abandoned base, the boss, stations, the logbook and the story.
 
 ## 0.1.0-beta.1
 

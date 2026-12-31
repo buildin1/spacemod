@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.Block;
 public final class SITags {
     public static final TagKey<Item> OXYGEN_BOTTLES = TagKey.create(Registries.ITEM, StellarIndustries.id("oxygen_bottles"));
 
+    /** What the surface of the Moon is made of, dust to basalt. */
+    public static final TagKey<Block> MOON_GROUND = TagKey.create(Registries.BLOCK, StellarIndustries.id("moon_ground"));
+
     /** Air does not get through these, whatever their shape. */
     public static final TagKey<Block> AIRTIGHT = TagKey.create(Registries.BLOCK, StellarIndustries.id("airtight"));
 

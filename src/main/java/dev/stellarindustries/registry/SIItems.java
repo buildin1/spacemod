@@ -9,12 +9,15 @@ import dev.stellarindustries.life.SuitItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +39,11 @@ public final class SIItems {
                 "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite", "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube",
                 "raw_aluminum", "aluminum_dust", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_dust", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_dust", "lead_ingot", "lead_nugget", "lead_plate",
                 "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate",
-                "iron_dust", "copper_dust", "gold_dust")) {
+                "iron_dust", "copper_dust", "gold_dust", "moon_fluff", "crab_glass", "suit_scrap")) {
             register(name, Item::new, new Item.Properties());
+        }
+        for (EntityType<?> type : List.of(SIEntities.MOON_HARE, SIEntities.GLASS_CRAB, SIEntities.HOLLOW_SUIT)) {
+            register(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(type).dispensed(DispenseBehaviorIds.SPAWN_EGG));
         }
     }
 

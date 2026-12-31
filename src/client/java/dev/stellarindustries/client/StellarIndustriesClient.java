@@ -66,6 +66,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Airlock.ENTITY, AirlockRenderer::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, GearMenu.TYPE, GearScreen::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.CARRIER, CarrierRenderer::new);
+        dev.stellarindustries.client.creature.Creatures.init();
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new Suits.Layer(avatar));

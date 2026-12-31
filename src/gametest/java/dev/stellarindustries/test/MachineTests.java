@@ -306,7 +306,7 @@ public final class MachineTests {
             }
         });
         for (String found : List.of("raw_aluminum", "raw_tin", "raw_lead", "silica", "bauxite_ore", "deepslate_bauxite_ore", "cassiterite_ore", "deepslate_cassiterite_ore", "galena_ore", "deepslate_galena_ore", "silica_sand", "crude_oil_bucket",
-                "ilmenite", "lunar_ice", "rare_earth", "helium3_dust", "ilmenite_ore", "lunar_ice_ore", "rare_earth_ore", "helium3_regolith", "moon_dust", "moon_soil", "moon_rock", "moon_basalt", // from the Moon
+                "ilmenite", "lunar_ice", "rare_earth", "helium3_dust", "ilmenite_ore", "lunar_ice_ore", "rare_earth_ore", "helium3_regolith", "moon_dust", "moon_soil", "moon_rock", "moon_basalt", "moon_fluff", "crab_glass", "suit_scrap", // from the Moon
                 "rocket_fuel_bucket", "liquid_oxygen_bucket")) { // out of machines
             have.add(item(found));
         }
@@ -342,10 +342,10 @@ public final class MachineTests {
         for (Item i : BuiltInRegistries.ITEM) {
             Identifier id = BuiltInRegistries.ITEM.getKey(i);
             if (ours(id)) {
-                if (!have.contains(i)) {
+                if (!have.contains(i) && !(i instanceof net.minecraft.world.item.SpawnEggItem)) {
                     missing.add(id.getPath());
                 }
-                if (!used.contains(i) && !(i instanceof net.minecraft.world.item.BlockItem) && !(i instanceof BottleItem) && !(i instanceof net.minecraft.world.item.BucketItem)) {
+                if (!used.contains(i) && !(i instanceof net.minecraft.world.item.SpawnEggItem) && !(i instanceof net.minecraft.world.item.BlockItem) && !(i instanceof BottleItem) && !(i instanceof net.minecraft.world.item.BucketItem)) {
                     useless.add(id.getPath());
                 }
             }

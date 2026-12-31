@@ -76,6 +76,8 @@ items = ["rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "
 for m, mined in METALS.items():
     items += [m + "_ingot", m + "_nugget", m + "_plate"] + (["raw_" + m, m + "_dust"] if mined else [])
 items += ["iron_dust", "copper_dust", "gold_dust"]
+MOBS = {"moondust_hare": ("moon_fluff", 1, 2), "glass_crab": ("crab_glass", 0, 2), "hollow_suit": ("suit_scrap", 1, 3)}
+items += [d[0] for d in MOBS.values()] + [m + "_spawn_egg" for m in MOBS]
 for i in items:
     write(ASSETS / f"models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": NS + "item/" + i}})
     write(ASSETS / f"items/{i}.json", {"model": {"type": "minecraft:model", "model": NS + "item/" + i}})
@@ -105,6 +107,11 @@ for o, thing in MOON_ORES.items():
     ore(o, thing, count={"type": "minecraft:uniform", "min": 1, "max": 2} if o in ("lunar_ice_ore", "ilmenite_ore") else None)
 ore("silica_sand", "silica", count={"type": "minecraft:uniform", "min": 2, "max": 3})
 
+for m, (drop, low, high) in MOBS.items():
+    pools = [{"entries": [{"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}},
+                                                                  {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}], "name": NS + drop}], "rolls": 1}]
+    write(OUT / f"loot_table/entities/{m}.json", {"type": "minecraft:entity", "pools": pools, "random_sequence": NS + "entities/" + m})
+
 # ---- tags ----------------------------------------------------------------------------------------------------
 solid = ["launch_pad"] + GROUND + cubes + MACHINES
 for t in ("blocks_motion", "blocks_motion_no_leaves", "blocks_motion_in_heightmap", "blocks_motion_in_heightmap_no_leaves"):
@@ -112,6 +119,7 @@ for t in ("blocks_motion", "blocks_motion_no_leaves", "blocks_motion_in_heightma
 write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [NS + b for b in ["launch_pad", "moon_rock", "moon_basalt", "fluid_pipe"] + [c for c in cubes if c not in ("silica_sand", "helium3_regolith")] + MACHINES]})
 write(DATA / "minecraft/tags/block/mineable/shovel.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "silica_sand", "helium3_regolith")]})
 write(DATA / "minecraft/tags/block/needs_stone_tool.json", {"values": [NS + c for c in cubes if c.endswith("_ore")]})
+write(OUT / "tags/block/moon_ground.json", {"values": [NS + b for b in GROUND + ["ilmenite_ore", "helium3_regolith", "rare_earth_ore"]]})
 write(OUT / "tags/block/airtight.json", {"values": [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door"]})
 for name, effects in (("suffocation", "drowning"), ("cold", "freezing")):
     write(OUT / f"damage_type/{name}.json", {"exhaustion": 0.0, "message_id": "stellar_industries." + name, "scaling": "never", "effects": effects})

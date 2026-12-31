@@ -245,5 +245,14 @@
   "subtitles.stellar_industries.warning": "宇航服警报",
   "subtitles.stellar_industries.hiss": "漏气声",
   "message.stellar_industries.sleep.no_air": "有空气的地方才能睡觉",
-  "message.stellar_industries.seven.home": "<七号> 你月球上的房子没有空气了，我先把你送回地球。"
+  "message.stellar_industries.seven.home": "<七号> 你月球上的房子没有空气了，我先把你送回地球。",
+  "item.stellar_industries.moon_fluff": "月尘绒",
+  "item.stellar_industries.crab_glass": "蟹壳玻璃",
+  "item.stellar_industries.suit_scrap": "旧宇航服碎布",
+  "item.stellar_industries.moondust_hare_spawn_egg": "月尘兔生物蛋",
+  "item.stellar_industries.glass_crab_spawn_egg": "玻璃蟹生物蛋",
+  "item.stellar_industries.hollow_suit_spawn_egg": "空壳宇航员生物蛋",
+  "entity.stellar_industries.moondust_hare": "月尘兔",
+  "entity.stellar_industries.glass_crab": "玻璃蟹",
+  "entity.stellar_industries.hollow_suit": "空壳宇航员"
 }

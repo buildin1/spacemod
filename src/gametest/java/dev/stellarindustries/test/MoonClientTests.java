@@ -4,6 +4,9 @@ import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Air;
 import dev.stellarindustries.client.life.GearScreen;
 import dev.stellarindustries.core.world.MoonTerrain;
+import dev.stellarindustries.creature.GlassCrab;
+import dev.stellarindustries.creature.HollowSuit;
+import dev.stellarindustries.creature.MoonHare;
 import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.life.Gear;
@@ -25,7 +28,10 @@ import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +40,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** Everything a person sees and needs outside of the ship: the suit, the number, the ground, a house with a door, and help. */
 public final class MoonClientTests implements FabricClientGameTest {
@@ -50,6 +57,7 @@ public final class MoonClientTests implements FabricClientGameTest {
             w.getServer().runOnServer(LifeTests::danger);
             carrier();
             suit();
+            creatures();
             ground();
             house();
             help();
@@ -171,6 +179,83 @@ public final class MoonClientTests implements FabricClientGameTest {
             p.setHealth(20);
             p.setAttached(Life.TYPE, Life.FINE);
             new Gear(new ItemStack(SIItems.ORBITAL_SUIT), SIItems.OXYGEN_TANK_LARGE.full(), SIItems.OXYGEN_TANK_LARGE.full()).on(p);
+        });
+    }
+
+    private <T extends Mob> void put(EntityType<T> type, double x, double z, Consumer<T> then) {
+        server((p, level) -> {
+            T e = type.create(level, EntitySpawnReason.COMMAND);
+            double px = p.getX() + x, pz = p.getZ() + z;
+            e.snapTo(px, level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(px), (int) Math.floor(pz)), pz, 0, 0);
+            e.setPersistenceRequired();
+            then.accept(e);
+            level.addFreshEntity(e);
+        });
+    }
+
+    private void clear() {
+        server((p, level) -> level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(60)).forEach(Entity::discard));
+    }
+
+    /** Hares in the dust, a crab that comes from the side, and a suit with a hole. */
+    private void creatures() {
+        int[] flat = terrain().landingSite(60, 200);
+        go(flat[0] + 0.5, terrain().height(flat[0], flat[1]) + 1, flat[1] + 0.5);
+        clear();
+        context.getInput().lookAt(0, 14);
+        for (int i = 0; i < 3; i++) {
+            int k = i;
+            put(SIEntities.MOON_HARE, (i - 1) * 1.7, 5.2 + i % 2, h -> h.hide(k > 0));
+        }
+        context.waitTicks(30);
+        shot("hare_hidden");
+        server((p, level) -> level.getEntitiesOfClass(MoonHare.class, p.getBoundingBox().inflate(20)).forEach(h -> {
+            if (h.hidden()) {
+                h.hurtServer(level, level.damageSources().generic(), 0.5f);
+            }
+        }));
+        context.waitTicks(7);
+        shot("hare_leap");
+        server((p, level) -> level.getEntitiesOfClass(MoonHare.class, p.getBoundingBox().inflate(40)).forEach(h -> {
+            h.tame(p);
+            h.setOrderedToSit(true);
+            h.setDeltaMovement(Vec3.ZERO);
+            h.teleportTo(p.getX() + (h.getId() % 3 - 1) * 1.1, p.getY() + 0.1, p.getZ() + 2.6);
+        }));
+        context.waitTicks(45);
+        shot("hare_tame");
+        clear();
+        put(SIEntities.GLASS_CRAB, 0.5, 6, c -> {
+        });
+        context.waitTicks(26);
+        shot("crab_1");
+        context.waitTicks(22);
+        shot("crab_2");
+        server((p, level) -> level.getEntitiesOfClass(GlassCrab.class, p.getBoundingBox().inflate(40)).forEach(c -> {
+            c.teleportTo(p.getX(), p.getY(), p.getZ() + 2);
+            c.hurtServer(level, level.damageSources().playerAttack(p), 100);
+        }));
+        context.waitTicks(12);
+        shot("crab_dead");
+        clear();
+        put(SIEntities.HOLLOW_SUIT, -1, 7, c -> {
+        });
+        put(SIEntities.HOLLOW_SUIT, 1.5, 5, c -> c.setNoAi(true));
+        context.waitTicks(24);
+        shot("suit_walks");
+        server((p, level) -> level.getEntitiesOfClass(HollowSuit.class, p.getBoundingBox().inflate(40)).forEach(c -> {
+            c.setNoAi(false);
+            c.hurtServer(level, level.damageSources().playerAttack(p), 17);
+        }));
+        context.waitTicks(16);
+        shot("suit_loose_1");
+        context.waitTicks(20);
+        shot("suit_loose_2");
+        check(world.getServer().computeOnServer(s -> s.getLevel(Places.MOON).getEntitiesOfClass(HollowSuit.class, s.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(60)).stream().anyMatch(c -> c.loose() > 0)), "no suit flies about");
+        clear();
+        server((p, level) -> {
+            p.setHealth(20);
+            p.setAttached(Life.TYPE, Life.FINE);
         });
     }
 

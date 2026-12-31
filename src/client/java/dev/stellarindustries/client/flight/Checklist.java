@@ -37,7 +37,7 @@ public final class Checklist {
         Component missing = Component.translatable(KEY + ".missing"), nice = Component.translatable(KEY + ".optional");
         all.add(new Row(Component.translatable(KEY + ".suit"), gear.closed(), true, gear.closed() ? Component.literal("✔") : missing));
         all.add(new Row(Component.translatable(KEY + ".oxygen"), gear.oxygen() >= OXYGEN, true, gear.oxygen() > 0 ? Component.literal(LifeHud.clock(gear.oxygen())) : missing));
-        boolean back = landing ? flight.verdict() == 0 : flight.fuel() >= 0.895;
+        boolean back = flight.fuel() >= (landing ? 0.445 : 0.895);
         all.add(new Row(Component.translatable(KEY + ".fuel"), back, true, Component.literal(Math.round(flight.fuel() * 100) + "%")));
         boolean beacon = p.getInventory().contains(s -> s.is(SIItems.RESCUE_BEACON));
         all.add(new Row(Component.translatable(KEY + ".beacon"), beacon, false, beacon ? Component.literal("✔") : nice));
@@ -54,7 +54,7 @@ public final class Checklist {
         if (rows.isEmpty() || a < 0.03) {
             return;
         }
-        int w = 128, h = 20 + rows.size() * 13, x = g.guiWidth() - w - 10 + (int) Math.round(30 * (1 - Ease.smooth(a))), y = g.guiHeight() / 2 - h / 2;
+        int w = Math.max(128, 31 + rows.stream().mapToInt(r -> font.width(r.name) + font.width(r.state)).max().orElse(0)), h = 20 + rows.size() * 13, x = g.guiWidth() - w - 10 + (int) Math.round(30 * (1 - Ease.smooth(a))), y = g.guiHeight() / 2 - h / 2;
         g.fill(x, y, x + w, y + h, Pixels.alpha(WindowScreen.PANEL, 0.72 * a));
         g.fill(x, y, x + w, y + 1, Pixels.alpha(WindowScreen.EDGE, 0.7 * a));
         g.text(font, Component.translatable(landing ? KEY + ".landing" : KEY), x + 7, y + 6, Pixels.alpha(WindowScreen.QUIET, a), false);
