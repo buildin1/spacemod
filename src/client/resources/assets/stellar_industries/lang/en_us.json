@@ -519,5 +519,20 @@
   "death.attack.stellar_industries.orbital_fall": "%1$s survived the atmosphere, but not the ground",
   "death.attack.stellar_industries.orbital_fall.player": "%1$s survived the atmosphere, but not the ground",
   "death.attack.stellar_industries.moon_fall": "%1$s left a new crater on the Moon",
-  "death.attack.stellar_industries.moon_fall.player": "%1$s left a new crater on the Moon"
+  "death.attack.stellar_industries.moon_fall.player": "%1$s left a new crater on the Moon",
+  "fall.stellar_industries.falling": "Falling",
+  "fall.stellar_industries.entry": "Entry",
+  "fall.stellar_industries.chute": "Parachute",
+  "fall.stellar_industries.jets": "Jets",
+  "fall.stellar_industries.steer": "%1$s %2$s %3$s %4$s: steer",
+  "fall.stellar_industries.up": "Too low! Hold %s",
+  "message.stellar_industries.scattered": "Your things lie near %1$s, %2$s",
+  "subtitles.stellar_industries.fall.canopy": "Parachute opens",
+  "subtitles.stellar_industries.fall.cloth": "Cloth flutters",
+  "journal.stellar_industries.first_home.pack": "Before you go up, sew yourself a way back down. If you slip off the deck, there is a lot of sky below.",
+  "journal.stellar_industries.first_home.pack.more": "The suit bench makes a re-entry pack. Put it in its slot beside the suit. Without it a fall from the station ends in the air, unless your suit keeps fire out, and then it ends on the ground.",
+  "journal.stellar_industries.quiet_place.warm": "The night here lasts two weeks. Line your suit for it.",
+  "journal.stellar_industries.quiet_place.warm.more": "The suit bench turns an orbital suit into a lunar suit. Hares leave fluff for the thermal cloth, titanium comes from ilmenite, lead from galena.",
+  "journal.stellar_industries.quiet_place.shell": "They had a coat for every kind of trouble. You can wear one over your suit.",
+  "journal.stellar_industries.quiet_place.shell.more": "Shells go over any suit: one with jets, one with armour, one with a lamp, and one that keeps fire out. Each tells in its description what it does."
 }

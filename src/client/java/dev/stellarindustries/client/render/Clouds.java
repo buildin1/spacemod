@@ -58,7 +58,7 @@ public final class Clouds {
         return Ease.smooth(Ease.ramp(DECK - 42, DECK - 8, h)) * (1 - Ease.smooth(Ease.ramp(DECK + 12, DECK + 46, h)));
     }
 
-    static void submit(SubmitNodeCollector out, ClientFlight.Now now, Vec3 eye) {
+    public static void submit(SubmitNodeCollector out, ClientFlight.Now now, Vec3 eye) {
         double h = now.moment().height;
         if (!now.moment().nearEarth || h < 60 || h > GONE) {
             return;

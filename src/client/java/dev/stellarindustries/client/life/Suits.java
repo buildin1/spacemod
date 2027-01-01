@@ -3,6 +3,7 @@ package dev.stellarindustries.client.life;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.BottleItem;
+import dev.stellarindustries.client.fall.FallBody;
 import dev.stellarindustries.client.render.RigDraw;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.core.anim.RigPose;
@@ -16,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -127,14 +129,14 @@ public final class Suits {
             }
         }
         follow(pose, own, arm, right ? -5 : 5, 2);
-        submit(stack, out, pose, light);
+        submit(stack, out, pose, light, -1);
     }
 
-    private static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light) {
+    private static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, int light, int tint) {
         stack.pushPose();
         stack.translate(0, 1.5, 0);
         stack.scale(-1, -1, 1);
-        RigDraw.submit(stack, out, pose, light);
+        RigDraw.submit(stack, out, pose, light, OverlayTexture.NO_OVERLAY, tint);
         stack.popPose();
     }
 
@@ -157,7 +159,7 @@ public final class Suits {
             follow(pose, "left_arm", m.leftArm, 5, 2);
             follow(pose, "right_leg", m.rightLeg, -1.9f, 12);
             follow(pose, "left_leg", m.leftLeg, 1.9f, 12);
-            Suits.submit(stack, out, pose, light);
+            Suits.submit(stack, out, pose, light, FallBody.tint(state, -1));
         }
     }
 }

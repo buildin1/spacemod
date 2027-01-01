@@ -13,12 +13,15 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.fall.Falling;
 import dev.stellarindustries.client.flight.ShipCamera;
+import dev.stellarindustries.client.flight.Voyage;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.Film;
 import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.Light;
+import dev.stellarindustries.core.flight.Plunge;
 import dev.stellarindustries.core.flight.Sky;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
@@ -97,7 +100,7 @@ public final class SpaceSky {
 
     /** Blocks between the camera and the ground, or a very large number in space; -1 where this mod has no say. */
     static double height(ClientLevel level, Vec3 camera) {
-        ClientFlight flight = ClientFlight.flying();
+        Voyage flight = Voyage.under();
         if (flight != null) {
             double h = flight.height(partial());
             return h > 1e5 ? h : h + Film.Frame.MIDDLE + camera.y - flight.now(partial()).middle().y;
@@ -119,14 +122,17 @@ public final class SpaceSky {
     /** Above a certain height the ground is hidden, so nothing of it has to be drawn. Returns how far the camera has to see, or the given distance. */
     public static float farPlane(float usual) {
         Minecraft game = Minecraft.getInstance();
-        ClientFlight flight = ClientFlight.flying();
-        if (flight == null || game.level == null || ShipCamera.shot() == null) {
+        Voyage flight = Voyage.under();
+        if (flight == null || game.level == null || flight instanceof ClientFlight && ShipCamera.shot() == null) {
             return usual;
+        }
+        if (flight instanceof Falling f && f.fall().stage() == Plunge.Stage.SPACE) {
+            return Math.max(usual, 1200); // the station that gets smaller and smaller
         }
         if (ClientFlight.showsStation(flight.now(partial()).frame()) && flight.placed()) {
             return Math.max(usual, 1200); // it can be seen as soon as its blocks are where they belong
         }
-        double h = height(game.level, ShipCamera.shot().at());
+        double h = height(game.level, ShipCamera.shot() != null ? ShipCamera.shot().at() : game.gameRenderer.mainCamera().position());
         return h > (onMoon(game.level) ? DUST : CLOUDS) ? Math.min(usual, 400) : usual;
     }
 
@@ -174,12 +180,12 @@ public final class SpaceSky {
             return;
         }
         boolean earthBelow = game.level.dimension().equals(Level.OVERWORLD);
-        if (earthBelow && h < 150 && ClientFlight.get() != null) { // so that it is ready when the real ground goes out of sight
+        if (earthBelow && h < 150 && Voyage.any() != null) { // so that it is ready when the real ground goes out of sight
             Charts.of(true).texture(game.level, true);
         }
         opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Ease.ramp(150, 320, h)) : 1;
         // Drawn unseen a few times while one still sits on the pad, so that the graphics driver has it ready before the climb.
-        rehearsing = opacity <= 0 && ClientFlight.get() != null && rehearsals < 4;
+        rehearsing = opacity <= 0 && Voyage.any() != null && rehearsals < 4;
         if (opacity <= 0 && !rehearsing) {
             return;
         }
@@ -222,8 +228,8 @@ public final class SpaceSky {
     }
 
     private static void fill(SkyRenderState state, ClientLevel level, Vec3 camera, double h, float[] haze) {
-        ClientFlight flight = ClientFlight.get();
-        boolean flies = flight != null && flight.path() != null && ShipCamera.shot() != null;
+        Voyage flight = Voyage.any();
+        boolean flies = flight != null && (flight instanceof Falling || ShipCamera.shot() != null);
         Film.Frame f;
         Light light;
         Vec eye;

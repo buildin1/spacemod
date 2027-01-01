@@ -18,6 +18,25 @@
       ]
     },
     {
+      "id": "pack",
+      "text": "journal.stellar_industries.first_home.pack",
+      "icon": "stellar_industries:reentry_pack",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:reentry_pack",
+      "needs": [
+        "stellar_industries:heat_tile",
+        "stellar_industries:sealed_fabric",
+        "stellar_industries:valve",
+        "minecraft:string"
+      ],
+      "gift": [
+        {
+          "item": "minecraft:bread",
+          "count": 4
+        }
+      ]
+    },
+    {
       "id": "docked",
       "text": "journal.stellar_industries.first_home.docked",
       "icon": "stellar_industries:launch_pad",

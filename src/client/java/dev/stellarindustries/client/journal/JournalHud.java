@@ -83,7 +83,7 @@ public final class JournalHud implements HudElement {
     }
 
     private static boolean busy(Minecraft game) {
-        return ClientFlight.underway() || game.player.getVehicle() instanceof dev.stellarindustries.flight.RocketEntity;
+        return dev.stellarindustries.client.flight.Voyage.covers() || !game.level.getEntitiesOfClass(dev.stellarindustries.boss.CrabKing.class, game.player.getBoundingBox().inflate(40)).isEmpty() || game.player.getVehicle() instanceof dev.stellarindustries.flight.RocketEntity;
     }
 
     @Override

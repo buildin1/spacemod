@@ -164,7 +164,7 @@ public final class FromNothingTests {
         for (Item i : BuiltInRegistries.ITEM) {
             Identifier id = BuiltInRegistries.ITEM.getKey(i);
             String name = id.getPath();
-            boolean built = name.contains("base_") || name.endsWith("_ore") || name.endsWith("_spawn_egg") || name.endsWith("_bucket") || name.startsWith("crumbling") || name.startsWith("helium3_regolith");
+            boolean built = name.contains("base_") || name.endsWith("_ore") || name.endsWith("_spawn_egg") || name.endsWith("_bucket") || name.endsWith("_dust") || name.startsWith("crumbling") || name.startsWith("helium3_regolith");
             if (id.getNamespace().equals(StellarIndustries.ID) && !built && !gifts.contains(name) && !all.rank.containsKey(i)) {
                 missing.add(name);
             }

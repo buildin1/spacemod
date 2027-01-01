@@ -53,6 +53,7 @@ public final class StellarIndustries implements ModInitializer {
         GroundChart.init();
         Boss.init();
         Life.init();
+        dev.stellarindustries.fall.Falls.init();
         Airlock.init();
         RelicMenu.init();
         Journal.init();

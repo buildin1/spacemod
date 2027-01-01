@@ -1,6 +1,8 @@
 package dev.stellarindustries.client.flight;
 
 import dev.stellarindustries.client.anim.Seen;
+import dev.stellarindustries.client.fall.FallCamera;
+import dev.stellarindustries.client.fall.Falling;
 import dev.stellarindustries.core.flight.Film;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.math.Ease;
@@ -157,6 +159,11 @@ public final class ShipCamera {
         Minecraft game = Minecraft.getInstance();
         ClientFlight flight = ClientFlight.get();
         LocalPlayer p = game.player;
+        if (Falling.own() != null && p != null && eyes == p) {
+            shot = FallCamera.shot(part);
+            aboard = false;
+            return;
+        }
         long time = System.nanoTime();
         double step = Math.min(0.1, (time - last) / 1e9);
         last = time;
@@ -240,8 +247,14 @@ public final class ShipCamera {
         shot = new Shot(at, q, (float) Math.toDegrees(Math.atan2(-look.x(), look.z())), (float) -Math.toDegrees(Math.asin(Math.clamp(look.y(), -1, 1))), v.fov(), inside);
     }
 
+    /** For another film than that of a flight. */
+    public static Shot shoot(Vec3 at, Vec look, Vec up, double fov) {
+        Vec right = look.cross(up).normalize();
+        return new Shot(at, axes(right, right.cross(look), look.scale(-1)), (float) Math.toDegrees(Math.atan2(-look.x(), look.z())), (float) -Math.toDegrees(Math.asin(Math.clamp(look.y(), -1, 1))), fov, 0);
+    }
+
     /** Near the ground there can be a hill or a tree where the camera wants to be. */
-    private static Vec3 clear(Minecraft game, LocalPlayer p, Vec3 ship, Vec3 at, double height, double step) {
+    public static Vec3 clear(Minecraft game, LocalPlayer p, Vec3 ship, Vec3 at, double height, double step) {
         double up = 0, near = 1;
         if (height < 120 && game.level != null) {
             int ground = game.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));

@@ -2,6 +2,7 @@ package dev.stellarindustries.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stellarindustries.client.anim.Body;
+import dev.stellarindustries.client.fall.FallBody;
 import dev.stellarindustries.client.life.Suits;
 import dev.stellarindustries.client.render.Hoist;
 import dev.stellarindustries.relic.Relics;
@@ -25,6 +26,7 @@ public abstract class AvatarRendererMixin {
             Body.extract(player, state, partial);
             Suits.extract(player, state, partial);
             Hoist.extract(player, state);
+            FallBody.extract(player, state, partial);
             if (Relics.hangs(player) && !state.isUpsideDown) { // its boots hold on to the ceiling, so that is where its feet are
                 state.isUpsideDown = true;
                 state.xRot *= -1;
@@ -35,6 +37,7 @@ public abstract class AvatarRendererMixin {
 
     @Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
     private void stellar_industries$turn(AvatarRenderState state, PoseStack stack, float bodyRot, float scale, CallbackInfo ci) {
+        FallBody.turnWhole(state, stack, bodyRot);
         Body.turnWhole(state, stack);
     }
 

@@ -6,8 +6,11 @@ import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.Stop;
+import dev.stellarindustries.client.fall.Falling;
+import dev.stellarindustries.fall.Pads;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.life.Life;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIBlocks;
 import dev.stellarindustries.registry.SIEntities;
@@ -20,19 +23,25 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** To a station around each body and down again with the ship. */
 public final class OrbitTests implements FabricClientGameTest {
@@ -123,6 +132,110 @@ public final class OrbitTests implements FabricClientGameTest {
         hop(Stop.MOON, 2, "moon_down_");
         server((p, level) -> check(level.dimension().equals(Places.MOON) && p.getHealth() >= 19, "not back on the Moon: " + p.getHealth()));
         out();
+        falls();
+    }
+
+    // ---- without it ---------------------------------------------------------------------------------------------
+
+    /** Off both stations, in every way in which that can end. */
+    private void falls() {
+        fall(Body.EARTH, "chute", p -> {
+            dress(p);
+            Gear.of(p).with(Gear.PACK, new ItemStack(SIItems.REENTRY_PACK)).on(p);
+        });
+        server((p, level) -> {
+            check(level.dimension().equals(Level.OVERWORLD) && p.isAlive() && p.getHealth() >= 19, "the parachute did not help: " + p.getHealth());
+            check(Gear.of(p).pack().isEmpty() && Gear.of(p).closed(), "the pack is still there");
+            BlockPos pad = Pads.of(p, Body.EARTH);
+            check(pad != null && Math.hypot(p.getX() - pad.getX(), p.getZ() - pad.getZ()) < 120, "far from home: " + p.position() + ", home is " + pad);
+        });
+        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+        fall(Body.EARTH, "meteor", p -> {
+            dress(p);
+            Gear.of(p).with(Gear.SHELL, new ItemStack(SIItems.LAVA_SHELL)).on(p);
+        });
+        died("orbital_fall", Level.OVERWORLD);
+        fall(Body.EARTH, "ash", p -> {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 7));
+        });
+        died("reentry", Places.SPACE);
+        server((p, level) -> {
+            ServerLevel home = level.getServer().overworld();
+            int found = 0;
+            for (var e : home.getAllEntities()) {
+                found += e instanceof ItemEntity i && i.getItem().is(Items.DIAMOND) ? i.getItem().getCount() : 0;
+            }
+            check(found == 7, "of seven diamonds there are " + found + " left");
+        });
+        fall(Body.MOON, "jets", OrbitTests::dress);
+        server((p, level) -> check(level.dimension().equals(Places.MOON) && p.isAlive() && p.getHealth() >= 19, "the jets did not help: " + p.getHealth()));
+        fall(Body.MOON, "stone", p -> Gear.NONE.on(p));
+        died("moon_fall", Places.MOON);
+    }
+
+    /** Drops them beside the station and watches until they lie or stand on the ground, or are no more. */
+    private void fall(Body body, String name, Consumer<ServerPlayer> wear) {
+        server((p, level) -> {
+            p.setHealth(20);
+            p.setAttached(Life.TYPE, Life.FINE);
+            wear.accept(p);
+            BlockPos dock = Stations.of(level.getServer()).dock(p.getUUID(), body);
+            p.teleport(new TeleportTransition(level.getServer().getLevel(Places.SPACE), new Vec3(dock.getX() + 16.5, dock.getY() - 13, dock.getZ() + 16.5), Vec3.ZERO, 30, 20, TeleportTransition.DO_NOTHING));
+        });
+        context.waitFor(c -> c.level != null && c.level.dimension().equals(Places.SPACE), 400);
+        world.getConnection().waitForChunksRender();
+        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitFor(c -> Falling.own() != null, 400);
+        Set<String> seen = new HashSet<>();
+        int[] space = {60, 150, 215, 262, 300, 340, 372, 392, 412, 430, 470, 505}, drop = {4, 60, 110, 190, 250}, open = {6, 16, 34, 48, 62, 90, 180, 300}, brake = {12, 90, 170};
+        int dead = 0;
+        for (int i = 0; i < 3000; i++) {
+            context.waitTick();
+            check(context.computeOnClient(c -> !(c.gui.screen() instanceof LevelLoadingScreen)), "a loading screen came up");
+            Falling f = context.computeOnClient(c -> Falling.own());
+            if (f == null) {
+                break;
+            }
+            int t = context.computeOnClient(c -> (int) f.ticks(0));
+            String stage = f.fall().stage().name().toLowerCase();
+            int[] when = switch (f.fall().stage()) {
+                case SPACE -> space;
+                case DROP -> drop;
+                case OPEN -> open;
+                case BRAKE -> brake;
+            };
+            for (int k = when.length - 1; k >= 0; k--) {
+                if (t >= when[k] && t < when[k] + 12 && seen.add(stage + when[k])) {
+                    context.takeScreenshot("fall_" + name + "_" + (char) ('a' + f.fall().stage().ordinal()) + "_" + stage + "_" + String.format("%03d", when[k]));
+                }
+            }
+            if (context.computeOnClient(c -> c.player.isDeadOrDying()) && ++dead > 90) {
+                break;
+            }
+            check(i < 2990, "the fall never ended, in " + f.fall());
+        }
+        context.takeScreenshot("fall_" + name + "_z_end");
+        StellarIndustries.LOGGER.info("ORBIT {} fell and was seen {} times", name, seen.size());
+    }
+
+    private void died(String how, ResourceKey<Level> where) {
+        context.waitTicks(40);
+        context.takeScreenshot("fall_" + how + "_zz_dead");
+        context.waitTicks(50);
+        context.takeScreenshot("fall_" + how + "_zzz_dead");
+        server((p, level) -> {
+            check(p.isDeadOrDying() && level.dimension().equals(where), "alive after " + how + " in " + level.dimension().identifier());
+            check(p.getLastDamageSource() != null && p.getLastDamageSource().getMsgId().equals("stellar_industries." + how), "died of " + (p.getLastDamageSource() == null ? "nothing" : p.getLastDamageSource().getMsgId()));
+        });
+        context.runOnClient(c -> {
+            c.player.respawn();
+            c.gui.setScreen(null);
+        });
+        context.waitFor(c -> c.player != null && c.player.isAlive() && c.level.dimension().equals(Level.OVERWORLD), 400);
+        world.getConnection().waitForChunksRender();
+        context.waitTicks(20);
+        check(context.computeOnClient(c -> Falling.own() == null), "still falling after coming back");
     }
 
     private static void dress(ServerPlayer p) {

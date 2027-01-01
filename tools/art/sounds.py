@@ -22,7 +22,7 @@ def band(n, lo, hi):
 
 def save(name, x, peak=0.8):
     x = x / np.abs(x).max() * peak
-    (OUT / "sounds/rocket").mkdir(parents=True, exist_ok=True)
+    (OUT / f"sounds/{name}.ogg").parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "3", "-map_metadata", "-1", "-fflags", "+bitexact", str(OUT / f"sounds/{name}.ogg")], input=x.astype(np.float32).tobytes(), check=True)
 
 
@@ -144,6 +144,15 @@ for i in np.flatnonzero(np.diff(np.floor(g))):
     strike(len(t), i, ring(0.03, [(470, 1, 1, 0), (940, 0.5, 1.2, 1), (1600, 0.25, 1.6, 0)], 75), x)
 save("rocket/creak", x * np.sin(np.pi * t / 1.5) ** 0.7, 0.4)
 
+t = np.arange(int(R * 1.9)) / R  # a parachute fills: cloth runs out, and then one blow that one feels more than hears
+run = between(len(t), 300, 3800, 3) * np.clip(t / 0.30, 0, 1) ** 2 * (t < 0.34) * 0.7
+blow = 1.5 * np.sin(2 * np.pi * (44 * (t - 0.32) + 3 * (1 - np.exp(-np.maximum(0, t - 0.32) * 16)))) * np.exp(-np.maximum(0, t - 0.32) * 7) * (t >= 0.32)
+crack = between(len(t), 220, 5200, 4) * np.exp(-np.maximum(0, t - 0.32) * 15) * (t >= 0.32) * 1.3
+after = between(len(t), 200, 1700, 4) * np.exp(-np.maximum(0, t - 0.4) * 3) * (t >= 0.4) * 0.3 * (1 + 0.8 * np.sin(2 * np.pi * 13 * t))
+save("fall/canopy", np.tanh(run + blow + crack + after), 0.9)
+t = np.arange(int(R * 0.8)) / R
+save("fall/cloth", between(len(t), 260, 2600, 4) * np.sin(np.pi * t / 0.8) ** 1.4 * (0.55 + 0.45 * np.sin(2 * np.pi * (17 * t + 3 * t * t))), 0.6)
+
 LOOPS = {n: [f"rocket/{n}_a", f"rocket/{n}_b"] for n in ("rumble", "roar", "crackle", "wind")}
 events = {n: {"sounds": ["stellar_industries:" + n], "subtitle": "subtitles.stellar_industries." + n} for n in ("breath", "warning", "hiss")}
 for n, files in LOOPS.items():
@@ -151,4 +160,6 @@ for n, files in LOOPS.items():
         events[f.replace("/", ".")] = {"sounds": ["stellar_industries:" + f], "subtitle": f"subtitles.stellar_industries.rocket.{n}"}
 for n in ("jet_a", "rattle_a", "cabin_a", "valves", "light", "puff", "puff_hull", "leg", "thud", "tick", "creak"):
     events["rocket." + n] = {"sounds": ["stellar_industries:rocket/" + n], "subtitle": "subtitles.stellar_industries.rocket." + n.replace("_a", "").replace("_hull", "")}
+for n in ("canopy", "cloth"):
+    events["fall." + n] = {"sounds": ["stellar_industries:fall/" + n], "subtitle": "subtitles.stellar_industries.fall." + n}
 (OUT / "sounds.json").write_text(json.dumps(events, indent=2) + "\n")

@@ -130,5 +130,17 @@
       "stellar_industries:rocket/creak"
     ],
     "subtitle": "subtitles.stellar_industries.rocket.creak"
+  },
+  "fall.canopy": {
+    "sounds": [
+      "stellar_industries:fall/canopy"
+    ],
+    "subtitle": "subtitles.stellar_industries.fall.canopy"
+  },
+  "fall.cloth": {
+    "sounds": [
+      "stellar_industries:fall/cloth"
+    ],
+    "subtitle": "subtitles.stellar_industries.fall.cloth"
   }
 }

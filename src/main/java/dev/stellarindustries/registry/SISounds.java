@@ -15,6 +15,9 @@ public final class SISounds {
     public static final SoundEvent VALVES = sound("rocket.valves"), LIGHT = sound("rocket.light"), PUFF = sound("rocket.puff"), PUFF_HULL = sound("rocket.puff_hull"),
             LEG = sound("rocket.leg"), THUD = sound("rocket.thud"), TICK = sound("rocket.tick"), CREAK = sound("rocket.creak");
 
+    /** A parachute that fills with one blow, and its cloth in the wind. */
+    public static final SoundEvent CANOPY = sound("fall.canopy"), CLOTH = sound("fall.cloth");
+
     private SISounds() {
     }
 

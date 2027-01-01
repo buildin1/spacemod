@@ -1,7 +1,9 @@
 package dev.stellarindustries.client.flight;
 
 import dev.stellarindustries.core.flight.Body;
+import dev.stellarindustries.client.fall.Falling;
 import dev.stellarindustries.core.flight.Film;
+import dev.stellarindustries.core.flight.Plunge;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightScript;
@@ -67,7 +69,12 @@ public final class RocketSounds {
         } else {
             lastSecond = -1;
             quiet = 100;
-            others(game);
+            Falling fall = Falling.own();
+            if (fall != null && game.level != null) {
+                falls(game, fall);
+            } else {
+                others(game);
+            }
         }
         if (sinceTouch < 300 && sinceTouch > 40 && RANDOM.nextInt(6 + sinceTouch / 6) == 0) { // metal that cools down
             play(game, SISounds.TICK, 0.35f * (1 - sinceTouch / 320f), null);
@@ -177,6 +184,57 @@ public final class RocketSounds {
 
     private static boolean passed(double second, double t) {
         return lastSecond < second && t >= second;
+    }
+
+    // ---- without a ship -----------------------------------------------------------------------------------------
+
+    /** The wind grows from nothing to a roar, and under the parachute it is suddenly quiet. */
+    private static void falls(Minecraft game, Falling f) {
+        double t = f.ticks(0), fire = f.fire(0);
+        Plunge.Ending ending = f.fall().ending();
+        boolean air = f.fall().body().atmosphere() > 0;
+        switch (f.fall().stage()) {
+            case SPACE -> {
+                Layer.RUMBLE.want = (float) (0.75 * fire);
+                Layer.WIND.want = (float) (0.95 * Math.max(fire, air ? Ease.ramp(430, 500, t) : 0));
+                Layer.CRACKLE.want = (float) ((ending == Plunge.Ending.CHUTE ? 0.3 : 0.75) * fire);
+                if (ending == Plunge.Ending.CHUTE && t == 200) {
+                    play(game, SISounds.HISS, 0.8f, null);
+                }
+                if (fire > 0.3 && RANDOM.nextInt(26) == 0) {
+                    play(game, SISounds.CREAK, 0.45f, null);
+                }
+            }
+            case DROP -> {
+                Layer.WIND.want = air ? ending == Plunge.Ending.METEOR ? 1 : 0.8f : 0;
+                Layer.RUMBLE.want = (float) (0.5 * fire);
+                Layer.CRACKLE.want = (float) (0.7 * fire);
+                if (f.shed(0) == 1 && ending == Plunge.Ending.CHUTE) {
+                    play(game, SISounds.LEG, 0.7f, null);
+                    play(game, SISounds.PUFF, 0.6f, null);
+                }
+            }
+            case OPEN -> {
+                double open = Math.clamp(Plunge.open(t), 0, 1);
+                Layer.WIND.want = (float) Ease.lerp(0.85, 0.10, open);
+                if (t == Plunge.PILOT) {
+                    play(game, SISounds.PUFF, 0.8f, null);
+                } else if (t == Plunge.OUT) {
+                    play(game, SISounds.CLOTH, 0.6f, null);
+                } else if (t == Plunge.FREED + 2) {
+                    play(game, SISounds.CANOPY, 1, null);
+                } else if (t > 90 && RANDOM.nextInt(55) == 0) {
+                    play(game, SISounds.CLOTH, 0.18f, null);
+                }
+            }
+            case BRAKE -> {
+                Layer.JET.want = 0.25f;
+                Layer.RUMBLE.want = 0.22f;
+                if (t % 9 == 1) {
+                    play(game, SISounds.PUFF_HULL, 0.35f, null);
+                }
+            }
+        }
     }
 
     // ---- somebody else's ---------------------------------------------------------------------------------------

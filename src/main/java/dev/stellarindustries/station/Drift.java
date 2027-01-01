@@ -2,6 +2,7 @@ package dev.stellarindustries.station;
 
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.Stop;
+import dev.stellarindustries.fall.Falls;
 import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.life.Trait;
 import dev.stellarindustries.world.Places;
@@ -33,6 +34,7 @@ public final class Drift {
         if (want.lengthSqr() > 1e-6) {
             v = v.add(want.normalize().scale(push));
         }
+        v = v.add(0, -Falls.pull(p), 0);
         Stop here = Places.stop(p.level().dimension(), p.getZ());
         int[] pad = Stations.near(p.getX(), here == null ? Body.EARTH : here.body());
         Vec3 home = new Vec3(pad[0], 65, pad[1]);

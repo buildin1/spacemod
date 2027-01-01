@@ -2,6 +2,7 @@ package dev.stellarindustries.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.fall.Falls;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.station.Drift;
 import net.minecraft.world.phys.Vec3;
@@ -17,7 +18,7 @@ public abstract class PlayerMixin {
     /** Where nothing falls one drifts on until something is in the way. */
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void stellar_industries$drift(Vec3 input, CallbackInfo ci) {
-        if (Drift.travel((Player) (Object) this, input)) {
+        if (Falls.travel((Player) (Object) this, input) || Drift.travel((Player) (Object) this, input)) {
             ci.cancel();
         }
     }

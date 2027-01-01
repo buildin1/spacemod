@@ -37,6 +37,36 @@
       ]
     },
     {
+      "id": "warm",
+      "text": "journal.stellar_industries.quiet_place.warm",
+      "icon": "stellar_industries:lunar_suit",
+      "check": "stellar_industries:item",
+      "of": "stellar_industries:lunar_suit",
+      "needs": [
+        "stellar_industries:titanium_plate",
+        "stellar_industries:thermal_cloth",
+        "stellar_industries:lead_lining"
+      ],
+      "gift": [
+        {
+          "item": "minecraft:glow_berries",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "text": "journal.stellar_industries.quiet_place.shell",
+      "icon": "stellar_industries:eva_shell",
+      "check": "stellar_industries:item",
+      "of": "#stellar_industries:shells",
+      "needs": [
+        "stellar_industries:suit_scrap",
+        "stellar_industries:crab_glass",
+        "stellar_industries:heat_tile"
+      ]
+    },
+    {
       "id": "home",
       "text": "journal.stellar_industries.quiet_place.home",
       "icon": "stellar_industries:oxygen_sealer",

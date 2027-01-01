@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * The flight of the person at this computer. It is not kept in a world or an entity but here, so it goes on while the game swaps
  * one world for another: ship, camera and sky are all drawn from this one clock, and the change cannot be seen.
  */
-public final class ClientFlight {
+public final class ClientFlight implements Voyage {
     private static @Nullable ClientFlight current;
 
     private final FlightClock clock = new FlightClock(FlightPhase.BOARDING, 0);
@@ -323,6 +323,7 @@ public final class ClientFlight {
     private float nowPartial;
 
     /** Worked out once for each picture, so that ship, sky and camera cannot disagree. */
+    @Override
     public Now now(float partial) {
         if (now == null || nowAge != age || nowPartial != partial) {
             double t = path.second(clock.phase(), ticks(partial));
@@ -391,6 +392,7 @@ public final class ClientFlight {
     }
 
     /** Blocks above the ground, or a very large number when no ground can be drawn. */
+    @Override
     public double height(float partial) {
         return clock.phase().where() == FlightPhase.Where.SPACE || !placed ? 1e6 : now(partial).moment().height;
     }
@@ -399,10 +401,12 @@ public final class ClientFlight {
         return ShipMotion.of(seat != null ? seat : Minecraft.getInstance().player);
     }
 
+    @Override
     public boolean placed() {
         return placed;
     }
 
+    @Override
     public Vec3 base() {
         return base;
     }

@@ -2,6 +2,7 @@
   "required": true,
   "package": "dev.stellarindustries.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AvatarRendererMixin", "CameraMixin", "ClientPacketListenerMixin", "CreativeModeInventoryScreenMixin", "DeathScreenMixin", "EntityRenderDispatcherMixin", "FirstPersonHandsMixin", "FogRendererMixin", "GameRendererMixin", "HumanoidModelMixin", "InventoryScreenMixin", "ItemInHandLayerMixin", "LocalPlayerMixin", "MinecraftMixin", "SkyRendererMixin", "SoundEngineMixin"],
+  "client": ["AvatarRendererMixin", "CameraMixin", "ClientPacketListenerMixin", "CreativeModeInventoryScreenMixin", "DeathScreenMixin", "EntityRenderDispatcherMixin", "FirstPersonHandsMixin", "FogRendererMixin", "GameRendererMixin", "HumanoidModelMixin", "InventoryScreenMixin", "ItemInHandLayerMixin", "LivingEntityRendererMixin",
+    "LocalPlayerMixin", "MinecraftMixin", "SkyRendererMixin", "SoundEngineMixin"],
   "injectors": { "defaultRequire": 1 }
 }

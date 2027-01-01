@@ -207,10 +207,13 @@ write(OUT / "tags/block/moon_ground.json", {"values": [NS + b for b in GROUND + 
 loot("hot_groove", [{"type": "minecraft:item", "name": NS + "moon_dust"}])
 write(OUT / "tags/block/magnetic.json", {"values": ["minecraft:iron_block", "minecraft:iron_bars", "minecraft:iron_trapdoor", "minecraft:iron_door", "minecraft:hopper", "#minecraft:anvil"] + [NS + m + "_block" for m in METALS] + [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door", NS + "launch_pad"] + [NS + b for b in OLD_BASE + ALONE if not b.startswith("supply")]})
 write(OUT / "tags/block/airtight.json", {"values": [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door"]})
-for name, effects in (("suffocation", "drowning"), ("cold", "freezing")):
-    write(OUT / f"damage_type/{name}.json", {"exhaustion": 0.0, "message_id": "stellar_industries." + name, "scaling": "never", "effects": effects})
+HARM = {"suffocation": "drowning", "cold": "freezing", "heat": "burning", "reentry": "burning", "orbital_fall": None, "moon_fall": None}
+for name, effects in HARM.items():
+    write(OUT / f"damage_type/{name}.json", {"exhaustion": 0.0, "message_id": "stellar_industries." + name, "scaling": "never", **({"effects": effects} if effects else {})})
 for t in ("bypasses_armor", "bypasses_shield", "no_knockback"):
-    write(DATA / f"minecraft/tags/damage_type/{t}.json", {"values": [NS + "suffocation", NS + "cold"]})
+    write(DATA / f"minecraft/tags/damage_type/{t}.json", {"values": [NS + h for h in HARM]})
+write(DATA / "minecraft/tags/damage_type/bypasses_invulnerability.json", {"values": [NS + "reentry"]})  # nothing that could be saved is left
+write(OUT / "tags/item/shells.json", {"values": [NS + s for s in ("eva_shell", "assault_shell", "cave_shell", "lava_shell")]})
 write(OUT / "tags/item/oxygen_bottles.json", {"values": [NS + f"oxygen_tank_{s}" for s in ("small", "medium", "large")]})
 
 # ---- recipes -------------------------------------------------------------------------------------------------
@@ -381,7 +384,7 @@ for name, order, place, title, steps in CHAPTERS:
     for step, icon, check, about, needs, gift, en, zh in steps:
         key = f"journal.stellar_industries.{name}.{step}"
         spoken[key], spoken[key + ".more"] = (en[0], zh[0]), (en[1], zh[1])
-        out.append({"id": step, "text": key, "icon": own(icon), "check": NS + check, **({"of": own(about) if check in ("item", "placed") else about} if about else {}),
+        out.append({"id": step, "text": key, "icon": own(icon), "check": NS + check, **({"of": about if about and about.startswith("#") else own(about) if check in ("item", "placed") else about} if about else {}),
                     **({"needs": [own(n) for n in needs]} if needs else {}), **({"gift": [{"item": own(g), "count": n} for g, n in gift]} if gift else {})})
     write(DATA / f"stellar_industries/stellar_industries/journal/{name}.json", {"order": order, "title": f"journal.stellar_industries.{name}", "place": place, "steps": out})
 

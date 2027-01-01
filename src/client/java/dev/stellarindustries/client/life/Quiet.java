@@ -1,7 +1,7 @@
 package dev.stellarindustries.client.life;
 
 import dev.stellarindustries.StellarIndustries;
-import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.Voyage;
 import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.life.Life;
 import dev.stellarindustries.registry.SISounds;
@@ -21,7 +21,7 @@ public final class Quiet {
 
     public static boolean silent(SoundInstance sound) {
         Player me = Minecraft.getInstance().player;
-        if (me == null || !Life.of(me).outside() || ClientFlight.flying() != null) {
+        if (me == null || !Life.of(me).outside() || Voyage.under() != null) {
             return false;
         }
         SoundSource source = sound.getSource();
@@ -35,7 +35,7 @@ public final class Quiet {
     /** Slowly in and out, quicker when the end is near. */
     public static void tick(Minecraft game) {
         Player me = game.player;
-        if (me == null || game.isPaused() || me.isDeadOrDying() || !Life.of(me).outside() || !Gear.of(me).closed() || ClientFlight.flying() != null) {
+        if (me == null || game.isPaused() || me.isDeadOrDying() || !Life.of(me).outside() || !Gear.of(me).closed() || Voyage.under() != null) {
             breath = 10;
             return;
         }

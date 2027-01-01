@@ -106,7 +106,7 @@ final class Effects {
         }
     }
 
-    private static double chance(int i, int k) {
+    static double chance(int i, int k) {
         return CHANCE[i * 7 + k * 1013 & 8191];
     }
 
@@ -411,7 +411,7 @@ final class Effects {
     // ---- flames ----------------------------------------------------------------------------------------------
 
     /** Square shells of light, one inside the other, each made of a few pieces that flicker by themselves. */
-    private record Shells(PoseStack.Pose entry, VertexConsumer buffer, Vec ship) {
+    record Shells(PoseStack.Pose entry, VertexConsumer buffer, Vec ship) {
         void shell(Vec o, Vec d, Vec u, Vec v, double wide, double length, double spread, double t, double seed, double r, double g, double b, double alpha, int parts) {
             double w0 = wide * .62, y0 = 0;
             for (int i = 0; i < parts; i++) {

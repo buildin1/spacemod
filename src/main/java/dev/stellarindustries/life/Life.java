@@ -7,6 +7,7 @@ import dev.stellarindustries.air.Air;
 import dev.stellarindustries.core.life.Vitals;
 import dev.stellarindustries.core.life.Vitals.Around;
 import dev.stellarindustries.core.life.Vitals.Threat;
+import dev.stellarindustries.fall.Falls;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Places;
@@ -134,7 +135,7 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
         if (!airless && was == FINE) {
             return;
         }
-        boolean spared = p.isCreative() || p.isSpectator();
+        boolean spared = p.isCreative() || p.isSpectator() || Falls.falling(p);
         if (SPARED.containsKey(p.getUUID())) {
             spared = true;
             int left = SPARED.merge(p.getUUID(), -1, Integer::sum);

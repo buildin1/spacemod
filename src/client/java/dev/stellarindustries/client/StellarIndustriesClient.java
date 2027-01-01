@@ -37,6 +37,12 @@ import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIEntities;
 import dev.stellarindustries.registry.SIMachines;
 import dev.stellarindustries.world.GroundChart;
+import dev.stellarindustries.client.fall.FallBody;
+import dev.stellarindustries.client.fall.FallHud;
+import dev.stellarindustries.client.fall.Falling;
+import dev.stellarindustries.client.flight.Voyage;
+import dev.stellarindustries.client.render.FallDraw;
+import dev.stellarindustries.fall.Falls;
 import dev.stellarindustries.world.Prints;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -82,6 +88,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new Suits.Layer(avatar));
                 helper.register(new Hoist.Layer(avatar));
+                helper.register(new FallBody.Ashes(avatar));
             }
         });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
@@ -97,16 +104,18 @@ public final class StellarIndustriesClient implements ClientModInitializer {
                     new Material(StellarIndustries.id("block/" + liquid + "_still")), new Material(StellarIndustries.id("block/" + liquid + "_flow")), null, null));
         }
         LevelRenderEvents.COLLECT_SUBMITS.register(RocketRenderer::submitOwn);
+        LevelRenderEvents.COLLECT_SUBMITS.register(FallDraw::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(PadGhost::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(GroundMarks::submit);
         LevelRenderEvents.COLLECT_SUBMITS.register(Motes::submit);
         ClientPlayNetworking.registerGlobalReceiver(Prints.Fresh.TYPE, (fresh, context) -> GroundMarks.receive(fresh));
         HudElementRegistry.addFirst(StellarIndustries.id("life"), new LifeHud());
         HudElementRegistry.addLast(StellarIndustries.id("flight"), new FlightHud());
+        HudElementRegistry.addLast(StellarIndustries.id("fall"), new FallHud());
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
             HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
-                if (!ClientFlight.underway() && !DeathScene.playing() && !(part.equals(VanillaHudElements.INFO_BAR) && LifeHud.guides(net.minecraft.client.Minecraft.getInstance().player))) {
+                if (!Voyage.covers() && !DeathScene.playing() && !(part.equals(VanillaHudElements.INFO_BAR) && LifeHud.guides(net.minecraft.client.Minecraft.getInstance().player))) {
                     usual.extractRenderState(g);
                 }
             });
@@ -115,6 +124,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(JournalScreen.KEY);
         HudElementRegistry.addLast(StellarIndustries.id("journal"), new JournalHud());
         RocketEntity.clientClock = ClientFlight::clockOf;
+        Falls.clock = Falling::ticksOf;
         ClientPlayNetworking.registerGlobalReceiver(GroundChart.TYPE, (chart, context) -> SpaceSky.land(chart));
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
@@ -126,6 +136,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
             Quiet.tick(game);
             JournalHud.tick(game);
             ClientFlight.tick(game);
+            Falling.tick(game);
             if (game.level != null && !game.isPaused()) {
                 for (Entity e : game.level.entitiesForRendering()) {
                     if (e instanceof RocketEntity ship) {
@@ -141,6 +152,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, game) -> {
             ClientFlight.forget();
+            Falling.forget();
             SpaceSky.forget();
             RigFile.forgetAll();
             ClipFile.forgetAll();

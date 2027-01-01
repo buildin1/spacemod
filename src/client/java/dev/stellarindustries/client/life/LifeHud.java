@@ -2,6 +2,7 @@ package dev.stellarindustries.client.life;
 
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.Voyage;
 import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
 import dev.stellarindustries.core.life.Vitals;
@@ -31,7 +32,7 @@ public final class LifeHud implements HudElement {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        if (ClientFlight.underway()) { // the strip of the flight has the picture to itself
+        if (Voyage.covers()) { // the strip of the flight has the picture to itself
             return;
         }
         Minecraft game = Minecraft.getInstance();
@@ -115,7 +116,7 @@ public final class LifeHud implements HudElement {
 
     /** Whether the strip takes the place of the one for experience. */
     public static boolean guides(Player p) {
-        return p != null && Places.airless(p.level().dimension()) && ClientFlight.get() == null && ship(p) != null;
+        return p != null && Places.airless(p.level().dimension()) && ClientFlight.get() == null && !Voyage.covers() && ship(p) != null;
     }
 
     /** Where the ship stands, as the game shows other players: on a strip, left and right of where one looks. */

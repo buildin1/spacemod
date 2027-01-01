@@ -2,6 +2,7 @@ package dev.stellarindustries.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.stellarindustries.client.fall.Falling;
 import dev.stellarindustries.core.anim.Clip;
 import dev.stellarindustries.core.anim.Mixer;
 import dev.stellarindustries.core.anim.Rig;
@@ -56,6 +57,8 @@ public final class Body {
             case "fall", "flyIntoWall", "stalagmite", "fallingBlock", "anvil" -> "death/fall";
             case "freeze", "stellar_industries.cold" -> "death/freeze";
             case "drown", "inWall", "outOfWorld", "stellar_industries.suffocation" -> "death/suffocate";
+            case "stellar_industries.reentry" -> "death/ash";
+            case "stellar_industries.orbital_fall", "stellar_industries.moon_fall" -> "death/crater";
             case "explosion", "explosion.player", "fireworks", "stellar_industries.crash" -> "death/blast";
             default -> "death/plain";
         };
@@ -88,7 +91,11 @@ public final class Body {
             dead = false;
             boolean moon = p.level().dimension().equals(Places.MOON), space = p.level().dimension().equals(Places.SPACE);
             boolean free = !p.isPassenger() && !p.getAbilities().flying && !p.isSwimming() && !p.isFallFlying() && !p.isSleeping();
-            if (space && free) {
+            Falling falls = Falling.of(p);
+            if (falls != null && falls.clip() != null) {
+                inAir = 0;
+                mixer.play(falls.clip(), 9);
+            } else if (space && free) {
                 mixer.play(ClipFile.get("player/float"), 14);
             } else if (moon && free && !p.onGround()) {
                 if (++inAir > 3) {

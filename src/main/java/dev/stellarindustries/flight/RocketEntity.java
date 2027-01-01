@@ -10,6 +10,7 @@ import dev.stellarindustries.core.flight.RocketSpec;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.station.Stations;
 import dev.stellarindustries.journal.Journal;
+import dev.stellarindustries.fall.Pads;
 import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIItems;
@@ -499,6 +500,9 @@ public final class RocketEntity extends Entity {
                     fuel = (float) Math.max(0, fuel - spec.burn(cost(), 0));
                 }
                 for (Entity e : getPassengers()) {
+                    if (e instanceof ServerPlayer p) {
+                        remember(p);
+                    }
                     crew.add(e.getUUID());
                 }
                 if (to().station() && level.getServer().getPlayerList().getPlayer(pilot == null ? getUUID() : pilot) instanceof ServerPlayer p && Stations.of(level.getServer()).dock(p.getUUID(), to().body()) == null) {
@@ -650,6 +654,7 @@ public final class RocketEntity extends Entity {
         super.removePassenger(passenger);
         if (passenger instanceof ServerPlayer p && clock.phase() == FlightPhase.BOARDING) {
             ShipMark.leave(p, this);
+            remember(p);
             Gear gear = Gear.of(p);
             if (spareSuit && Places.airless(level().dimension()) && !gear.closed() && gear.shell().isEmpty() && !p.hasInfiniteMaterials()) { // every ship carries one
                 spareSuit = false;
@@ -664,6 +669,13 @@ public final class RocketEntity extends Entity {
         super.onRemoval(reason);
         if (reason.shouldDestroy() && !level().isClientSide()) {
             ShipMark.lose(this);
+        }
+    }
+
+    private void remember(ServerPlayer p) {
+        Body here = Places.body(level().dimension());
+        if (here != null) {
+            Pads.remember(p, here, BlockPos.containing(baseX, baseY, baseZ));
         }
     }
 

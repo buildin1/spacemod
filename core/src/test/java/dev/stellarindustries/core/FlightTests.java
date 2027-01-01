@@ -6,6 +6,7 @@ import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.FlightTimes;
+import dev.stellarindustries.core.flight.Plunge;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Vec;
 
@@ -30,6 +31,38 @@ final class FlightTests {
         sky();
         waiting();
         stations();
+        plunge();
+    }
+
+    /** A fall from a station: the sky never jumps, the ground comes nearer, and the parachute does what gravity and drag allow. */
+    private static void plunge() {
+        for (Body body : new Body[]{Body.EARTH, Body.MOON}) {
+            FlightScript.Moment last = null;
+            for (double t = 0; t <= Plunge.arrives(body); t += 0.5) {
+                FlightScript.Moment m = Plunge.sky(body, t);
+                if (last != null) {
+                    check(Math.abs(m.angle - last.angle) < 0.05 && Math.abs(m.heading - m.angle - last.heading + last.angle) < 0.06, "the sky jumps at tick " + t + " over " + body.id());
+                    check(m.height < last.height * 1.01 + 400 && m.height > last.height * 0.93, "the height jumps at tick " + t + " over " + body.id() + ": " + last.height + ", " + m.height);
+                }
+                last = m;
+            }
+            check(Math.abs(last.height - Plunge.TOP) < 60, "the world below begins elsewhere: " + last.height);
+            for (double h = Plunge.TOP; h >= 0; h -= 2) {
+                FlightScript.Moment m = Plunge.above(body, h);
+                check(m.height == h && Math.abs(m.angle - last.angle) < 0.01 && Math.abs(m.along) < 420, "the sky jumps " + h + " above " + body.id());
+            }
+        }
+        double v = 2.6, h = Plunge.OPENS, hardest = 0;
+        int t = 0;
+        while (h > 0 && t < 2000) {
+            double next = Plunge.hang(v, t++);
+            hardest = Math.max(hardest, v - next);
+            h -= v = next;
+        }
+        check(v > 0.35 && v < 0.5 && t > 200, "down with " + v + " after " + t + " ticks");
+        check(hardest > 0.06 && hardest < 0.15, "the jolt is " + hardest);
+        check(Plunge.Ending.of(true, true, true, true, false) == Plunge.Ending.CHUTE && Plunge.Ending.of(true, false, true, true, false) == Plunge.Ending.METEOR && Plunge.Ending.of(true, false, false, true, false) == Plunge.Ending.ASH
+                && Plunge.Ending.of(false, true, false, false, false) == Plunge.Ending.STONE && Plunge.Ending.of(false, false, false, true, false) == Plunge.Ending.JETS, "the endings are mixed up");
     }
 
     private static final Stop[][] HOPS = {{Stop.EARTH, Stop.EARTH_STATION}, {Stop.EARTH_STATION, Stop.EARTH}, {Stop.MOON, Stop.MOON_STATION}, {Stop.MOON_STATION, Stop.MOON}};

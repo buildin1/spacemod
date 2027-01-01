@@ -1,6 +1,10 @@
 {
   "values": [
     "stellar_industries:suffocation",
-    "stellar_industries:cold"
+    "stellar_industries:cold",
+    "stellar_industries:heat",
+    "stellar_industries:reentry",
+    "stellar_industries:orbital_fall",
+    "stellar_industries:moon_fall"
   ]
 }

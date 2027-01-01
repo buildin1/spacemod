@@ -13,8 +13,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -55,8 +56,14 @@ public final class Checks {
 
     static void init() {
         register(ITEM, (p, of) -> {
-            Inventory inventory = p.getInventory();
-            return inventory.countItem(item(of)) > 0;
+            Predicate<ItemStack> is = of.startsWith("#") ? s -> s.is(TagKey.create(Registries.ITEM, Identifier.parse(of.substring(1)))) : s -> s.is(item(of));
+            Gear gear = Gear.of(p); // what one wears counts too
+            for (int i = 0; i < Gear.SLOTS; i++) {
+                if (is.test(gear.get(i))) {
+                    return true;
+                }
+            }
+            return p.getInventory().contains(is);
         });
         register(StellarIndustries.id("placed"), (p, of) -> p.getStats().getValue(Stats.ITEM_USED.get(item(of))) > 0);
         register(StellarIndustries.id("killed"), (p, of) -> p.getStats().getValue(Stats.ENTITY_KILLED.get(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(of)))) > 0);

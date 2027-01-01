@@ -1570,5 +1570,41 @@
  "death.attack.stellar_industries.moon_fall.player": [
   "%1$s left a new crater on the Moon",
   "%1$s 给月球添了一个新坑"
+ ],
+ "fall.stellar_industries.falling": [
+  "Falling",
+  "坠落"
+ ],
+ "fall.stellar_industries.entry": [
+  "Entry",
+  "再入"
+ ],
+ "fall.stellar_industries.chute": [
+  "Parachute",
+  "开伞"
+ ],
+ "fall.stellar_industries.jets": [
+  "Jets",
+  "喷气减速"
+ ],
+ "fall.stellar_industries.steer": [
+  "%1$s %2$s %3$s %4$s: steer",
+  "%1$s %2$s %3$s %4$s：转向"
+ ],
+ "fall.stellar_industries.up": [
+  "Too low! Hold %s",
+  "太低了！按住 %s"
+ ],
+ "message.stellar_industries.scattered": [
+  "Your things lie near %1$s, %2$s",
+  "东西散落在 %1$s, %2$s 附近"
+ ],
+ "subtitles.stellar_industries.fall.canopy": [
+  "Parachute opens",
+  "降落伞张开"
+ ],
+ "subtitles.stellar_industries.fall.cloth": [
+  "Cloth flutters",
+  "伞布抖动"
  ]
 }

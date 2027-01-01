@@ -519,5 +519,20 @@
   "death.attack.stellar_industries.orbital_fall": "%1$s 扛住了大气层，没扛住地面",
   "death.attack.stellar_industries.orbital_fall.player": "%1$s 扛住了大气层，没扛住地面",
   "death.attack.stellar_industries.moon_fall": "%1$s 给月球添了一个新坑",
-  "death.attack.stellar_industries.moon_fall.player": "%1$s 给月球添了一个新坑"
+  "death.attack.stellar_industries.moon_fall.player": "%1$s 给月球添了一个新坑",
+  "fall.stellar_industries.falling": "坠落",
+  "fall.stellar_industries.entry": "再入",
+  "fall.stellar_industries.chute": "开伞",
+  "fall.stellar_industries.jets": "喷气减速",
+  "fall.stellar_industries.steer": "%1$s %2$s %3$s %4$s：转向",
+  "fall.stellar_industries.up": "太低了！按住 %s",
+  "message.stellar_industries.scattered": "东西散落在 %1$s, %2$s 附近",
+  "subtitles.stellar_industries.fall.canopy": "降落伞张开",
+  "subtitles.stellar_industries.fall.cloth": "伞布抖动",
+  "journal.stellar_industries.first_home.pack": "上去之前，先给自己缝一条回来的路。要是从甲板上滑下去，下面全是天空。",
+  "journal.stellar_industries.first_home.pack.more": "制衣台能做再入伞包，放进背包里宇航服旁边的格子。没有它，从空间站掉下来会烧成灰；有隔热服不会烧，但会摔在地上。",
+  "journal.stellar_industries.quiet_place.warm": "这里的夜有两个星期那么长。给衣服加层衬里吧。",
+  "journal.stellar_industries.quiet_place.warm.more": "制衣台能把轨道服改成月面服。保温布要月尘兔的绒毛，钛来自钛铁矿，铅来自方铅矿。",
+  "journal.stellar_industries.quiet_place.shell": "他们给每种麻烦都备了一件外套，可以穿在宇航服外面。",
+  "journal.stellar_industries.quiet_place.shell.more": "外壳能套在任何宇航服外：喷气的、带护甲的、带灯的、防火的。作用写在物品说明里。"
 }

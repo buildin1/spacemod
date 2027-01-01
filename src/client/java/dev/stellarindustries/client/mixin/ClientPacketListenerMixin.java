@@ -1,7 +1,7 @@
 package dev.stellarindustries.client.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.Voyage;
 import dev.stellarindustries.flight.RocketEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
@@ -16,7 +16,7 @@ public abstract class ClientPacketListenerMixin {
     /** The heart of the seamless flight: the game goes on drawing the flight instead of a loading screen. */
     @WrapWithCondition(method = "startWaitingForNewLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreenAndShow(Lnet/minecraft/client/gui/screens/Screen;)V"))
     private boolean stellar_industries$noLoadingScreen(Minecraft game, Screen screen) {
-        return ClientFlight.flying() == null;
+        return Voyage.under() == null;
     }
 
     @WrapWithCondition(method = "handleSetEntityPassengersPacket", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;setOverlayMessage(Lnet/minecraft/network/chat/Component;Z)V"))
