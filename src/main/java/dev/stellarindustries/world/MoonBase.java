@@ -133,7 +133,12 @@ public final class MoonBase extends Structure {
                             if (s == BasePlan.Stuff.FILL && !level.getBlockState(p).isAir()) {
                                 continue;
                             }
-                            level.setBlock(p, state(s), 2);
+                            BlockState block = state(s);
+                            if (s == BasePlan.Stuff.PAD) {
+                                int px = x - at.getX(), pz = z - at.getZ();
+                                block = LaunchPadBlock.with(plan.at(px, y, pz - 1) == s, plan.at(px + 1, y, pz) == s, plan.at(px, y, pz + 1) == s, plan.at(px - 1, y, pz) == s);
+                            }
+                            level.setBlock(p, block, 2);
                         }
                     }
                 }

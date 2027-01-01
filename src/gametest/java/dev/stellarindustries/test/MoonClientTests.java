@@ -70,7 +70,7 @@ public final class MoonClientTests implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        try (TestSingleplayerContext w = context.worldBuilder().create()) {
+        try (TestSingleplayerContext w = context.worldBuilder().adjustSettings(c -> c.setGenerateStructures(true)).create()) {
             world = w;
             w.getConnection().waitForChunksRender();
             w.getServer().runOnServer(LifeTests::moonGround);

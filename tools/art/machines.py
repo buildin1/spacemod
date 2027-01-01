@@ -31,11 +31,20 @@ def plain(name, c, grain=0.03, seams=(), edge=True, rivets=False):
     s.fill(x, y, 16, 16, c, grain)
     if edge:
         s.line(x, y, 16, 1, 1.12), s.line(x, y, 1, 16, 1.06), s.line(x, y + 15, 16, 1, 0.76), s.line(x + 15, y, 1, 16, 0.84)
+    if edge:  # used: dirt gathers at the bottom, tools have slipped, paint is gone at the corners
+        for k in range(4):
+            s.line(x, y + 11 + k, 16, 1, 0.985 - 0.022 * k)
+        for _ in range(3):
+            a, b, n = s.r.randrange(2, 11), s.r.randrange(2, 13), s.r.randrange(2, 5)
+            for i in range(n):
+                s.mul(x + a + i, y + b + i // 2, 1.07), s.mul(x + a + i, y + b + i // 2 + 1, 0.94)
+        for a, b in ((0, 1), (1, 0), (15, 14), (14, 15), (0, s.r.randrange(4, 12)), (s.r.randrange(4, 12), 0)):
+            s.set(x + a, y + b, mix(s.px[x + a, y + b], rgb("6a4f3c"), 0.25))
     for k in seams:
         s.line(x, y + k, 16, 1, 0.78), s.line(x, y + k + 1, 16, 1, 1.08)
     if rivets:
         for a, b in ((2, 2), (13, 2), (2, 13), (13, 13)):
-            s.set(x + a, y + b, shade(c, 0.66)), s.set(x + a, y + b - 1, shade(c, 1.2))
+            s.set(x + a, y + b, shade(c, 0.6)), s.set(x + a, y + b - 1, shade(c, 1.24)), s.mul(x + a, y + b + 1, 0.86), s.mul(x + a, y + b + 2, 0.94)
     return x, y
 
 

@@ -242,7 +242,7 @@ public final class ClientFlight {
         if (phase == FlightPhase.BOARDING && jump) {
             if (warned && !letGo) {
                 held = 0;
-            } else if (++held == HOLD && !warned && Checklist.risky(game.player, this)) {
+            } else if (++held == HOLD && !warned && Checklist.risky(game.player, this, false)) {
                 warned = true;
                 letGo = false;
                 held = 0;

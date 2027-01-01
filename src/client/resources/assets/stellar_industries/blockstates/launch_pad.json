@@ -1,7 +1,55 @@
 {
-  "variants": {
-    "": {
-      "model": "stellar_industries:block/launch_pad"
+  "multipart": [
+    {
+      "apply": {
+        "model": "stellar_industries:block/launch_pad"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "stellar_industries:block/launch_pad_curb"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "stellar_industries:block/launch_pad_curb",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "stellar_industries:block/launch_pad_curb",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "stellar_industries:block/launch_pad_curb",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stellar_industries:block/launch_pad_grate"
+      }
     }
-  }
+  ]
 }

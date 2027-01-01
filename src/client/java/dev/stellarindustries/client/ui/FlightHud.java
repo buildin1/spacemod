@@ -210,7 +210,7 @@ public final class FlightHud implements HudElement {
 
     /** Before one gets out: only if something is missing, otherwise nothing should cover the view. */
     private static void lacking(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, double in) {
-        if (Checklist.risky(game.player, flight)) {
+        if (Checklist.risky(game.player, flight, true)) {
             Checklist.draw(g, game.font, game.player, flight, true, in);
         }
     }

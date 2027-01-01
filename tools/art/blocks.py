@@ -99,20 +99,42 @@ for x in range(16):
         s.set(x, y, shade(c, 1.1 if y == 0 else 0.72 if y == deep else 1))
 s.save(OUT / "block/moon_dust_side.png")
 
-# launch pad: a steel plate with a worn hazard edge, and its narrow side
+# launch pad: steel plates that fit together, a worn hazard curb that only runs around the whole, and a grate in the middle for the fire
 STEEL, DARK, YELLOW = rgb("7d868e"), rgb("33383f"), rgb("e0ae38")
 s = Sheet(16, 16, 21)
-s.fill(0, 0, 16, 16, STEEL, 0.03)
+s.fill(0, 0, 16, 16, STEEL, 0.035)
+s.line(0, 0, 16, 1, 1.1), s.line(0, 0, 1, 16, 1.07), s.line(0, 15, 16, 1, 0.74), s.line(15, 0, 1, 16, 0.8)
+for y in range(2, 14):
+    for x in range(2, 14):  # a tread, so that boots do not slip
+        if x % 4 == 1 and y % 4 == 1 or x % 4 == 2 and y % 4 == 2:
+            s.mul(x, y, 1.2)
+        elif x % 4 == 3 and y % 4 == 1 or x % 4 == 2 and y % 4 == 0:
+            s.mul(x, y, 0.86)
+for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+    s.set(x, y, DARK)
+for _ in range(9):  # where the fire has been
+    s.mul(s.r.randrange(16), s.r.randrange(16), 0.8)
+s.save(OUT / "block/launch_pad_top.png")
+s = Sheet(16, 16, 24)
 for y in range(16):
     for x in range(16):
-        if min(x, y, 15 - x, 15 - y) < 2:
-            s.set(x, y, shade(YELLOW if (x + y) // 3 % 2 else DARK, s.r.uniform(0.92, 1.04)))
-        elif (x - y) % 4 == 0 and (x + y) % 4 == 0:
-            s.mul(x, y, 1.18)
-            s.mul(x, y + 1, 0.82)
-for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-    s.set(x, y, DARK)
-s.save(OUT / "block/launch_pad_top.png")
+        c = YELLOW if (x + y) // 3 % 2 else DARK
+        s.set(x, y, shade(mix(c, STEEL, 0.55) if s.r.random() < 0.07 else c, s.r.uniform(0.92, 1.05)))
+s.line(0, 0, 16, 1, 1.18), s.line(0, 2, 16, 1, 0.78)
+s.save(OUT / "block/launch_pad_edge.png")
+s = Sheet(16, 16, 25)
+s.fill(0, 0, 16, 16, rgb("17181b"), 0.1)
+for k in range(0, 16, 3):
+    s.fill(0, k, 16, 1, rgb("565d64"), 0.06), s.line(0, k, 16, 1, 1.1)
+for k in (0, 5, 10, 15):
+    s.fill(k, 0, 1, 16, rgb("6b737b"), 0.05)
+s.fill(0, 0, 16, 1, rgb("8a939b")), s.fill(0, 15, 16, 1, rgb("454b52"))
+for y in range(16):  # burnt brown towards the middle
+    for x in range(16):
+        d = math.hypot(x - 7.5, y - 7.5)
+        if d < 6:
+            s.set(x, y, mix(s.px[x, y], rgb("3a2a20"), 0.5 * (1 - d / 6)))
+s.save(OUT / "block/launch_pad_grate.png")
 s = Sheet(16, 16, 22)
 s.fill(0, 0, 16, 16, STEEL, 0.03)
 s.line(0, 12, 16, 1, 1.2)
@@ -157,7 +179,7 @@ im.save(OUT.parent / "icon.png", optimize=True)
 # what feet leave in the dust: dark where the sole pressed it down, a bright rim where it went to
 (OUT / "misc").mkdir(parents=True, exist_ok=True)
 s = Sheet(64, 64, 51)
-INK = {"r": (255, 252, 240, 120), "R": (255, 252, 240, 190), "d": (30, 31, 38, 150), "D": (18, 19, 26, 205), "s": (30, 31, 38, 90)}
+INK = {"r": (214, 210, 198, 90), "R": (222, 218, 206, 150), "d": (30, 31, 38, 150), "D": (18, 19, 26, 205), "s": (30, 31, 38, 90)}
 
 
 def stamp(x, y, rows):
@@ -175,11 +197,12 @@ for j in range(16):  # the plate at the end of a landing leg
         d = max(abs(i - 7.5), abs(j - 7.5), (abs(i - 7.5) + abs(j - 7.5)) * 0.72)
         if d < 7.9:
             s.set(32 + i, j, INK["R" if d > 6.6 else "D" if d > 5.4 or (i + j) % 4 == 0 else "d"])
-for i in range(9):  # a streak that the jet drew, pointed at its far end
+for i in range(9):  # a streak that the jet drew: no edge, only grains of the darker ground below, fewer towards both ends
     for j in range(32):
-        w = 4.2 * math.sin(math.pi * ((j + 0.5) / 32) ** 0.7)
-        d = abs(i - 4 + 0.8 * math.sin(j * 0.5))
-        if d < w:
-            s.set(i, 16 + j, INK["r" if d > w - 1.3 else "s" if (i * 3 + j) % 5 else "d"])
+        t = (j + 0.5) / 32
+        w = 4.4 * math.sin(math.pi * t ** 0.7)
+        d = abs(i - 4 + 0.9 * math.sin(j * 0.45))
+        if d < w and s.r.random() < 1.15 - d / w * 0.7 - abs(t - 0.45) * 0.7:
+            s.set(i, 16 + j, (44, 45, 52, 105 if s.r.random() < 0.6 else 60))
 stamp(16, 16, [" " * 14] * 20)
 s.save(OUT / "misc/prints.png")

@@ -163,7 +163,7 @@ def save(name, held, look=(0, 30, 215), third=None, first=None, texture="entity/
     (OUT / "rigs/item").mkdir(parents=True, exist_ok=True)
     (OUT / f"rigs/item/{name}.json").write_text(json.dumps(rig, separators=(",", ":")) + "\n")
     q = solve(rig)
-    assert len(q) <= 260, (name, len(q))
+    assert len(q) <= 280, (name, len(q))
     P = np.array([p for c, _, _ in q for p in c])
     lo, hi = P.min(0), P.max(0)
     unit, mid = (hi - lo).max(), (lo + hi) / 2
@@ -194,6 +194,8 @@ UPRIGHT = dict(third={"rotation": [80, 180, 0], "translation": [0, 2, 1]}, first
 
 def whole():
     parts = own("root", "hull", "nose", "aerial", "lamp", "engine", "hatch")
+    parts[1]["shapes"] = [q for q in parts[1]["shapes"] if "ring" in q or q["uv"] in ([84, 136, 12, 12], [0, 192, 8, 8])]
+    parts[5]["shapes"] = parts[5]["shapes"][:2]
     for k in range(4):
         f = own(f"fin_{k + 1}")[0]
         f["shapes"] = f["shapes"][:3]

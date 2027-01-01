@@ -45,8 +45,8 @@ public final class Checklist {
     }
 
     /** Whether somebody should think again before this launch. */
-    public static boolean risky(Player p, ClientFlight flight) {
-        return !p.isCreative() && !p.isSpectator() && rows(p, flight, false).stream().anyMatch(r -> r.needed && !r.fine);
+    public static boolean risky(Player p, ClientFlight flight, boolean landing) {
+        return !p.isCreative() && !p.isSpectator() && rows(p, flight, landing).stream().anyMatch(r -> r.needed && !r.fine);
     }
 
     public static void draw(GuiGraphicsExtractor g, Font font, Player p, ClientFlight flight, boolean landing, double a) {

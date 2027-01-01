@@ -41,6 +41,20 @@ for b in cubes:
     write(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": NS + "block/" + b}}})
     write(ASSETS / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": NS + "block/" + b}})
 
+# the launch pad: one plate, a curb on each side where it ends, and a grate where it goes on to all four
+side = lambda t, uv, **f: {"texture": t, "uv": uv, **f}
+TEX = {"particle": NS + "block/launch_pad_top", "top": NS + "block/launch_pad_top", "side": NS + "block/launch_pad_side", "edge": NS + "block/launch_pad_edge", "grate": NS + "block/launch_pad_grate"}
+plate = {"from": [0, 0, 0], "to": [16, 4, 16], "faces": {"up": side("#top", [0, 0, 16, 16]), "down": side("#top", [0, 0, 16, 16], cullface="down"), **{d: side("#side", [0, 12, 16, 16], cullface=d) for d in ("north", "south", "east", "west")}}}
+curb = {"from": [0, 3, 0], "to": [16, 4.6, 2.6], "faces": {"up": side("#edge", [0, 0, 16, 3]), "north": side("#edge", [0, 4, 16, 6]), "south": side("#edge", [0, 8, 16, 9]), "east": side("#edge", [0, 4, 3, 6]), "west": side("#edge", [0, 4, 3, 6])}}
+grate = {"from": [1, 4, 1], "to": [15, 4.2, 15], "faces": {"up": side("#grate", [0, 0, 16, 16]), **{d: side("#grate", [0, 0, 16, 1]) for d in ("north", "south", "east", "west")}}}
+for name, parts in {"launch_pad": [plate], "launch_pad_curb": [curb], "launch_pad_grate": [grate]}.items():
+    write(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": TEX, "elements": parts})
+curbs = [curb, *({"from": a, "to": b, "faces": {k: side("#edge", [0, 0, 16, 3] if k == "up" else [0, 4, 16, 6]) for k in ("up", "north", "south", "east", "west")}} for a, b in (([0, 3, 13.4], [16, 4.6, 16]), ([0, 3, 2.6], [2.6, 4.6, 13.4]), ([13.4, 3, 2.6], [16, 4.6, 13.4])))]
+write(ASSETS / "models/item/launch_pad.json", {"parent": "minecraft:block/block", "textures": TEX, "elements": [plate, *curbs]})
+write(ASSETS / "items/launch_pad.json", {"model": {"type": "minecraft:model", "model": NS + "item/launch_pad"}})
+write(ASSETS / "blockstates/launch_pad.json", {"multipart": [{"apply": {"model": NS + "block/launch_pad"}}] + [{"when": {d: "false"}, "apply": {"model": NS + "block/launch_pad_curb", **({"y": y} if y else {})}} for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]
+    + [{"when": {d: "true" for d in ("north", "east", "south", "west")}, "apply": {"model": NS + "block/launch_pad_grate"}}]})
+
 # ground that lies in several pictures; the soft ones not turned, because their craters are all lit from the same side
 for b, more in {"moon_dust": 5, "moon_soil": 3, "moon_rock": 2, "moon_basalt": 2}.items():
     names = [b] + [f"{b}_{i}" for i in range(1, more + 1)]

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "stellar_industries:block/launch_pad"
+    "model": "stellar_industries:item/launch_pad"
   }
 }

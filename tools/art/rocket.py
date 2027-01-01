@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "src/client/resources/assets/stellar_industries"
 W, H = 128, 256
 WHITE, GREY, DARK, STEEL = rgb("dfe3e6"), rgb("8d969e"), rgb("33383f"), rgb("6b747d")
-ORANGE, YELLOW, BLUE, SOOT = rgb("d9622b"), rgb("e7b43a"), rgb("5fb7d8"), rgb("1c1b1d")
+ORANGE, YELLOW, BLUE, SOOT, RED = rgb("d9622b"), rgb("e7b43a"), rgb("5fb7d8"), rgb("1c1b1d"), rgb("c93a2b")
 s = Sheet(W, H, 7)
 bones = []
 
@@ -50,8 +50,13 @@ F = 14  # pixels of texture on one side of the hull
 def hull(v, h, base, seams=(), grain=0.025):
     s.fill(0, v, F * 8, h, base, grain)
     for f in range(8):  # every side a little different, with a light and a dark edge
-        s.line(f * F, v, 1, h, 1.06)
-        s.line(f * F + F - 1, v, 1, h, 0.86)
+        s.line(f * F, v, F, h, 1 + 0.018 * ((f * 5) % 3 - 1))
+        s.line(f * F, v, 1, h, 1.1)
+        s.line(f * F + F - 1, v, 1, h, 0.8)
+        for _ in range(2):  # where rain and frost ran down
+            x, y = f * F + s.r.randint(1, F - 2), v + s.r.randint(0, max(0, h - 6))
+            for k in range(min(s.r.randint(4, 11), v + h - y)):
+                s.mul(x, y + k, 0.93)
     for y in seams:
         s.line(0, v + y, F * 8, 1, 0.72)
         s.line(0, v + y + 1, F * 8, 1, 1.07)
@@ -69,11 +74,12 @@ for x in range(F * 8):  # soot creeping up from the engine
     top = s.r.randint(1, 5)
     for y in range(48 - top, 48):
         s.set(x, y, mix(s.px[x, y], SOOT, 0.35 + 0.13 * (y - 48 + top)))
-s.fill(F * 2 + 2, 6, 10, 26, shade(WHITE, 0.93), 0.02)  # frame of the hatch
-for x, y, w, h in ((F * 2 + 2, 6, 10, 1), (F * 2 + 2, 31, 10, 1), (F * 2 + 2, 6, 1, 26), (F * 2 + 11, 6, 1, 26)):
+W0 = 16  # frame of the hatch, as high as the hatch itself
+s.fill(F * 2 + 2, W0, 10, 26, shade(WHITE, 0.93), 0.02)
+for x, y, w, h in ((F * 2 + 2, W0, 10, 1), (F * 2 + 2, W0 + 25, 10, 1), (F * 2 + 2, W0, 1, 26), (F * 2 + 11, W0, 1, 26)):
     s.fill(x, y, w, h, STEEL)
-s.fill(F * 2 + 3, 7, 8, 24, rgb("2a2622"), 0.06)  # the way in, seen only while the hatch is open
-s.fill(F * 2 + 5, 8, 4, 2, rgb("ffe2a0")), s.fill(F * 2 + 4, 10, 6, 5, rgb("5c4a34"), 0.05)
+s.fill(F * 2 + 3, W0 + 1, 8, 24, rgb("2a2622"), 0.06)  # the way in, seen only while the hatch is open
+s.fill(F * 2 + 5, W0 + 2, 4, 2, rgb("ffe2a0")), s.fill(F * 2 + 4, W0 + 4, 6, 5, rgb("5c4a34"), 0.05)
 # band, 4 high, v 48
 s.fill(0, 48, F * 8, 4, DARK, 0.06)
 for x in range(0, F * 8, 7):
@@ -85,23 +91,56 @@ for f in (0, 4):
 for f in range(8):
     for y in range(3):  # small vents
         s.fill(f * F + 5, 74 + y * 2 - 2, 4, 1, shade(GREY, 0.8)) if f % 2 else None
+# signs and things on the skin
+EMBLEM = ["  ####  ", " #oooo# ", "#oo..oo#", "#o...^o#", "#o.^...#", "#oo.^oo#", " #oooo# ", "  ####  "]
+for f in (1, 5):  # the Moon, and a ship on its way
+    for y, row in enumerate(EMBLEM):
+        for x, ch in enumerate(row):
+            if ch != " ":
+                s.set(f * F + 3 + x, 58 + y, {"#": rgb("2c4a6b"), "o": rgb("16263c"), ".": rgb("d8d6cf"), "^": ORANGE}[ch])
+DIGIT = {"0": ("###", "# #", "# #", "# #", "###"), "7": ("###", "  #", " # ", " # ", " # ")}
+for f in (3, 7):  # its number
+    for i, d in enumerate("07"):
+        for y, row in enumerate(DIGIT[d]):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    s.set(f * F + 3 + i * 4 + x, 56 + y, rgb("2b2f35"))
+    s.fill(f * F + 3, 62, 7, 1, ORANGE)
+for f in (1, 5, 7):  # a small door with four screws, and an arrow: lift here
+    s.fill(f * F + 3, 19, 8, 7, shade(WHITE, 0.9), 0.02), s.line(f * F + 3, 19, 8, 1, 0.75), s.line(f * F + 3, 19, 1, 7, 0.8), s.line(f * F + 3, 25, 8, 1, 1.12)
+    for x, y in ((4, 20), (9, 20), (4, 24), (9, 24)):
+        s.set(f * F + x, y, rgb("59616a"))
+for f in (3, 6):
+    for y, w in enumerate((1, 3, 5, 1, 1)):
+        s.fill(f * F + 7 - w // 2, 20 + y, w, 1, RED)
+    s.fill(f * F + 4, 26, 7, 1, rgb("3a4047"))
+for x in range(F * 8):  # frost over the cold tank
+    if s.r.random() < 0.55:
+        for y in range(s.r.randint(1, 3)):
+            s.set(x, y + 1, mix(s.px[x, y + 1], rgb("f4fbff"), 0.6))
 # shoulder 12 high, v 78; nose 16 high, v 90; tip 10 high, v 106
 hull(78, 12, shade(WHITE, 0.98), (6,))
 hull(90, 16, ORANGE, (8,), 0.035)
 hull(106, 10, shade(ORANGE, 0.86), (), 0.04)
 # engine mount 6 high, v 116; bell 12 high, v 122
 hull(116, 6, STEEL, (), 0.06)
-for y in range(12):
-    s.fill(0, 122 + y, F * 8, 1, mix(rgb("9a7b5c"), SOOT, y / 13), 0.08)
+for y in range(12):  # the bell: small tubes side by side, blue and straw coloured from the heat, held by two rings
+    c = (rgb("8d9299"), rgb("8a8ea0"), rgb("7d7f9c"), rgb("8b7a86"), rgb("a08468"), rgb("a5845a"), rgb("97754f"), rgb("82654a"), rgb("6b5444"), rgb("51423a"), rgb("3a3230"), rgb("28252a"))[y]
+    s.fill(0, 122 + y, F * 8, 1, c, 0.05)
 for x in range(0, F * 8, 2):
-    s.line(x, 122, 1, 12, 0.84)
+    s.line(x, 122, 1, 12, 0.78)
+for y in (3, 8):
+    s.fill(0, 122 + y, F * 8, 1, rgb("aab1b8"), 0.04), s.line(0, 123 + y, F * 8, 1, 0.7)
+for x in range(3, F * 8, 7):  # bolts on the mount
+    s.set(x, 118, rgb("aab1b8")), s.set(x, 119, rgb("3a4047"))
 # caps and plain metals, from v 136
 s.fill(0, 136, 32, 32, STEEL, 0.05)
 s.fill(4, 140, 24, 24, shade(STEEL, 0.82), 0.05)
 s.fill(32, 136, 16, 48, GREY, 0.05)      # struts
 for y in range(136, 184, 8):
     s.line(32, y, 16, 1, 0.75)
-s.fill(48, 136, 16, 16, DARK, 0.08)      # feet
+s.fill(48, 136, 16, 16, DARK, 0.08)      # feet, yellow along the edge
+s.fill(48, 136, 8, 1, YELLOW, 0.05), s.fill(48, 143, 8, 1, shade(YELLOW, 0.7), 0.05), s.fill(50, 138, 4, 4, rgb("59616a"), 0.05)
 s.fill(48, 152, 16, 16, YELLOW, 0.05)    # warning stripes
 for y in range(16):
     for x in range(16):
@@ -111,6 +150,11 @@ s.fill(64, 136, 20, 36, WHITE, 0.03)     # fins
 s.fill(64, 136, 20, 4, ORANGE, 0.05)
 s.line(64, 140, 20, 1, 0.75)
 s.line(64, 158, 20, 1, 0.8)
+for k in range(4):  # each step of a fin: bare metal in front, two rivets, an orange end
+    s.fill(64 + k * 4 + 3, 141, 1, 31, rgb("8d969e"), 0.04), s.line(64 + k * 4, 141, 1, 31, 0.9)
+    for y in range(144, 170, 6):
+        s.set(65 + k * 4, y, rgb("9aa2a9"))
+    s.fill(64 + k * 4, 169, 4, 2, ORANGE, 0.04)
 s.fill(84, 136, 12, 12, STEEL, 0.03)     # window: frame and glass
 s.fill(86, 138, 8, 8, BLUE)
 for y in range(8):
@@ -123,6 +167,14 @@ s.fill(86, 151, 6, 5, STEEL), s.fill(87, 152, 4, 3, shade(BLUE, 0.7)), s.fill(91
 s.fill(96, 136, 4, 16, rgb("c6ced4"), 0.05)        # aerial
 s.fill(100, 136, 4, 4, rgb("ff5340"))              # lamp
 
+s.fill(0, 192, 16, 16, rgb("b9c0c6"), 0.03), s.line(0, 192, 16, 1, 1.15), s.line(0, 192, 1, 16, 1.1)  # pods of the small jets
+s.fill(2, 196, 5, 4, SOOT), s.fill(3, 197, 3, 2, rgb("3c4650"))
+s.fill(16, 192, 4, 48, rgb("c9ced3"), 0.03)  # a pipe down the side, with clamps
+s.line(16, 192, 1, 48, 1.12), s.line(19, 192, 1, 48, 0.72)
+for y in range(194, 240, 9):
+    s.fill(16, y, 4, 2, rgb("4a525b"))
+s.fill(24, 192, 8, 8, rgb("dfe3e6"), 0.03), s.fill(26, 194, 4, 4, rgb("59616a"))  # dish
+POD, PIPE, DISH = [0, 192, 8, 8], [16, 192, 4, 48], [24, 192, 8, 8]
 STRUT, FOOT, WARN, FIN, WINDOW, HATCH, AERIAL, LAMP, CAP = [32, 136, 8, 28], [48, 136, 8, 8], [48, 152, 16, 8], [64, 136, 20, 32], [84, 136, 12, 12], [84, 148, 10, 26], [96, 136, 2, 12], [100, 136, 2, 2], [0, 136, 32, 32]
 
 # ---- skeleton ------------------------------------------------------------------------------------------------
@@ -134,6 +186,12 @@ ring(root, 74, 100, 17, 17, 52, 26)
 ring(root, 100, 112, 17, 12.5, 78, 12)
 for turn, side in ((0, 1), (180, 1)):  # windows of the cabin, front and back
     cube(root, (-5, 80, 16.4), (5, 92, 18), WINDOW, (0, turn, 0))
+for turn in (0, 90, 180, 270):  # four pods with jets, where the gas comes out when the ship turns
+    cube(root, (14.2, 103, -2.2), (16.6, 108, 2.2), POD, (0, turn, 0))
+    cube(root, (16.4, 104.4, -1.1), (17.4, 106.6, 1.1), [2, 196, 5, 4], (0, turn, 0))
+for turn in (68, 248):  # the pipes from tank to tank
+    cube(root, (16.8, 24, -1), (18.6, 72, 1), PIPE, (0, turn, 0))
+cube(root, (16.6, 93, -2), (17.6, 97, 2), DISH, (0, 135, 0))
 nose = bone("nose", "root", (0, 112, 0))
 ring(nose, 112, 128, 12.5, 6, 90, 16)
 ring(nose, 128, 138, 6, 1.6, 106, 10)
@@ -145,6 +203,9 @@ engine = bone("engine", "root", (0, 22, 0))
 ring(engine, 16, 22, 11, 13, 116, 6, cap_bottom=CAP)
 ring(engine, 5, 17, 9.5, 4.5, 122, 12, cap_bottom=[0, 172, 16, 16])
 s.fill(0, 172, 16, 16, SOOT, 0.2)
+for turn in (20, 110, 200, 290):  # what brings fuel to it
+    cube(engine, (5.4, 13, -0.8), (7.2, 21, 0.8), [16, 200, 4, 8], (0, turn, 0))
+cube(engine, (-2.4, 14.5, 5), (2.4, 19.5, 9), [0, 136, 8, 8])
 hatch = bone("hatch", "root", (17, 41, -5.2))
 cube(hatch, (16.6, 28, -5), (17.8, 54, 5), HATCH)
 for i in range(4):
