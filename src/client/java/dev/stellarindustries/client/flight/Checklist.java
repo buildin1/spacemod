@@ -56,7 +56,8 @@ public final class Checklist {
     /** Everything about the start on one panel: where to, what is missing, and the button that one holds down. */
     public static void board(GuiGraphicsExtractor g, Font font, Player p, ClientFlight flight, Component to, Component button, boolean live, double held, Component below, double a) {
         List<Row> rows = rows(p, flight, false);
-        int list = rows.isEmpty() ? 0 : rows.size() * 18 + 6, h = 24 + list + 30, x = (g.guiWidth() - W) / 2, y = (int) Math.round(g.guiHeight() / 2.0 - h / 2.0 + 16 + 40 * (1 - Ease.smooth(a)));
+        int list = rows.isEmpty() ? 0 : rows.size() * 18 + 6, h = 24 + list + 30, x = (g.guiWidth() - W) / 2, clear = g.guiHeight() - 55 - (p.getArmorValue() > 0 ? 10 : 0) - h; // of the hearts, also in a small window
+        int y = (int) Math.round(Math.min(g.guiHeight() / 2.0 - h / 2.0 + 16, clear) + 40 * (1 - Ease.smooth(a)));
         Kit.panel(g, x, y, W, h);
         g.enableScissor(x + 20, y + 5, x + W - 20, y + 18);
         Kit.middle(g, font, to, x + W / 2 + Math.round(flight.turned() * 40), y + 8, Kit.INK, 1 - 0.7 * Math.abs(flight.turned()), false);

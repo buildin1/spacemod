@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0-beta.1
+
+这一版把空间站、防护服、地牢、星图和新界面一次放齐，还有从空间站跳下去的玩法。
+
+- **去空间站：** 带上折叠空间站，在星图里选地球轨道或月球轨道。飞过去、对接、离开、回家，全程没有加载界面。
+- **从空间站掉下去，会落回它绕着的那颗星球：**
+  - 背着再入伞包：趴在隔热盾上穿过大气，出了云层扔掉盾，小伞把主伞拉出来，平安落地。
+  - 没有伞包，穿着隔焰服：全身烧得通红，拖着火尾撞进地面，留下一个坑。
+  - 两样都没有：在半空烧成灰。东西不会烧掉，落在下面的地面上，聊天栏会写坐标。
+  - 在月球上空：宇航服会自动喷气刹车，没穿宇航服就会摔死。
+- **防护服：** 月面服能扛住月球的夜晚。外面可以再套一件外壳：舱外工作服喷气更有力，突击服挡攻击，暗影服自带灯，隔焰服不怕火。应急服折起来只占一格，撑三分钟。都在宇航服工作台做。
+- **真正的地牢：** 废弃月面基地的地下多了一层一层的通道，机械蟹王住在最里面的洞里，要先找到门禁卡。蟹王的贴图按原版的 16×16 重画。
+- **星图：** 坐进火箭按 M，恒星、行星和卫星都能放大，去不了的地方会写还差什么。
+- **界面换成原版的样子：** 宇航装备并进 E 键背包，不再单独占一个键。屏幕上的字都改短了，详细说明放在鼠标提示和航行日志里。
+- **第一次踏上月球** 有一段专门的镜头，一动就会跳过。
+
+要注意：地牢只出现在还没有去过的月面，旧存档请走远一些，或者开新存档。地牢里的机关和三种坠落结局都在两种显卡接口上自动跑过，真实显卡上的帧数、声音和多人还没有试过。
+
+怎么装：Minecraft 26.4.1、Fabric Loader 0.20.1 或更新、对应版本的 Fabric API，把这个 jar 放进 mods 文件夹。
+
+---
+
+Stations, suits, a dungeon, the star map and new screens, all in one build, and a way down from a station without a ship.
+
+- **To a station:** carry a folded station and choose Earth orbit or Moon orbit on the star map. The flight there, docking, leaving and the way home have no loading screen.
+- **Whoever falls off a station comes down on the body below it:**
+  - With a re-entry pack: face down on a heat shield through the air, the shield goes below the clouds, a small chute pulls out the large one, and you land safely.
+  - Without it but in a flame shell: glowing red, with a trail of fire, into the ground. It leaves a crater.
+  - With neither: burnt to ashes on the way. Your things do not burn. They lie on the ground below, and the chat says where.
+  - Above the Moon: the jets of a space suit brake by themselves. Without a suit the ground is the end.
+- **Suits:** the lunar suit keeps warm through the Moon's night. One shell goes over it: stronger jets, armour, a lamp, or one that fire does not get through. An emergency suit folds into one slot and lasts three minutes. All are made at the suit bench.
+- **A real dungeon:** halls under the abandoned base on the Moon, and the Lunar Mech-Crab King in a cave at their end, behind a gate that needs a card. Its textures are redrawn at the game's own 16×16.
+- **The star map:** sit in a rocket and press M. Look at stars, planets and moons up close. Where you cannot go yet, it says what is missing.
+- **Screens in the game's own style:** space gear is part of the inventory on E and no longer needs a key. The words on the screen are short, and the details are in tooltips and the Voyage Log.
+- **The first step on the Moon** has a scene of its own. Move, and it ends.
+
+Please note: the dungeon only appears where nobody has been on the Moon yet, so walk further in an old save or start a new one. All of this ran by itself on both graphics backends. Frame rates on real graphics cards, sound and multiplayer have not been tried.
+
+To install: Minecraft 26.4.1, Fabric Loader 0.20.1 or newer and the Fabric API for it, and this jar in the mods folder.
+
 ## 0.2.1-beta.1
 
 修试玩里发现的问题，外加一个改动：火箭举过头顶。
