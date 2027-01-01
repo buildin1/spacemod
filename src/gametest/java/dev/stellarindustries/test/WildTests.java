@@ -13,13 +13,15 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.Map;
 import java.util.TreeMap;
 
+import java.util.Set;
+
 /** An ordinary world, as a player would make it: is there enough in the ground to get going? */
 public final class WildTests implements FabricClientGameTest {
     private static final int SIDE = 18;
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if ("flight".equals(System.getenv("STELLAR_TESTS"))) {
+        if (Set.of("flight", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {

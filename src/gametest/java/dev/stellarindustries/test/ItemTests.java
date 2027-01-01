@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
+import java.util.Set;
+
 /** Everything solid one can hold, in the slots, on a wall, on the ground and in the hand, to look at. */
 public final class ItemTests implements FabricClientGameTest {
     private static final List<String> SOLID = List.of("rocket_t1", "rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "small_rocket_tube", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "battery",
@@ -34,7 +36,7 @@ public final class ItemTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if ("machines".equals(System.getenv("STELLAR_TESTS"))) {
+        if (Set.of("machines", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {

@@ -45,6 +45,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Function;
 
+import java.util.Set;
+
 /** Flies to the Moon and back like a player, and looks at every tick whether the change of worlds could be noticed. */
 public final class ClientTests implements FabricClientGameTest {
     private ClientGameTestContext context;
@@ -55,7 +57,7 @@ public final class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         this.context = context;
-        if ("machines".equals(System.getenv("STELLAR_TESTS"))) {
+        if (Set.of("machines", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         StellarIndustries.LOGGER.info("BACKEND " + context.computeOnClient(c -> RenderSystem.getDevice().getDeviceInfo().toString()));

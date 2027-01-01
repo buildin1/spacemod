@@ -35,6 +35,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.Set;
+
 /** Sets up every machine at work, looks at it in the world and into its window, and watches a rocket being put together. */
 public final class MachineClientTests implements FabricClientGameTest {
     /** What has to be put into a machine so that it works for a long time. */
@@ -51,7 +53,7 @@ public final class MachineClientTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if ("flight".equals(System.getenv("STELLAR_TESTS"))) {
+        if (Set.of("flight", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         this.context = context;

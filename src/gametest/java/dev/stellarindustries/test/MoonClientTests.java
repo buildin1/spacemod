@@ -64,6 +64,7 @@ public final class MoonClientTests implements FabricClientGameTest {
     private final List<String> wrong = new java.util.ArrayList<>();
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
+    private BlockPos yard = BlockPos.ZERO;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -76,14 +77,24 @@ public final class MoonClientTests implements FabricClientGameTest {
             w.getConnection().waitForChunksRender();
             w.getServer().runOnServer(LifeTests::moonGround);
             w.getServer().runOnServer(LifeTests::danger);
-            journal();
-            carrier();
-            suit();
-            creatures();
-            ground();
-            base();
-            house();
-            help();
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
+                if (e instanceof CrabKing k) {
+                    StellarIndustries.LOGGER.info("MACHINE the king goes: {} at {}, home {}, {} with {} health", e.getRemovalReason(), e.position(), k.home(), k.move().name(), k.getHealth(), new Throwable("here"));
+                }
+            });
+            if ("base".equals(System.getenv("STELLAR_TESTS"))) {
+                suit();
+                base();
+            } else {
+                journal();
+                carrier();
+                suit();
+                creatures();
+                ground();
+                base();
+                house();
+                help();
+            }
         }
         if (!wrong.isEmpty()) {
             throw new AssertionError(wrong.size() + " wrong: " + String.join("; ", wrong));
@@ -413,6 +424,14 @@ public final class MoonClientTests implements FabricClientGameTest {
             if (i == 14) {
                 shot("base_wrong_door");
             }
+            if (i % 4 == 0) {
+                StellarIndustries.LOGGER.info("MACHINE the laboratory: {}", (Object) world.getServer().computeOnServer(s -> {
+                    ServerLevel moon = s.getLevel(Places.MOON);
+                    MachineEntity m = (MachineEntity) moon.getBlockEntity(o.offset(38, 1, 37));
+                    ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+                    return m.state() + " note " + m.note + " " + m.a + " " + m.b + " " + m.c + ", door " + moon.getBlockState(o.offset(33, 1, 50)) + ", speed " + p.getDeltaMovement() + " at " + p.position();
+                }));
+            }
         }
         StellarIndustries.LOGGER.info("MACHINE the air took somebody from 48.2 to {}", far[0]);
         check(far[0] > 50.5, "nobody was carried off, only to " + far[0]);
@@ -427,6 +446,7 @@ public final class MoonClientTests implements FabricClientGameTest {
     /** The king in its yard: every move once, the fall through the thin roof, its end and what it leaves. */
     private void king(BlockPos o) {
         BlockPos home = o.offset(BasePlan.RING_X, 1, BasePlan.RING_Z);
+        yard = home;
         double[] crust = BasePlan.crusts()[0];
         server((p, level) -> {
             p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 33.5);
@@ -551,6 +571,12 @@ public final class MoonClientTests implements FabricClientGameTest {
     private void act(Boss.Move move) {
         server((p, level) -> {
             p.setHealth(20);
+            if (kings(level).isEmpty()) { // wrong, and said so already, but the rest can still be looked at
+                CrabKing k = dev.stellarindustries.registry.SIEntities.CRAB_KING.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                k.snapTo(yard.getX() + 0.5, yard.getY(), yard.getZ() + 0.5, 0, 0);
+                k.home(yard);
+                level.addFreshEntity(k);
+            }
             kings(level).getFirst().start(move);
         });
     }
