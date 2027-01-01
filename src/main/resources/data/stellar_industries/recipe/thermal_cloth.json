@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "stellar_industries:sealed_fabric",
+    "stellar_industries:sealed_fabric",
+    "stellar_industries:moon_fluff"
+  ],
+  "result": {
+    "id": "stellar_industries:thermal_cloth",
+    "count": 2
+  }
+}

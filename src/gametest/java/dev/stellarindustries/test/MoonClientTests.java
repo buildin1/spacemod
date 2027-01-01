@@ -263,7 +263,7 @@ public final class MoonClientTests implements FabricClientGameTest {
         context.waitFor(c -> c.gui.screen() == null, 40);
         server((p, level) -> p.setGameMode(GameType.CREATIVE));
         context.waitTicks(5);
-        context.runOnClient(c -> c.gameMode.handleCreativeModeItemAdd(SIItems.OXYGEN_TANK_MEDIUM.full(), GearSlots.LAST));
+        context.runOnClient(c -> c.gameMode.handleCreativeModeItemAdd(SIItems.OXYGEN_TANK_MEDIUM.full(), GearSlots.FIRST + Gear.RIGHT));
         context.waitTicks(5);
         check(world.getServer().computeOnServer(s -> Gear.of(s.getPlayerList().getPlayers().getFirst()).right().is(SIItems.OXYGEN_TANK_MEDIUM)), "creative mode cannot fill the slots");
         context.setScreen(() -> {

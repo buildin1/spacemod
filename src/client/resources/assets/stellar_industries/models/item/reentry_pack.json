@@ -1,0 +1,110 @@
+{
+  "gui_light": "side",
+  "textures": {
+    "particle": "stellar_industries:block/aluminum_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -154.0,
+        -30.0,
+        -180.0
+      ],
+      "translation": [
+        0.172,
+        1.064,
+        0
+      ],
+      "scale": [
+        0.8041,
+        0.8041,
+        0.8041
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.2,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        205,
+        0
+      ],
+      "translation": [
+        0.6,
+        2.4,
+        0
+      ],
+      "scale": [
+        0.425,
+        0.425,
+        0.425
+      ]
+    }
+  }
+}

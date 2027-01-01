@@ -27,8 +27,12 @@ public final class Speed {
     public static double at(FlightScript s, FlightScript.Moment m) {
         if (m.atStation && Math.hypot(m.along, m.rise) < 20_000) { // here it only matters how fast one comes closer
             FlightScript.Moment a = s.sample(m.t - .05), c = s.sample(m.t + .05);
-            return Math.hypot(a.along - c.along, a.rise - c.rise) / 100;
+            return Math.min(Math.hypot(a.along - c.along, a.rise - c.rise) / 100, around(s, m));
         }
+        return around(s, m);
+    }
+
+    private static double around(FlightScript s, FlightScript.Moment m) {
         Body b = m.nearEarth ? Body.EARTH : Body.MOON;
         double km = Math.max(0, m.height / 1000), r = b.radius() + km, free, slow;
         if (m.nearEarth) {

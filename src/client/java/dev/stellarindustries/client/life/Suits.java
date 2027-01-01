@@ -19,6 +19,8 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +33,26 @@ public final class Suits {
     private static final String[] PARTS = {"body", "head", "right_arm", "left_arm", "right_leg", "left_leg"}, SIZES = {"small", "medium", "large"};
 
     /** What the layer has to know. */
-    public record Look(int left, int right, float visor) {
+    public record Look(Identifier model, int left, int right, float visor, boolean pack) {
+    }
+
+    private static final Identifier BARE = StellarIndustries.id("suit/bare"), EMERGENCY = StellarIndustries.id("suit/emergency");
+
+    /** One model for everything that is worn together: the suit's name without its "_suit", and that of the shell without its "_shell". */
+    private static Identifier model(Gear gear) {
+        if (!gear.suited()) {
+            return gear.emergency() ? EMERGENCY : BARE;
+        }
+        String shell = gear.shell().isEmpty() ? "none" : name(gear.shell()).getPath().replace("_shell", "");
+        return name(gear.suit()).withPath(p -> "suit/" + p.replace("_suit", "") + "_" + (shell.equals("emergency_suit") ? "none" : shell));
+    }
+
+    private static Identifier name(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem());
+    }
+
+    private static @Nullable Look look(Gear gear, float visor) {
+        return gear.closed() || gear.falls() ? new Look(model(gear), size(gear.left()), size(gear.right()), visor, gear.falls()) : null;
     }
 
     public static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "stellar_industries suit");
@@ -62,7 +83,7 @@ public final class Suits {
 
     public static void extract(Player p, AvatarRenderState state, float partial) {
         Gear gear = Gear.of(p);
-        state.setData(LOOK, gear.closed() ? new Look(size(gear.left()), size(gear.right()), (float) visor(p, partial)) : null);
+        state.setData(LOOK, look(gear, (float) visor(p, partial)));
     }
 
     private static int size(ItemStack bottle) {
@@ -70,7 +91,10 @@ public final class Suits {
     }
 
     private static RigPose pose(Look look) {
-        RigPose pose = new RigPose(RigFile.get(StellarIndustries.id("suit")));
+        RigPose pose = new RigPose(RigFile.get(look.model));
+        if (!look.pack) {
+            pose.size("reentry", 0, 0, 0);
+        }
         pose.turn("visor", 88 * look.visor, 0, 0).shift("visor", 0, 1.6f * look.visor, 0.9f * look.visor);
         for (int i = 0; i < 3; i++) {
             if (look.left != i) {
@@ -95,7 +119,7 @@ public final class Suits {
         if (me == null || !Gear.of(me).closed()) {
             return;
         }
-        RigPose pose = pose(new Look(-1, -1, 0));
+        RigPose pose = pose(new Look(model(Gear.of(me)), -1, -1, 0, false));
         String own = right ? "right_arm" : "left_arm";
         for (String part : PARTS) {
             if (!part.equals(own)) {

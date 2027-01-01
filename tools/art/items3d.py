@@ -55,6 +55,17 @@ for j in range(16):
 x, y = tile("paper", rgb("ece4cf"), 0.02, edge=False)  # a filter, folded
 for i in range(16):
     s.line(x + i, y, 1, 16, (1.05, 0.72)[i % 2])
+for name, c, gap in (("c_lunar", rgb("c9ced6"), 4), ("c_sack", rgb("f0b52e"), 8), ("c_night", rgb("2c3550"), 8), ("c_foil", rgb("d9c08a"), 5)):
+    x, y = tile(name, c, 0.035)
+    for j in range(16):
+        for i in range(16):
+            if (i + j) % gap == 0 or (i - j) % gap == 0:
+                s.mul(x + i, y + j, 0.85)
+x, y = tile("c_canvas", rgb("4d5a45"), 0.05)
+s.line(x, y + 4, 16, 1, 0.75), s.line(x, y + 11, 16, 1, 0.75)
+x, y = tile("ember", rgb("2a2625"), 0.08)
+for k in range(9):
+    s.set(x + s.r.randrange(1, 15), y + s.r.randrange(1, 15), rgb("ff9a3c"))
 x, y = tile("board", rgb("1f7a4d"), 0.05)
 for a, b, w, h in ((2, 3, 7, 1), (8, 3, 1, 6), (3, 9, 1, 5), (3, 12, 9, 1), (12, 5, 1, 8)):
     s.fill(x + a, y + b, w, h, rgb("e0b04a"))
@@ -293,12 +304,52 @@ ring(b, 7.2, 9.6, 2.2, 1.9, "glow_violet"), ring(b, 9.6, 10.8, 1.9, 0.7, "glow_v
 save("sensor", 0.42, (0, 30, 215))
 
 # the suit, folded over its own helmet as it comes off the bench
-b = bone("suit")
-box(b, -5.5, 0, -3, 5.5, 9, 3, "cloth"), box(b, -5.7, 2, -3.2, 5.7, 3.4, 3.2, "orange"), box(b, -2.6, 4.6, -4, 2.6, 8, -2.6, "steel"), box(b, -8.2, 1.2, -2.2, -5.5, 8.4, 2.2, "cloth"), box(b, 5.5, 1.2, -2.2, 8.2, 8.4, 2.2, "cloth")
-box(b, -8.3, 1, -2.3, -5.4, 2.6, 2.3, "dark"), box(b, 5.4, 1, -2.3, 8.3, 2.6, 2.3, "dark"), box(b, -4, 1.4, 3, 4, 8.6, 5.4, "alu"), box(b, -4.4, 9, -3.4, 4.4, 10.2, 3.6, "steel")
-box(b, -4.6, 10, -3.8, 4.6, 18, 4.6, "white"), box(b, -3.8, 11.2, -4.6, 3.8, 16.8, -3.6, "visor"), box(b, -5.2, 12.4, -1.2, -4.5, 15.6, 2, "orange"), box(b, 4.5, 12.4, -1.2, 5.2, 15.6, 2, "orange")
-box(bone("glow_sign"), -1.9, 5.4, -4.15, 1.9, 7.3, -3.9, "glow_cyan")
+def folded(name, cloth, trim, visor="visor", bare=False, turn=205):
+    b = bone("suit")
+    box(b, -5.5, 0, -3, 5.5, 9, 3, cloth), box(b, -5.7, 2, -3.2, 5.7, 3.4, 3.2, trim), box(b, -8.2, 1.2, -2.2, -5.5, 8.4, 2.2, cloth), box(b, 5.5, 1.2, -2.2, 8.2, 8.4, 2.2, cloth)
+    box(b, -4.6, 10, -3.8, 4.6, 18, 4.6, "white" if cloth == "cloth" else cloth), box(b, -3.8, 11.2, -4.6, 3.8, 16.8, -3.6, visor), box(b, -4.4, 9, -3.4, 4.4, 10.2, 3.6, trim if bare else "steel")
+    if not bare:
+        box(b, -2.6, 4.6, -4, 2.6, 8, -2.6, "steel"), box(b, -8.3, 1, -2.3, -5.4, 2.6, 2.3, "dark"), box(b, 5.4, 1, -2.3, 8.3, 2.6, 2.3, "dark"), box(b, -4, 1.4, 3, 4, 8.6, 5.4, "alu")
+        box(b, -5.2, 12.4, -1.2, -4.5, 15.6, 2, trim), box(b, 4.5, 12.4, -1.2, 5.2, 15.6, 2, trim)
+        box(bone("glow_sign"), -1.9, 5.4, -4.15, 1.9, 7.3, -3.9, "glow_cyan")
+    return b
+
+
+folded("orbital_suit", "cloth", "orange")
 save("orbital_suit", 0.54, (0, 22, 205), **UPRIGHT)
+b = folded("lunar_suit", "c_lunar", "blue")
+for k in range(4):
+    box(b, -3.4 + k * 1.9, 8.2, 3.4, -2.8 + k * 1.9, 10.8, 5.6, "alu")
+save("lunar_suit", 0.54, (0, 22, 205), **UPRIGHT)
+b = folded("emergency_suit", "c_sack", "red", "screen", True)
+box(b, -2, 4.4, -3.6, 2, 7.4, -2.8, "red")
+save("emergency_suit", 0.5, (0, 22, 205), **UPRIGHT)
+
+b = bone("shell")  # what goes over a suit hangs on a stand: no face behind it
+box(b, -4.6, 3, -2.6, 4.6, 13.6, 2.6, "white"), box(b, -4.8, 2.4, -2.8, 4.8, 4, 2.8, "dark"), box(b, -2.6, 6, -3.2, 2.6, 9, -2.4, "yellow")
+for x in (-1, 1):
+    c, d = sorted((5 * x, 7 * x))
+    box(b, c, 5.4, -6, d, 7, 4, "steel"), box(b, c - 0.1, 6.8, -6.2, d + 0.1, 8.8, -4.6, "dark"), box(b, c, 11.4, 0.6, d, 14, 3, "nozzle"), box(b, min(4.4 * x, 5.4 * x), 11.8, 1, max(4.4 * x, 5.4 * x), 13.4, 2.4, "steel")
+save("eva_shell", 0.5, (0, 22, 205), **UPRIGHT)
+b = bone("shell")
+box(b, -4.8, 3, -2.8, 4.8, 13.8, 2.8, "steel"), box(b, -1, 3.4, -3.3, 1, 13.9, -2.4, "red"), box(b, -5, 2.2, -3, 5, 4, 3, "dark")
+for x in (-1, 1):
+    c, d = sorted((4.2 * x, 8 * x))
+    box(b, c, 10.4, -3.2, d, 14.6, 3.2, "alu"), box(b, c, 10, -3.3, d, 11, 3.3, "dark")
+box(b, -4, 14, -3.4, 4, 17, 3.6, "steel"), box(b, -0.8, 16.8, -3, 0.8, 18.4, 3.2, "red")
+save("assault_shell", 0.52, (0, 22, 205), **UPRIGHT)
+b = bone("shell")
+box(b, -4.6, 2, -2.6, 4.6, 12, 2.6, "c_night"), box(b, -7.2, 3.6, -2, -4.6, 11.6, 2, "c_night"), box(b, 4.6, 3.6, -2, 7.2, 11.6, 2, "c_night"), box(b, -4.8, 7, -2.8, 4.8, 8, 2.8, "blue"), box(b, -4.4, 12, -3.4, 4.4, 17.4, 4, "c_night"), box(b, -3.6, 12.4, -3.6, 3.6, 15.4, -3, "black")
+for x in (-1, 1):
+    c, d = sorted((3.8 * x, 6 * x))
+    box(b, c, 14.6, -3.6, d, 17, 0.6, "steel"), box(bone(f"glow_lamp{x}"), c + 0.2, 14.9, -3.9, d - 0.2, 16.7, -3.5, "glow_cyan")
+save("cave_shell", 0.52, (0, 22, 205), **UPRIGHT)
+b = bone("shell")
+box(b, -5, 1, -3, 5, 12, 3, "c_foil"), box(b, -5.2, 0.4, -3.2, 5.2, 1.8, 3.2, "red"), box(b, -7.8, 2.6, -2.4, -5, 11.6, 2.4, "c_foil"), box(b, 5, 2.6, -2.4, 7.8, 11.6, 2.4, "c_foil"), box(b, -4.8, 12, -4, 4.8, 18, 4.4, "c_foil"), box(b, -3.4, 13, -4.6, 3.4, 16.4, -3.8, "visor"), box(b, -5.2, 17, -5, 5.2, 18.6, 4.6, "c_foil")
+save("lava_shell", 0.52, (0, 22, 205), **UPRIGHT)
+b = bone("pack")
+box(b, -5, 2, -3, 5, 9, 3, "c_canvas"), box(b, -5.3, 0.6, -3.3, 5.3, 2.2, 3.3, "ember"), box(b, -5.15, 4.6, -3.15, 5.15, 5.8, 3.15, "orange"), box(b, -3.8, 9, -2, 3.8, 10.4, 2, "c_canvas"), box(b, 1.6, 6.4, -3.9, 3.8, 8, -3, "red"), box(b, -3.6, 2.6, -3.7, -2.4, 9.4, -3, "dark"), box(b, -0.4, 10.4, -0.6, 0.4, 11.8, 0.6, "steel")
+save("reentry_pack", 0.5, (0, 26, 210))
 
 for k, x in enumerate((-3.6, 3.6)):
     b = bone(f"boot{k}")
@@ -400,7 +451,7 @@ def draw(name, rig, V, slot, off, mid, unit, size):
 
 
 if len(sys.argv) > 1:
-    sheet = Image.new("RGB", (8 * 200, 3 * 250), (72, 74, 84))
+    sheet = Image.new("RGB", (8 * 200, 5 * 250), (72, 74, 84))
     for i, (name, rig, V, slot, off, mid, unit, n) in enumerate(MADE):
         x, y = i % 8 * 200, i // 8 * 250
         big, small = draw(name, rig, V, slot, off, mid, unit, 190), draw(name, rig, V, slot, off, mid, unit, 32)

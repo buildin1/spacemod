@@ -119,7 +119,7 @@ for m in MACHINES:
 # ---- items ---------------------------------------------------------------------------------------------------
 items = ["rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "flight_data", "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter",
          "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "crude_oil_bucket", "rocket_fuel_bucket", "liquid_oxygen_bucket",
-         "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube", "satellite_carrier", "station_kit", "rescue_beacon", "orbital_suit"]
+         "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube", "satellite_carrier", "station_kit", "rescue_beacon", "orbital_suit", "lunar_suit", "emergency_suit", "eva_shell", "assault_shell", "cave_shell", "lava_shell", "reentry_pack", "heat_tile", "thermal_cloth", "lead_lining"]
 for m, mined in METALS.items():
     items += [m + "_ingot", m + "_nugget", m + "_plate"] + (["raw_" + m, m + "_dust"] if mined else [])
 items += ["iron_dust", "copper_dust", "gold_dust"]
@@ -128,7 +128,7 @@ items += [d[0] for d in MOBS.values()] + [m + "_spawn_egg" for m in MOBS]
 items += ["lunar_mech_crab_king_spawn_egg", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves", "gate_card"]
 # things one can hold that are solid: tools/art/items3d.py makes their models
 SOLID = {"rocket_t1", "rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "small_rocket_tube", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "battery", "motor", "valve", "filter",
-         "sensor", "orbital_suit", "magnetic_boots", "blink_thruster", "static_gloves", "rescue_beacon", "satellite_carrier", "station_kit", "crab_bearing", "crab_relic_case"}
+         "sensor", "orbital_suit", "magnetic_boots", "blink_thruster", "static_gloves", "rescue_beacon", "satellite_carrier", "station_kit", "crab_bearing", "crab_relic_case", "lunar_suit", "emergency_suit", "eva_shell", "assault_shell", "cave_shell", "lava_shell", "reentry_pack"}
 for i in SOLID:
     assert '"stellar_industries:rig"' in (ASSETS / f"items/{i}.json").read_text(), i + " must be a solid model"
 for i in items:
@@ -187,6 +187,12 @@ for m, (drop, low, high) in MOBS.items():
 
 for b, drop in (("supply_crate", ("minecraft:bread", "minecraft:string", "minecraft:iron_nugget", "aluminum_nugget")), ("supply_shelf", ("tin_plate", "minecraft:paper", "minecraft:redstone", "minecraft:glass_bottle"))):
     loot(b, [{"type": "minecraft:item", "weight": 3, "name": own(d), "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]} for d in drop] + [{"type": "minecraft:empty", "weight": 6}])
+
+# ---- what suits can do: whoever adds one only has to put it under the right tags -------------------------------------
+LATER = {"heat": ["acid_suit", "cryo_suit", "stellar_suit", "beach_shirt"], "radiation": ["mars_suit", "diving_suit_1", "diving_suit_2", "diving_suit_3", "acid_suit", "cryo_suit", "stellar_suit", "lead_shell"]}
+TRAITS = {"sealed": ["orbital_suit", "lunar_suit", "emergency_suit"], "night": ["lunar_suit", "cave_shell"], "radiation": ["lunar_suit", "lava_shell"], "heat": ["lava_shell"], "lamp": ["cave_shell"], "jets": ["eva_shell"], "armor": ["assault_shell"]}
+for t, who in TRAITS.items():
+    write(OUT / f"tags/item/trait/{t}.json", {"values": [NS + w for w in who] + [{"id": NS + w, "required": False} for w in LATER.get(t, [])]})
 
 # ---- tags ----------------------------------------------------------------------------------------------------
 solid = ["launch_pad"] + GROUND + cubes + MACHINES + OLD_BASE + ALONE
@@ -312,6 +318,16 @@ shaped("oxygen_tank_large", 1, [" O ", "TOT", " T "], O="oxygen_tank_medium", T=
 
 shaped("sensor", 1, [" M ", "CBC", " M "], M=("minecraft:amethyst_shard", "minecraft:quartz"), B="basic_chip", C=COPPER)
 shaped("suit_bench", 1, ["ALA", "ASA", "A A"], A=A, L="minecraft:loom", S="sensor")
+shapeless("thermal_cloth", 2, "sealed_fabric", "sealed_fabric", "moon_fluff")
+shapeless("lead_lining", 1, "lead_plate", "lead_plate", "sealed_fabric")
+machine("heating", "heat_tile", 120, 1920, [("silica", 1), ("minecraft:clay_ball", 2)], [("heat_tile", 2)])
+machine("tailoring", "reentry_pack", 200, 0, [("sealed_fabric", 6), ("minecraft:string", 8), ("heat_tile", 4), ("valve", 1)], [("reentry_pack", 1)])
+machine("tailoring", "emergency_suit", 100, 0, [("sealed_fabric", 3), ("oxygen_tank_small", 1)], [("emergency_suit", 1)])
+machine("tailoring", "lunar_suit", 300, 0, [("orbital_suit", 1), ("titanium_plate", 4), ("thermal_cloth", 6), ("lead_lining", 2)], [("lunar_suit", 1)])
+machine("tailoring", "eva_shell", 240, 0, [("suit_scrap", 4), ("motor", 2), ("valve", 2), ("minecraft:string", 4)], [("eva_shell", 1)])
+machine("tailoring", "assault_shell", 240, 0, [("suit_scrap", 4), ("steel_plate", 8), ("titanium_plate", 4)], [("assault_shell", 1)])
+machine("tailoring", "cave_shell", 240, 0, [("crab_glass", 4), ("thermal_cloth", 4), ("battery", 1)], [("cave_shell", 1)])
+machine("tailoring", "lava_shell", 300, 0, [("heat_tile", 12), ("rare_earth", 4), ("titanium_plate", 4), ("sealed_fabric", 4)], [("lava_shell", 1)])
 machine("tailoring", "orbital_suit", 200, 0, [("sealed_fabric", 8), ("pressure_glass_lens", 1), ("oxygen_tank_small", 1)], [("orbital_suit", 1)])
 shaped("small_rocket_tube", 1, ["AGA", "AGA", "AGA"], A=A, G="minecraft:gunpowder")
 shaped("satellite_carrier", 1, [" S ", "STS", "S S"], S=S, T="small_rocket_tube")

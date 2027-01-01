@@ -52,7 +52,7 @@ import java.util.TreeMap;
 public final class FromNothingTests {
     /** What one finds, cuts and shears in the usual world. */
     private static final List<String> FOUND = List.of("oak_log", "cobblestone", "coal", "raw_iron", "raw_copper", "redstone", "sand", "gravel", "flint", "white_wool", "string", "leather", "dried_kelp", "sugar_cane",
-            "gunpowder", "amethyst_shard", "quartz", "stellar_industries:raw_aluminum", "stellar_industries:raw_tin", "stellar_industries:raw_lead", "stellar_industries:silica", "stellar_industries:crude_oil_bucket");
+            "gunpowder", "amethyst_shard", "quartz", "clay_ball", "stellar_industries:raw_aluminum", "stellar_industries:raw_tin", "stellar_industries:raw_lead", "stellar_industries:silica", "stellar_industries:crude_oil_bucket");
     /** Where the machines stand in the test, the wire runs between them. */
     private static final Map<String, BlockPos> PLACES = Map.ofEntries(Map.entry("hand_press", new BlockPos(0, 1, 0)), Map.entry("electric_press", new BlockPos(1, 1, 0)), Map.entry("electric_furnace", new BlockPos(2, 1, 0)),
             Map.entry("circuit_fabricator", new BlockPos(3, 1, 0)), Map.entry("suit_bench", new BlockPos(4, 1, 0)), Map.entry("arc_furnace", new BlockPos(5, 1, 0)), Map.entry("coal_generator", new BlockPos(6, 1, 0)),
@@ -140,6 +140,37 @@ public final class FromNothingTests {
             StellarIndustries.LOGGER.info("MACHINE from nothing: done after {} ticks, {} coal burnt for power", h.getTick(), coalBurnt);
             h.findOneEntity(SIEntities.ROCKET).discard();
         });
+    }
+
+    /** What is found on the Moon or taken from what lives there. */
+    private static final List<String> MOON = List.of("lunar_ice", "ilmenite", "rare_earth", "helium3_dust", "silica_sand", "moon_dust", "moon_rock", "moon_basalt", "moon_soil", "moon_fluff", "crab_glass", "suit_scrap");
+
+    /** After the first landing nothing may be out of reach: whatever this mod has must be found, made, or be a gift of the king. */
+    @GameTest
+    public void nothingIsOutOfReach(GameTestHelper h) {
+        FromNothingTests all = new FromNothingTests();
+        all.h = h;
+        FOUND.forEach(f -> all.rank.put(item(f), 0));
+        all.learn();
+        for (String early : List.of("station_kit", "reentry_pack", "emergency_suit", "orbital_suit")) { // wanted before anybody has been on the Moon
+            h.assertTrue(all.rank.containsKey(item("stellar_industries:" + early)), early + " cannot be made before the first landing");
+        }
+        all.rank.keySet().removeIf(i -> all.rank.get(i) > 0);
+        all.ways.clear();
+        MOON.forEach(f -> all.rank.put(item("stellar_industries:" + f), 0));
+        all.learn();
+        List<String> gifts = List.of("blink_thruster", "crab_bearing", "crab_relic_case", "magnetic_boots", "static_gloves", "separation_blueprint", "gate_card", "rocket_t1", "supply_crate", "supply_shelf", "hot_groove");
+        List<String> missing = new ArrayList<>();
+        for (Item i : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(i);
+            String name = id.getPath();
+            boolean built = name.contains("base_") || name.endsWith("_ore") || name.endsWith("_spawn_egg") || name.endsWith("_bucket") || name.startsWith("crumbling") || name.startsWith("helium3_regolith");
+            if (id.getNamespace().equals(StellarIndustries.ID) && !built && !gifts.contains(name) && !all.rank.containsKey(i)) {
+                missing.add(name);
+            }
+        }
+        h.assertTrue(missing.isEmpty(), "there is no way to " + missing);
+        h.succeed();
     }
 
     // ---- the plan --------------------------------------------------------------------------------------------

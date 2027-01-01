@@ -39,6 +39,9 @@ public final class Checklist {
         all.add(new Row(new ItemStack(SIItems.ORBITAL_SUIT), Component.translatable(KEY + ".suit"), gear.closed(), true, ""));
         all.add(new Row(new ItemStack(SIItems.OXYGEN_TANK_SMALL), Component.translatable(KEY + ".oxygen"), gear.oxygen() >= OXYGEN, true, LifeHud.clock(gear.oxygen())));
         all.add(new Row(SIFluids.bucket("rocket_fuel"), Component.translatable(KEY + ".fuel"), flight.fuel() >= (landing ? 0.445 : 0.895), true, Math.round(flight.fuel() * 100) + "%"));
+        if (flight.path().to() == Stop.EARTH_STATION) { // only good to have, but whoever drifts off without one does not come back
+            all.add(new Row(new ItemStack(SIItems.REENTRY_PACK), Component.translatable(KEY + ".pack"), gear.falls(), false, ""));
+        }
         all.add(new Row(new ItemStack(SIItems.RESCUE_BEACON), Component.translatable(KEY + ".beacon"), p.getInventory().contains(s -> s.is(SIItems.RESCUE_BEACON)), false, ""));
         return all;
     }

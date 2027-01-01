@@ -1,0 +1,38 @@
+{
+  "values": [
+    "stellar_industries:lunar_suit",
+    "stellar_industries:lava_shell",
+    {
+      "id": "stellar_industries:mars_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:diving_suit_1",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:diving_suit_2",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:diving_suit_3",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:acid_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:cryo_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:stellar_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:lead_shell",
+      "required": false
+    }
+  ]
+}

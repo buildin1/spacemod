@@ -1,5 +1,6 @@
 package dev.stellarindustries.mixin;
 
+import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.life.GearSlots;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +24,7 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void stellar$slots(Inventory inventory, boolean active, Player owner, CallbackInfo info) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < Gear.SLOTS; i++) {
             addSlot(new GearSlots(owner, i));
         }
     }

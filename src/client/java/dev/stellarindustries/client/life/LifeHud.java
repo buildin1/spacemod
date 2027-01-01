@@ -75,7 +75,7 @@ public final class LifeHud implements HudElement {
 
     /** Ten small bottles are what one has with one, and beside them stands how long it lasts. */
     private void bottles(GuiGraphicsExtractor g, Font font, Life life, Gear gear, double a) {
-        int right = g.guiWidth() / 2 + 91, y = g.guiHeight() - 49 + (int) Math.round(6 * (1 - a)), size = gear.oxygen() + gear.room();
+        int right = g.guiWidth() / 2 + 91, y = g.guiHeight() - 49 + (int) Math.round(6 * (1 - a)), size = gear.whole();
         if (a < 0.5) {
             return;
         }
@@ -98,7 +98,7 @@ public final class LifeHud implements HudElement {
         }
         int rows = (int) Math.ceil((p.getMaxHealth() + p.getAbsorptionAmount()) / 20), up = (rows - 1) * Math.max(10 - (rows - 2), 3) + (p.getArmorValue() > 0 ? 10 : 0);
         int x = g.guiWidth() / 2 - 91, y = g.guiHeight() - 49 - up;
-        boolean cold = warmth < 0.3, sun = life.lit() && life.celsius() > 20;
+        boolean hot = life.threat() == Vitals.Threat.HEAT, cold = warmth < 0.3 && !hot, sun = life.lit() && life.celsius() > 20;
         int fluid = cold ? 0x6FB4FF : 0xFF5A2A, high = (int) Math.round(1 + 5 * warmth);
         Kit.box(g, x + 1, y - 1, 5, 9, 0);
         Kit.box(g, x + 2, y, 3, 6, 0xE8E8E8);
@@ -142,7 +142,8 @@ public final class LifeHud implements HudElement {
 
     private void danger(GuiGraphicsExtractor g, Life life) {
         int w = g.guiWidth(), h = g.guiHeight();
-        double cold = Ease.ramp(0.75, 0, warmth), gasp = Ease.ramp(0.9, 0, life.breath());
+        boolean hot = life.threat() == Vitals.Threat.HEAT;
+        double cold = hot ? 0 : Ease.ramp(0.75, 0, warmth), gasp = Ease.ramp(0.9, 0, life.breath());
         if (cold > 0.01) { // frost grows in from the edges
             int cell = 7;
             for (int x = 0; x < w; x += cell) {
@@ -154,6 +155,16 @@ public final class LifeHud implements HudElement {
                         g.fill(x, y, x + cell, y + cell, Pixels.alpha(n > 0.7 ? 0xFFFFFF : 0xCDE8F8, Math.min(0.75, ice * 3.2)));
                     }
                 }
+            }
+        }
+        if (hot && warmth < 0.75) { // the air in the helmet shimmers
+            double red = Ease.ramp(0.75, 0, warmth) * (0.8 + 0.2 * Math.sin(time * 0.2));
+            for (int i = 0; i < 12; i++) {
+                int d = (int) (Math.min(w, h) * 0.3 * (1 - i / 12.0)), c = Pixels.alpha(0xFF5A1E, 0.07 * red);
+                g.fill(0, 0, w, d, c);
+                g.fill(0, h - d, w, h, c);
+                g.fill(0, d, d, h - d, c);
+                g.fill(w - d, d, w, h - d, c);
             }
         }
         if (gasp > 0.01) { // the view closes in
@@ -168,7 +179,7 @@ public final class LifeHud implements HudElement {
         }
         if (life.breath() < 0.98 || life.warmth() < 0.25) {
             boolean suit = Gear.of(Minecraft.getInstance().player).closed();
-            Component say = Component.translatable(GUI + (life.breath() < 0.98 ? suit ? "no_oxygen" : "no_suit" : "cold"));
+            Component say = Component.translatable(GUI + (life.breath() < 0.98 ? suit ? "no_oxygen" : "no_suit" : life.threat() == Vitals.Threat.HEAT ? "hot" : "cold"));
             Font font = Minecraft.getInstance().font;
             Kit.middle(g, font, say, w / 2, h / 2 + 30, Kit.RED, 0.75 + 0.25 * Math.sin(time * 0.4), true);
         }

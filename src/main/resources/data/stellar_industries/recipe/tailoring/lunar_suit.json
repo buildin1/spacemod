@@ -1,0 +1,27 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:orbital_suit"
+    },
+    {
+      "item": "stellar_industries:titanium_plate",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:thermal_cloth",
+      "count": 6
+    },
+    {
+      "item": "stellar_industries:lead_lining",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:lunar_suit"
+    }
+  ],
+  "energy": 0,
+  "ticks": 300
+}

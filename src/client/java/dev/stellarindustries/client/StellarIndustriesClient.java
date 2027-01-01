@@ -13,6 +13,7 @@ import dev.stellarindustries.client.journal.JournalHud;
 import dev.stellarindustries.client.journal.JournalScreen;
 import dev.stellarindustries.client.life.LifeHud;
 import dev.stellarindustries.client.life.Quiet;
+import dev.stellarindustries.client.life.Lamp;
 import dev.stellarindustries.client.life.Suits;
 import dev.stellarindustries.client.machine.MachineMotion;
 import dev.stellarindustries.client.machine.MachineRenderer;
@@ -121,6 +122,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
             PadGhost.tick(game);
             Motes.tick(game);
             Suits.tick(game);
+            Lamp.tick(game);
             Quiet.tick(game);
             JournalHud.tick(game);
             ClientFlight.tick(game);

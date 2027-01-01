@@ -1,0 +1,28 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:suit_scrap",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:motor",
+      "count": 2
+    },
+    {
+      "item": "stellar_industries:valve",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:eva_shell"
+    }
+  ],
+  "energy": 0,
+  "ticks": 240
+}

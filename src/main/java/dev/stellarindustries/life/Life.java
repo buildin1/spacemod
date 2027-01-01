@@ -28,11 +28,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -52,7 +55,7 @@ import java.util.UUID;
  */
 public record Life(float breath, float warmth, int seconds, Threat threat, int celsius, boolean outside, boolean lit) {
     public static final Life FINE = new Life(1, 1, Vitals.LONG, Threat.NONE, 20, false, true);
-    public static final ResourceKey<DamageType> SUFFOCATION = ResourceKey.create(Registries.DAMAGE_TYPE, StellarIndustries.id("suffocation")), COLD = ResourceKey.create(Registries.DAMAGE_TYPE, StellarIndustries.id("cold"));
+    public static final ResourceKey<DamageType> SUFFOCATION = ResourceKey.create(Registries.DAMAGE_TYPE, StellarIndustries.id("suffocation")), COLD = ResourceKey.create(Registries.DAMAGE_TYPE, StellarIndustries.id("cold")), HEAT = ResourceKey.create(Registries.DAMAGE_TYPE, StellarIndustries.id("heat"));
     /** A cave is always the same, a shadow by day is cold, and what no light has reached for long is colder still. */
     public static final int IN_THE_SUN = 90, IN_A_CAVE = -20, IN_A_SHADOW = -90, IN_THE_DARK = -170;
     private static final Codec<Life> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -89,6 +92,7 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
     public static void init() {
         rest();
         Gear.init();
+        Shells.init();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             for (ServerPlayer p : level.players()) {
                 if ((p.tickCount + p.getId()) % 20 == 0 && p.isAlive()) {
@@ -105,7 +109,7 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
                 p.removeAttached(TYPE);
                 if (!p.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
                     Gear gear = Gear.of(p);
-                    for (int i = 0; i < 3; i++) {
+                    for (int i = 0; i < Gear.SLOTS; i++) {
                         if (!gear.get(i).isEmpty()) {
                             p.drop(gear.get(i).copy(), true, Prediction.SERVER_ONLY);
                         }
@@ -144,24 +148,27 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
                 }
             }
         }
-        Around around = new Around(air, gear.closed(), gear.closed() ? gear.oxygen() : 0, celsius, gear.suit().getItem() instanceof SuitItem s ? s.limit() : 5);
+        Around around = new Around(air, gear.closed(), gear.closed() ? gear.oxygen() : 0, celsius, gear.limit(), gear.most());
         boolean free = p.isCreative() || p.isSpectator();
         Vitals v = free ? new Vitals(1, 1) : new Vitals(was.breath, was.warmth);
         if (!spared) {
             v = v.after(around, 1);
             if (!air && gear.closed() && gear.oxygen() > 0) {
-                gear.breathe(1).on(p);
+                gear.breathe(gear.has(Trait.ARMOR) && p.tickCount / 20 % 2 == 0 ? 2 : 1).on(p); // one works harder in armour
             }
             if (v.breath() <= 0) {
                 p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(SUFFOCATION)), 3);
             } else if (v.warmth() <= 0 && p.tickCount / 20 % 2 == 0) {
-                p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(COLD)), 2);
+                p.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(celsius > gear.most() ? HEAT : COLD)), 2);
             }
             if (!p.isAlive()) {
                 return;
             }
         }
-        if (air && airless && gear.room() > 0) { // bottles fill up again from the air of the house or the ship
+        if (air && gear.emergency() && gear.oxygen() < gear.whole()) { // it is only good for once
+            gear.with(Gear.SHELL, ItemStack.EMPTY).on(p);
+            level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.6f, 0.7f);
+        } else if (air && airless && gear.room() > 0) { // bottles fill up again from the air of the house or the ship
             gear.refill(10).on(p);
         }
         Life now = new Life((float) v.breath(), (float) v.warmth(), free ? Vitals.LONG : v.left(around), free ? Threat.NONE : v.threat(around), celsius, !air, lit);

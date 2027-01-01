@@ -46,10 +46,16 @@ public final class ShipCamera {
     private static @Nullable CameraType chosen;
     private static boolean aboard;
     private static @Nullable Shot shot;
+    private static float partial;
     /** The last one, and the one in which the film of a flight ended. */
     private static Film.@Nullable View view, held;
 
     private ShipCamera() {
+    }
+
+    /** How much of the tick has passed in the picture that is being drawn. Ship and sky have to use the same as the camera. */
+    public static float partial() {
+        return partial;
     }
 
     /** What the picture that is being drawn is seen from, or null when the game's own camera has its way. */
@@ -146,7 +152,8 @@ public final class ShipCamera {
     }
 
     /** Called once for each picture, before anything else asks for it. */
-    public static void prepare(@Nullable Entity eyes, float partial, double usualFov) {
+    public static void prepare(@Nullable Entity eyes, float part, double usualFov) {
+        partial = part;
         Minecraft game = Minecraft.getInstance();
         ClientFlight flight = ClientFlight.get();
         LocalPlayer p = game.player;

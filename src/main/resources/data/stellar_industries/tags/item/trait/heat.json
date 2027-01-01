@@ -1,0 +1,21 @@
+{
+  "values": [
+    "stellar_industries:lava_shell",
+    {
+      "id": "stellar_industries:acid_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:cryo_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:stellar_suit",
+      "required": false
+    },
+    {
+      "id": "stellar_industries:beach_shirt",
+      "required": false
+    }
+  ]
+}

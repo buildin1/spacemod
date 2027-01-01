@@ -5,6 +5,8 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[2] / "src/client/resources/assets/stellar_industries/textures/gui/sprites/container/slot"
 SHAPES = {"suit": [' ###### ', '########', '#  ##  #', '########', ' ###### ', '########', '########', '# #### #', '  ####  ', '  #  #  '],
+          "shell": ['##    ##', '########', '#### ###', ' ###### ', ' ## ### ', ' ###### ', ' ###### ', ' ## ### ', ' ###### '],
+          "pack": ['  ####  ', ' ###### ', '########', ' #    # ', ' #    # ', '  #  #  ', '  #  #  ', '   ##   ', '  ####  ', '  ####  '],
           "bottle": ['   ##   ', '  ####  ', ' ###### ', ' #    # ', ' #    # ', ' ###### ', ' #    # ', ' #    # ', ' ###### ']}
 OUT.mkdir(parents=True, exist_ok=True)
 for name, rows in SHAPES.items():

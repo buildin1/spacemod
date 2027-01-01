@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "stellar_industries:item/reentry_pack",
+    "model": {
+      "type": "stellar_industries:rig",
+      "rig": "stellar_industries:item/reentry_pack"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:heat_tile",
+      "count": 12
+    },
+    {
+      "item": "stellar_industries:rare_earth",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:titanium_plate",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:sealed_fabric",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:lava_shell"
+    }
+  ],
+  "energy": 0,
+  "ticks": 300
+}

@@ -109,7 +109,7 @@ public final class SpaceSky {
     }
 
     private static float partial() {
-        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        return ShipCamera.partial(); // the part of the tick that the camera stands at
     }
 
     private static boolean onMoon(ClientLevel level) {

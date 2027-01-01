@@ -5,6 +5,8 @@ import dev.stellarindustries.air.BottleItem;
 import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RescueBeacon;
 import dev.stellarindustries.flight.RocketItem;
+import dev.stellarindustries.life.PackItem;
+import dev.stellarindustries.life.ShellItem;
 import dev.stellarindustries.life.SuitItem;
 import dev.stellarindustries.relic.RelicMenu;
 import dev.stellarindustries.relic.Relics;
@@ -39,6 +41,9 @@ public final class SIItems {
     public static final BottleItem OXYGEN_TANK_SMALL = bottle("oxygen_tank_small", 600), OXYGEN_TANK_MEDIUM = bottle("oxygen_tank_medium", 1200), OXYGEN_TANK_LARGE = bottle("oxygen_tank_large", 2400);
 
     public static final SuitItem ORBITAL_SUIT = register("orbital_suit", p -> new SuitItem(-50, p), new Item.Properties().stacksTo(1));
+    public static final SuitItem LUNAR_SUIT = register("lunar_suit", p -> new SuitItem(-185, p), new Item.Properties().stacksTo(1));
+    public static final ShellItem EMERGENCY_SUIT = shell("emergency_suit", 180), EVA_SHELL = shell("eva_shell", 0), ASSAULT_SHELL = shell("assault_shell", 0), CAVE_SHELL = shell("cave_shell", 0), LAVA_SHELL = shell("lava_shell", 0);
+    public static final PackItem REENTRY_PACK = register("reentry_pack", PackItem::new, new Item.Properties().stacksTo(1));
     public static final Item STATION_KIT = register("station_kit", Item::new, new Item.Properties().stacksTo(1)), SATELLITE_CARRIER = register("satellite_carrier", CarrierEntity.Item::new, new Item.Properties().stacksTo(16)), RESCUE_BEACON = register("rescue_beacon", RescueBeacon::new, new Item.Properties().stacksTo(16));
 
     public static final Item SEPARATION_BLUEPRINT = register("separation_blueprint", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)), CRAB_BEARING = register("crab_bearing", Item::new, new Item.Properties().rarity(Rarity.RARE));
@@ -52,7 +57,7 @@ public final class SIItems {
                 "basic_chip", "silicon_wafer", "solar_cell", "motor", "battery", "valve", "filter", "sealed_fabric", "pressure_glass_lens", "silica", "ilmenite", "lunar_ice", "helium3_dust", "rare_earth", "sensor", "small_rocket_tube",
                 "raw_aluminum", "aluminum_dust", "aluminum_ingot", "aluminum_nugget", "aluminum_plate", "raw_tin", "tin_dust", "tin_ingot", "tin_nugget", "tin_plate", "raw_lead", "lead_dust", "lead_ingot", "lead_nugget", "lead_plate",
                 "steel_ingot", "steel_nugget", "steel_plate", "titanium_ingot", "titanium_nugget", "titanium_plate",
-                "iron_dust", "copper_dust", "gold_dust", "moon_fluff", "crab_glass", "suit_scrap")) {
+                "iron_dust", "copper_dust", "gold_dust", "moon_fluff", "crab_glass", "suit_scrap", "heat_tile", "thermal_cloth", "lead_lining")) {
             register(name, Item::new, new Item.Properties());
         }
         for (EntityType<?> type : List.of(SIEntities.MOON_HARE, SIEntities.GLASS_CRAB, SIEntities.HOLLOW_SUIT, SIEntities.CRAB_KING)) {
@@ -79,6 +84,10 @@ public final class SIItems {
                         }
                     }
                 }).build());
+    }
+
+    private static ShellItem shell(String name, int air) {
+        return register(name, p -> new ShellItem(air, p), new Item.Properties().stacksTo(1));
     }
 
     private static BottleItem bottle(String name, int size) {

@@ -120,7 +120,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         if (flight == null || flight.path() == null || game.level == null || shot == null) {
             return;
         }
-        float partial = game.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float partial = ShipCamera.partial();
         CameraRenderState camera = context.levelState().cameraRenderState;
         SubmitNodeCollector out = context.submitNodeCollector();
         ClientFlight.Now now = flight.now(partial);

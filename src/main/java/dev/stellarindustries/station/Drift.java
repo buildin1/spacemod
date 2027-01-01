@@ -2,6 +2,8 @@ package dev.stellarindustries.station;
 
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.Stop;
+import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.life.Trait;
 import dev.stellarindustries.world.Places;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +26,7 @@ public final class Drift {
             return false;
         }
         boolean near = !p.level().noCollision(p, p.getBoundingBox().inflate(0.9)); // something to push against
-        double push = near ? 0.021 : 0.009, keep = near ? 0.93 : 0.985;
+        double push = near ? 0.021 : Gear.of(p).has(Trait.JETS) ? 0.018 : 0.009, keep = near ? 0.93 : 0.985;
         Vec3 look = p.getLookAngle(), side = Vec3.directionFromRotation(0, p.getYRot() - 90);
         Vec3 want = look.scale(input.z).add(side.scale(input.x)).add(0, (p.isJumping() ? 1 : 0) - (p.isShiftKeyDown() ? 1 : 0), 0);
         Vec3 v = p.getDeltaMovement();

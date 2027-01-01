@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "stellar_industries:lead_plate",
+    "stellar_industries:lead_plate",
+    "stellar_industries:sealed_fabric"
+  ],
+  "result": {
+    "id": "stellar_industries:lead_lining"
+  }
+}

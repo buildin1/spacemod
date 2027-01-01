@@ -1,6 +1,7 @@
 package dev.stellarindustries.client.mixin;
 
 import dev.stellarindustries.client.ui.Kit;
+import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.life.GearSlots;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -28,19 +29,19 @@ abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreen<
 
     @ModifyArg(method = "showTab", index = 2, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper;<init>(Lnet/minecraft/world/inventory/Slot;III)V"))
     private int stellar$x(Slot target, int index, int x, int y) {
-        return target instanceof GearSlots ? 130 + 18 * (index - GearSlots.FIRST) : x;
+        return target instanceof GearSlots ? GearSlots.at(index - GearSlots.FIRST, true)[0] : x;
     }
 
     @ModifyArg(method = "showTab", index = 3, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper;<init>(Lnet/minecraft/world/inventory/Slot;III)V"))
     private int stellar$y(Slot target, int index, int x, int y) {
-        return target instanceof GearSlots ? 20 : y;
+        return target instanceof GearSlots ? GearSlots.at(index - GearSlots.FIRST, true)[1] : y;
     }
 
     @Inject(method = "extractBackground", at = @At("RETURN"))
     private void stellar$frames(GuiGraphicsExtractor g, CallbackInfo info) {
         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
-            for (int i = 0; i < 3; i++) {
-                Kit.slot(g, leftPos + 130 + 18 * i, topPos + 20);
+            for (int i = 0; i < Gear.SLOTS; i++) {
+                Kit.slot(g, leftPos + GearSlots.at(i, true)[0], topPos + GearSlots.at(i, true)[1]);
             }
         }
     }

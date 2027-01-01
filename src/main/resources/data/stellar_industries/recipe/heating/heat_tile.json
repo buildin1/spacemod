@@ -1,0 +1,20 @@
+{
+  "type": "stellar_industries:heating",
+  "ingredients": [
+    {
+      "item": "stellar_industries:silica"
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:heat_tile",
+      "count": 2
+    }
+  ],
+  "energy": 1920,
+  "ticks": 120
+}

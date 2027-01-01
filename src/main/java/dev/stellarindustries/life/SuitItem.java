@@ -1,6 +1,8 @@
 package dev.stellarindustries.life;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,12 +51,26 @@ public final class SuitItem extends Item {
         } else if (!was.isEmpty()) {
             player.getInventory().placeItemBackInInventory(was.copy(), Prediction.SERVER_ONLY);
         }
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), slot == 0 ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8f, slot == 0 ? 0.8f : 1.5f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), slot == Gear.LEFT || slot == Gear.RIGHT ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, slot == Gear.LEFT || slot == Gear.RIGHT ? 1.5f : 0.8f);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-        lines.accept(Component.translatable("tooltip.stellar_industries.suit", (int) limit));
-        lines.accept(Component.translatable("tooltip.stellar_industries.suit.use"));
+        traits(stack, lines);
+        lines.accept(Component.translatable("tooltip.stellar_industries.suit", (int) limit).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** One short line with what it protects from. */
+    static void traits(ItemStack stack, Consumer<Component> lines) {
+        MutableComponent all = null;
+        for (Trait t : Trait.values()) {
+            if (t.of(stack)) {
+                MutableComponent name = Component.translatable("trait.stellar_industries." + t.id());
+                all = all == null ? name : all.append(" · ").append(name);
+            }
+        }
+        if (all != null) {
+            lines.accept(all.withStyle(ChatFormatting.AQUA));
+        }
     }
 }

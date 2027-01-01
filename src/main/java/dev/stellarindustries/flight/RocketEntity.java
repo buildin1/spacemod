@@ -10,6 +10,7 @@ import dev.stellarindustries.core.flight.RocketSpec;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.station.Stations;
 import dev.stellarindustries.journal.Journal;
+import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.world.LaunchPadBlock;
@@ -20,6 +21,7 @@ import dev.stellarindustries.world.Prints;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -98,6 +100,8 @@ public final class RocketEntity extends Entity {
     private int abandoned;
     /** Sent by Number Seven to fetch somebody. It flies away again by itself once it has brought them home. */
     private boolean rescue;
+    /** The emergency suit under the seat has not been used yet. */
+    private boolean spareSuit = true;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -646,6 +650,12 @@ public final class RocketEntity extends Entity {
         super.removePassenger(passenger);
         if (passenger instanceof ServerPlayer p && clock.phase() == FlightPhase.BOARDING) {
             ShipMark.leave(p, this);
+            Gear gear = Gear.of(p);
+            if (spareSuit && Places.airless(level().dimension()) && !gear.closed() && gear.shell().isEmpty() && !p.hasInfiniteMaterials()) { // every ship carries one
+                spareSuit = false;
+                gear.with(Gear.SHELL, new ItemStack(SIItems.EMERGENCY_SUIT)).on(p);
+                p.sendOverlayMessage(Component.translatable("message.stellar_industries.emergency"));
+            }
         }
     }
 
@@ -786,6 +796,7 @@ public final class RocketEntity extends Entity {
         fuel = in.getFloatOr("fuel", 1);
         entityData.set(BUILT, in.getFloatOr("built", 1));
         rescue = in.getBooleanOr("rescue", false);
+        spareSuit = in.getBooleanOr("spare_suit", true);
         arrivalSun = in.getFloatOr("arrival_sun", 0);
         padEarth = in.read("pad_earth", BlockPos.CODEC).orElse(null);
         padMoon = in.read("pad_moon", BlockPos.CODEC).orElse(null);
@@ -812,6 +823,7 @@ public final class RocketEntity extends Entity {
         out.putFloat("fuel", fuel);
         out.putFloat("built", built());
         out.putBoolean("rescue", rescue);
+        out.putBoolean("spare_suit", spareSuit);
         out.putFloat("arrival_sun", arrivalSun);
         out.storeNullable("pad_earth", BlockPos.CODEC, padEarth);
         out.storeNullable("pad_moon", BlockPos.CODEC, padMoon);

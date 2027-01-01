@@ -1,0 +1,23 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:crab_glass",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:thermal_cloth",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:battery"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:cave_shell"
+    }
+  ],
+  "energy": 0,
+  "ticks": 240
+}

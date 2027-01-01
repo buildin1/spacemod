@@ -4,6 +4,7 @@ import dev.stellarindustries.client.life.LifeHud;
 import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Tabs;
 import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.life.GearSlots;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -37,18 +38,12 @@ abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMe
     private void stellar$suit(GuiGraphicsExtractor g, CallbackInfo info) {
         stellar$time += Math.min(4, g.deltaTracker().getRealtimeDeltaTicks());
         Tabs.front(g, leftPos, topPos, Tabs.Page.BAG);
-        for (int i = 0; i < 3; i++) {
-            Kit.slot(g, leftPos + 77, topPos + 8 + 18 * i);
+        for (int i = 0; i < Gear.SLOTS; i++) {
+            Kit.slot(g, leftPos + GearSlots.at(i, false)[0], topPos + GearSlots.at(i, false)[1]);
         }
         Gear gear = Gear.of(minecraft.player);
-        int size = gear.oxygen() + gear.room();
-        if (gear.closed() && size > 0) { // beside the recipe book, in seconds of breath
-            int x = leftPos + 128, y = topPos + 62;
-            if (gear.oxygen() < 3600) {
-                Kit.flask(g, x, y, gear.oxygen() / (double) size, gear.oxygen() > 0, stellar$time);
-            }
-            Kit.right(g, font, Component.literal(LifeHud.clock(gear.oxygen())), leftPos + 168, y + 1, gear.oxygen() < 60 ? Kit.WRONG : Kit.WATER, 1, false);
-            Kit.bar(g, x + 1, y + 13, 38, 3, gear.oxygen() / (double) size, gear.oxygen() * 5 < size ? Kit.LOW : Kit.OXYGEN, 0, stellar$time);
+        if (gear.closed() && gear.whole() > 0) { // over the bottles, how long they last
+            Kit.right(g, font, Component.literal(LifeHud.clock(gear.oxygen())), leftPos + 168, topPos + 51, gear.oxygen() < 60 ? Kit.WRONG : Kit.WATER, 1, false);
         }
     }
 

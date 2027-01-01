@@ -708,12 +708,8 @@
   "%1$s 在和 %2$s 搏斗时冻僵了"
  ],
  "tooltip.stellar_industries.suit": [
-  "Keeps air in, and warm down to %s °C",
-  "密封，保暖到 %s °C"
- ],
- "tooltip.stellar_industries.suit.use": [
-  "Use it to put it on, then use oxygen tanks",
-  "拿着点右键穿上，再右键装氧气瓶"
+  "Down to %s °C",
+  "最低 %s °C"
  ],
  "hint.stellar_industries.bauxite_ore": [
   "Smelt it into aluminum, most machines need plates of it",
@@ -1434,5 +1430,145 @@
  "flight.stellar_industries.scene.hop.touch_down": [
   "Landing",
   "着陆"
+ ],
+ "lunar_suit": [
+  "Lunar Suit",
+  "月面服"
+ ],
+ "emergency_suit": [
+  "Emergency Suit",
+  "应急服"
+ ],
+ "eva_shell": [
+  "EVA Shell",
+  "舱外工作服"
+ ],
+ "assault_shell": [
+  "Assault Shell",
+  "突击服"
+ ],
+ "cave_shell": [
+  "Shadow Shell",
+  "暗影服"
+ ],
+ "lava_shell": [
+  "Flame Shell",
+  "隔焰服"
+ ],
+ "reentry_pack": [
+  "Re-entry Pack",
+  "再入伞包"
+ ],
+ "heat_tile": [
+  "Heat Tile",
+  "隔热瓦"
+ ],
+ "thermal_cloth": [
+  "Thermal Cloth",
+  "隔热布"
+ ],
+ "lead_lining": [
+  "Lead Lining",
+  "铅衬"
+ ],
+ "trait.stellar_industries.sealed": [
+  "Airtight",
+  "气密"
+ ],
+ "trait.stellar_industries.night": [
+  "Warm at night",
+  "耐寒"
+ ],
+ "trait.stellar_industries.radiation": [
+  "Radiation",
+  "防辐射"
+ ],
+ "trait.stellar_industries.heat": [
+  "Heatproof",
+  "耐热"
+ ],
+ "trait.stellar_industries.lamp": [
+  "Lamp",
+  "照明"
+ ],
+ "trait.stellar_industries.jets": [
+  "Jets",
+  "强喷气"
+ ],
+ "trait.stellar_industries.armor": [
+  "Armored",
+  "护甲"
+ ],
+ "item.stellar_industries.emergency_suit.why": [
+  "No suit needed. Good for one trip.",
+  "不用穿宇航服，只能用一次"
+ ],
+ "item.stellar_industries.eva_shell.why": [
+  "Over a suit: pushes twice as hard in space. Slow on the ground.",
+  "套在宇航服外：失重时推力翻倍，落地走得慢"
+ ],
+ "item.stellar_industries.assault_shell.why": [
+  "Over a suit: armor. Breathes faster.",
+  "套在宇航服外：挡攻击，氧气用得快"
+ ],
+ "item.stellar_industries.cave_shell.why": [
+  "Over a suit: lights the way, warm in the shade. Too hot in the Sun.",
+  "套在宇航服外：自带灯，影子里不冷，晒太阳会过热"
+ ],
+ "item.stellar_industries.lava_shell.why": [
+  "Over a suit: fire cannot hurt you. Slow, and colder in the shade.",
+  "套在宇航服外：不怕火，走得慢，影子里更冷"
+ ],
+ "item.stellar_industries.reentry_pack.why": [
+  "Lets you fall from a station to Earth and live.",
+  "从空间站掉回地球时保命"
+ ],
+ "message.stellar_industries.shell.needs_suit": [
+  "Put on a suit first",
+  "先穿宇航服"
+ ],
+ "message.stellar_industries.emergency": [
+  "The ship's emergency suit: 3 minutes",
+  "飞船给你套上了应急服：3 分钟"
+ ],
+ "gui.stellar_industries.life.hot": [
+  "Get into the shade!",
+  "快去影子里！"
+ ],
+ "gui.stellar_industries.check.pack": [
+  "Re-entry pack",
+  "再入伞包"
+ ],
+ "death.attack.stellar_industries.heat": [
+  "%1$s was cooked in their own suit",
+  "%1$s 在宇航服里热晕了"
+ ],
+ "death.attack.stellar_industries.heat.player": [
+  "%1$s was cooked in their own suit while fighting %2$s",
+  "%1$s 在和 %2$s 搏斗时热晕了"
+ ],
+ "death.attack.stellar_industries.reentry": [
+  "%1$s became a shooting star",
+  "%1$s 成了一颗流星"
+ ],
+ "death.attack.stellar_industries.reentry.player": [
+  "%1$s became a shooting star",
+  "%1$s 成了一颗流星"
+ ],
+ "death.attack.stellar_industries.orbital_fall": [
+  "%1$s survived the atmosphere, but not the ground",
+  "%1$s 扛住了大气层，没扛住地面"
+ ],
+ "death.attack.stellar_industries.orbital_fall.player": [
+  "%1$s survived the atmosphere, but not the ground",
+  "%1$s 扛住了大气层，没扛住地面"
+ ],
+ "death.attack.stellar_industries.moon_fall": [
+  "%1$s left a new crater on the Moon",
+  "%1$s 给月球添了一个新坑"
+ ],
+ "death.attack.stellar_industries.moon_fall.player": [
+  "%1$s left a new crater on the Moon",
+  "%1$s 给月球添了一个新坑"
  ]
 }

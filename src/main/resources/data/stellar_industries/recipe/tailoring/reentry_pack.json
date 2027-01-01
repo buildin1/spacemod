@@ -1,0 +1,27 @@
+{
+  "type": "stellar_industries:tailoring",
+  "ingredients": [
+    {
+      "item": "stellar_industries:sealed_fabric",
+      "count": 6
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8
+    },
+    {
+      "item": "stellar_industries:heat_tile",
+      "count": 4
+    },
+    {
+      "item": "stellar_industries:valve"
+    }
+  ],
+  "results": [
+    {
+      "id": "stellar_industries:reentry_pack"
+    }
+  ],
+  "energy": 0,
+  "ticks": 200
+}

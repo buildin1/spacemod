@@ -104,6 +104,7 @@ public final class OrbitTests implements FabricClientGameTest {
             moon.getChunk(flat[0] >> 4, flat[1] >> 4);
             int y = moon.getHeight(Heightmap.Types.MOTION_BLOCKING, flat[0], flat[1]);
             p.teleport(new TeleportTransition(moon, new Vec3(flat[0] + 0.5, y, flat[1] + 0.5), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+            p.setHealth(20); // it may have been a long way down from the pad
         });
         context.waitFor(c -> c.level != null && c.level.dimension().equals(Places.MOON), 400);
         world.getConnection().waitForChunksRender();

@@ -116,7 +116,7 @@ public final class LifeTests {
 
     /** Somebody without a suit on the Moon, somebody with one, and the ship that comes for them. */
     static void danger(MinecraftServer server) {
-        Vitals.Around bare = new Vitals.Around(false, false, 0, Life.IN_THE_SUN, 5);
+        Vitals.Around bare = new Vitals.Around(false, false, 0, Life.IN_THE_SUN, 5, 200);
         check(Vitals.FULL.left(bare) == Vitals.BARE, "twelve seconds");
         ServerLevel moon = server.getLevel(Places.MOON);
         moon.getChunk(40, 40);
