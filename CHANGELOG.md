@@ -10,6 +10,7 @@
   - 没有伞包，穿着隔焰服：全身烧得通红，拖着火尾撞进地面，留下一个坑。
   - 两样都没有：在半空烧成灰。东西不会烧掉，落在下面的地面上，聊天栏会写坐标。
   - 在月球上空：宇航服会自动喷气刹车，没穿宇航服就会摔死。
+  - 掉到一半退出游戏，回来会接着掉。落点在你的火箭上次停过的地方附近。
 - **防护服：** 月面服能扛住月球的夜晚。外面可以再套一件外壳：舱外工作服喷气更有力，突击服挡攻击，暗影服自带灯，隔焰服不怕火。应急服折起来只占一格，撑三分钟。都在宇航服工作台做。
 - **真正的地牢：** 废弃月面基地的地下多了一层一层的通道，机械蟹王住在最里面的洞里，要先找到门禁卡。蟹王的贴图按原版的 16×16 重画。
 - **星图：** 坐进火箭按 M，恒星、行星和卫星都能放大，去不了的地方会写还差什么。
@@ -30,6 +31,7 @@ Stations, suits, a dungeon, the star map and new screens, all in one build, and 
   - Without it but in a flame shell: glowing red, with a trail of fire, into the ground. It leaves a crater.
   - With neither: burnt to ashes on the way. Your things do not burn. They lie on the ground below, and the chat says where.
   - Above the Moon: the jets of a space suit brake by themselves. Without a suit the ground is the end.
+  - Leave the game halfway down and it goes on when you come back. You land near the place where your rocket last stood.
 - **Suits:** the lunar suit keeps warm through the Moon's night. One shell goes over it: stronger jets, armour, a lamp, or one that fire does not get through. An emergency suit folds into one slot and lasts three minutes. All are made at the suit bench.
 - **A real dungeon:** halls under the abandoned base on the Moon, and the Lunar Mech-Crab King in a cave at their end, behind a gate that needs a card. Its textures are redrawn at the game's own 16×16.
 - **The star map:** sit in a rocket and press M. Look at stars, planets and moons up close. Where you cannot go yet, it says what is missing.
