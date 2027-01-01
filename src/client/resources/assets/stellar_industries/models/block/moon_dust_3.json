@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stellar_industries:block/moon_dust_3",
+    "bottom": "stellar_industries:block/moon_soil",
+    "side": "stellar_industries:block/moon_dust_side"
+  }
+}

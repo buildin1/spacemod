@@ -16,6 +16,7 @@ import dev.stellarindustries.registry.SISounds;
 import dev.stellarindustries.world.EarthGround;
 import dev.stellarindustries.world.MoonBase;
 import dev.stellarindustries.world.MoonGenerator;
+import dev.stellarindustries.world.Prints;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -43,6 +44,7 @@ public final class StellarIndustries implements ModInitializer {
         MoonGenerator.register();
         MoonBase.init();
         EarthGround.init();
+        Prints.init();
         FlightPayloads.register();
         Flights.init();
         Life.init();

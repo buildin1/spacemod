@@ -60,6 +60,8 @@ public final class ItemTests implements FabricClientGameTest {
             context.getInput().lookAt(0, 12);
             context.waitTicks(30);
             context.takeScreenshot("items_wall");
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setGameMode(GameType.SURVIVAL)); // in creative mode it is another screen
+            context.waitTicks(3);
             context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
             context.waitTicks(10);
             context.takeScreenshot("items_slots");

@@ -139,6 +139,15 @@ public final class MoonGenerator extends ChunkGenerator {
                 }
                 if (to >= ground) {
                     top = from - 1;
+                } else {
+                    int lies = terrain.boulder(bx, bz);
+                    for (int y = top + 1; y <= top + lies; y++) {
+                        chunk.setBlockState(at.set(bx, y, bz), sea ? basalt : rock);
+                    }
+                    if (lies > 0) { // no dust under a stone
+                        chunk.setBlockState(at.set(bx, top, bz), soil);
+                    }
+                    top += lies;
                 }
                 BlockState last = chunk.getBlockState(at.set(x0 + x, top, z0 + z));
                 floor.update(x, top, z, last);

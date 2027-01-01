@@ -24,7 +24,21 @@ public final class MoonTerrain {
     /** The y of the highest solid block, also at the bottom of a hole. */
     public int height(int x, int z) {
         double[] pit = pit(x, z);
-        return pit != null && pit[1] < 1 ? (int) pit[0] : (int) Math.floor(exact(x, z));
+        return pit != null && pit[1] < 1 ? (int) pit[0] : (int) Math.floor(exact(x, z)) + boulder(x, z);
+    }
+
+    private static final int BOULDER_CELL = 19;
+
+    /** Blocks of rock that lie on top of the ground here: what the impacts threw out. More of them in the bright highlands. */
+    public int boulder(int x, int z) {
+        int cx = Math.floorDiv(x, BOULDER_CELL), cz = Math.floorDiv(z, BOULDER_CELL);
+        long h = hash(cx, cz, 73);
+        double radius = 0.7 + 2.3 * Math.pow(unit(h, 8), 3), px = (cx + 0.5) * BOULDER_CELL + 10 * (unit(h, 20) - 0.5), pz = (cz + 0.5) * BOULDER_CELL + 10 * (unit(h, 32) - 0.5);
+        double dx = x + 0.5 - px, dz = (z + 0.5 - pz) * (0.8 + 0.5 * unit(h, 44)), d = Math.sqrt(dx * dx + dz * dz) / radius + 0.25 * (unit(hash(x, z, 74), 8) - 0.5);
+        if (d >= 1 || Math.floorMod(h, 10) >= (sea(x, z) > 0.5 ? 2 : 4) || hollow(x, z)) {
+            return 0;
+        }
+        return Math.max(1, (int) Math.round(radius * 1.15 * Math.sqrt(1 - Math.max(0, d) * Math.max(0, d))));
     }
 
     /** What the ground would be without holes in it. */
@@ -111,7 +125,8 @@ public final class MoonTerrain {
 
     /** Patches of dust that has caught what the Sun blows out. */
     public boolean helium(int x, int z) {
-        return sea(x, z) > 0.2 && noise(x / 15.0, z / 15.0, 87) > 0.83;
+        double dx = 9 * (noise(x / 7.0, z / 7.0, 88) - 0.5), dz = 9 * (noise(x / 7.0, z / 7.0, 89) - 0.5); // so that its edge is ragged
+        return sea(x, z) > 0.2 && noise((x + dx) / 15.0, (z + dz) / 15.0, 87) + 0.16 * (unit(hash(x, z, 90), 8) - 0.5) > 0.84;
     }
 
     private double exact(double x, double z) {

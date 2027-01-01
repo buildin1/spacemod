@@ -15,6 +15,7 @@ import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.world.LaunchPadBlock;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Places;
+import dev.stellarindustries.world.Prints;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -459,6 +460,13 @@ public final class RocketEntity extends Entity {
         return new int[]{known.getX(), known.getZ()};
     }
 
+    /** Only bare ground is marked by the jet, not a pad or a floor. */
+    private void scour(ServerLevel level, boolean feet) {
+        if (Places.airless(level.dimension())) {
+            Prints.ship(level, baseX, baseY, baseZ, feet);
+        }
+    }
+
     /** @return true when the ship left this world, so that this object is no longer the ship */
     private boolean phaseBegins(ServerLevel level) {
         FlightPhase phase = clock.phase();
@@ -470,7 +478,9 @@ public final class RocketEntity extends Entity {
             begin(phase, clock.ticks());
         }
         switch (phase) {
+            case ARRIVAL -> scour(level, true);
             case ASCENT -> {
+                scour(level, false);
                 RocketSpec.Verdict verdict = check();
                 if (verdict.canGo()) {
                     fuel = (float) Math.max(0, fuel - spec.burn(cost(), 0));
@@ -611,8 +621,9 @@ public final class RocketEntity extends Entity {
         }
     }
 
+    /** Clear of the legs and of the bell of the engine. */
     private static Vec3 beside(int k) {
-        return new Vec3(k == 0 ? 2.4 : k == 1 ? -2.4 : 0, 0, k == 2 ? 2.4 : k == 3 ? -2.4 : 0);
+        return new Vec3(k == 0 ? 4.2 : k == 1 ? -4.2 : 0, 0, k == 2 ? 4.2 : k == 3 ? -4.2 : 0);
     }
 
     @Override

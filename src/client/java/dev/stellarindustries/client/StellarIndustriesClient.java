@@ -20,7 +20,9 @@ import dev.stellarindustries.client.machine.MachineRenderer;
 import dev.stellarindustries.client.machine.MachineScreen;
 import dev.stellarindustries.client.render.AirlockRenderer;
 import dev.stellarindustries.client.render.CarrierRenderer;
+import dev.stellarindustries.client.render.GroundMarks;
 import dev.stellarindustries.client.render.HeldRig;
+import dev.stellarindustries.client.render.Motes;
 import dev.stellarindustries.client.render.PadGhost;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.client.render.RocketRenderer;
@@ -33,6 +35,7 @@ import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIEntities;
 import dev.stellarindustries.registry.SIMachines;
+import dev.stellarindustries.world.Prints;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -93,6 +96,9 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         }
         LevelRenderEvents.COLLECT_SUBMITS.register(RocketRenderer::submitOwn);
         LevelRenderEvents.COLLECT_SUBMITS.register(PadGhost::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(GroundMarks::submit);
+        LevelRenderEvents.COLLECT_SUBMITS.register(Motes::submit);
+        ClientPlayNetworking.registerGlobalReceiver(Prints.Fresh.TYPE, (fresh, context) -> GroundMarks.receive(fresh));
         HudElementRegistry.addFirst(StellarIndustries.id("life"), new LifeHud());
         HudElementRegistry.addLast(StellarIndustries.id("flight"), new FlightHud());
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
@@ -112,6 +118,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
             RouteMap.tick();
             PadGhost.tick(game);
+            Motes.tick(game);
             Suits.tick(game);
             Quiet.tick(game);
             while (GearScreen.KEY.consumeClick()) {

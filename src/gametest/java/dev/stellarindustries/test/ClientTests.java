@@ -129,6 +129,33 @@ public final class ClientTests implements FabricClientGameTest {
             picture("moon_touch");
             context.waitTicks(20);
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+            context.getInput().lookAt(-60, 10);
+            context.getInput().holdKeyFor(o -> o.keyUp, 50);
+            context.waitFor(c -> c.player.onGround(), 100);
+            context.getInput().lookAt(118, 24);
+            context.waitTicks(6);
+            picture("moon_prints");
+            int marks = world.getServer().computeOnServer(server -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                int n = 0;
+                for (int i = -2; i <= 2; i++) {
+                    for (int k = -2; k <= 2; k++) {
+                        var m = p.level().getChunk((p.getBlockX() >> 4) + i, (p.getBlockZ() >> 4) + k).getAttached(dev.stellarindustries.world.Prints.TYPE);
+                        n += m == null ? 0 : m.all().length;
+                    }
+                }
+                return n;
+            });
+            StellarIndustries.LOGGER.info("PRINTS " + marks + " in the dust");
+            check(marks > 25, "only " + marks + " marks in the dust");
+            context.getInput().lookAt(118, 78);
+            context.waitTicks(3);
+            picture("moon_boots");
+            context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.getInput().lookAt(118, 8);
+            context.waitTicks(3);
+            picture("moon_ship");
+            context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
             tell(world);
             double y = context.computeOnClient(c -> c.player.getY());
             context.getInput().holdKeyFor(o -> o.keyJump, 3);

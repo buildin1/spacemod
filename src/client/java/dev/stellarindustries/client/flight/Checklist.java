@@ -45,7 +45,7 @@ public final class Checklist {
     }
 
     /** Whether somebody should think again before this launch. */
-    static boolean risky(Player p, ClientFlight flight) {
+    public static boolean risky(Player p, ClientFlight flight) {
         return !p.isCreative() && !p.isSpectator() && rows(p, flight, false).stream().anyMatch(r -> r.needed && !r.fine);
     }
 

@@ -60,7 +60,7 @@ public final class FlightHud implements HudElement {
     }
 
     private void strip(GuiGraphicsExtractor g, Font font, ClientFlight flight, float partial) {
-        int most = Math.min(280, g.guiWidth() - 24), h = 38, w = Math.round(most * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
+        int most = Math.min(300, g.guiWidth() - 24), h = 38, w = Math.round(most * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
         double panel = part("panel", 1), in = part("text", 1);
         g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * panel));
         g.fill(x, y + h - 1, x + w, y + h, Pixels.alpha(EDGE, 0.55 * panel));
@@ -97,12 +97,12 @@ public final class FlightHud implements HudElement {
         FlightScript.Moment m = flight.now(partial).moment();
         boolean under = phase != FlightPhase.BOARDING;
         Component name = Component.translatable(under ? KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id() : KEY + "phase.boarding");
-        g.text(font, name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
+        g.centeredText(font, name, x + w / 2 + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in));
         // near a body its height counts, and on the long way between them how far it still is
         boolean far = m.height > 3e6, high = m.height >= 10000;
         double number = far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
         Component before = Component.translatable(KEY + (far ? "left" : "height")), unit = Component.translatable(KEY + (high ? "km" : "m"), "");
-        int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + (w - all3) / 2;
+        int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + 8;
         g.text(font, before, mx, row, Pixels.alpha(QUIET, in), false);
         Pixels.rolling(g, font, number, mx + font.width(before) + 4, row, TEXT, in);
         g.text(font, unit, mx + all3 - font.width(unit), row, Pixels.alpha(TEXT, in), false);
@@ -155,7 +155,7 @@ public final class FlightHud implements HudElement {
     private void middle(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, float partial) {
         FlightPhase phase = flight.phase();
         double n = flight.ticks(partial);
-        int cx = g.guiWidth() / 2, low = g.guiHeight() - 74;
+        int cx = g.guiWidth() / 2, low = g.guiHeight() - (phase == FlightPhase.BOARDING ? 74 : 30); // no hotbar is in the way during a flight
         switch (phase) {
             case BOARDING -> {
                 where(g, game, flight, cx, low - 30);
@@ -192,9 +192,9 @@ public final class FlightHud implements HudElement {
                     hint(g, game.font, Component.translatable(KEY + "hint.hurry", game.options.keyJump.getTranslatedKeyMessage()), cx, low, QUIET, fade);
                 }
             }
-            case LANDING -> Checklist.draw(g, game.font, game.player, flight, true, Ease.ramp(5, 25, n));
+            case LANDING -> lacking(g, game, flight, 1);
             case APPROACH -> {
-                Checklist.draw(g, game.font, game.player, flight, true, Ease.ramp(5, 25, n));
+                lacking(g, game, flight, Ease.ramp(5, 25, n));
                 if (flight.waiting()) {
                     hint(g, game.font, Component.translatable(KEY + "waiting"), cx, low, QUIET, 0.7 + 0.3 * Math.sin(flight.age() * 0.15));
                 }
@@ -205,6 +205,13 @@ public final class FlightHud implements HudElement {
             }
             default -> {
             }
+        }
+    }
+
+    /** Before one gets out: only if something is missing, otherwise nothing should cover the view. */
+    private static void lacking(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, double in) {
+        if (Checklist.risky(game.player, flight)) {
+            Checklist.draw(g, game.font, game.player, flight, true, in);
         }
     }
 

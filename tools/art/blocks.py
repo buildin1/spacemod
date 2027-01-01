@@ -1,35 +1,64 @@
 #!/usr/bin/env python3
 """Draws the 16 by 16 block and item textures. Run from anywhere: tools/art/blocks.py"""
+import math
 import pathlib
+import random
+
+import numpy as np
+from PIL import Image
+
 
 from pixels import Sheet, mix, rgb, shade
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "src/client/resources/assets/stellar_industries/textures"
 
 
-def ground(name, seed, tones, blobs, size, pits=0):
-    """A rough tile that repeats without a seam: tones from dark to light in small patches."""
+def noise(r, n, size=16):
+    """Smooth hills that repeat without a seam, n of them from side to side."""
+    g = np.array([[r.random() for _ in range(n)] for _ in range(n)])
+    at = np.arange(size) * n / size
+    i, f = at.astype(int), at % 1
+    f = f * f * (3 - 2 * f)
+    top = g[i][:, i] * (1 - f) + g[i][:, (i + 1) % n] * f
+    low = g[(i + 1) % n][:, i] * (1 - f) + g[(i + 1) % n][:, (i + 1) % n] * f
+    return top * (1 - f[:, None]) + low * f[:, None]
+
+
+def relief(name, seed, tones, hills=0.5, grain=0.25, craters=(), stones=(), cracks=0, holes=0, layers=0.0, light=1.0):
+    """Ground as a landscape of its own: heights first, then light from the upper left, then a few flat tones, as one would draw it by hand.
+    craters and stones: (x, y, radius). tones: from dark to light."""
+    r = random.Random(seed)
+    yy, xx = np.mgrid[0:16, 0:16]
+    far = lambda x, y: np.hypot((xx - x + 8) % 16 - 8, (yy - y + 8) % 16 - 8)
+    h = hills * (noise(r, 4) + 0.5 * noise(r, 8)) + grain * noise(r, 16)
+    if layers:
+        h += layers * np.sin((yy + 1.5 * noise(r, 3)) * math.pi / 2.5)
+    for x, y, size in craters:
+        d = far(x, y) / size
+        h += np.where(d < 1, -0.75 * (1 - d * d), 0) + 0.4 * np.exp(-((d - 1.1) / 0.3) ** 2)
+    drop = np.zeros((16, 16))
+    for x, y, size in stones:
+        d = far(x, y) / size
+        h = np.where(d < 1, h.max() * 0.4 + 0.9 * np.sqrt(np.maximum(0, 1 - d * d)) + 0.4, h)
+        drop = np.maximum(drop, np.where((far(x + 1, y + 1) / size < 1) & (d >= 1), 1, 0))  # its shadow
+    for _ in range(cracks):
+        x, y, a = r.random() * 16, r.random() * 16, r.random() * 6.28
+        for _ in range(r.randrange(7, 13)):
+            h[int(y) % 16, int(x) % 16] -= 0.9
+            a += r.uniform(-0.6, 0.6)
+            x, y = x + math.cos(a), y + math.sin(a)
+    for _ in range(holes):
+        x, y = r.randrange(16), r.randrange(16)
+        h[y, x] -= 0.8
+        if r.random() < 0.4:
+            h[y, (x + 1) % 16] -= 0.7
+    slope = h - np.roll(h, (1, 1), (0, 1))  # higher than what lies towards the light: lit
+    v = 0.5 + 0.22 * (h - h.mean()) + 0.34 * light * slope - 0.3 * drop
+    v += 0.5 - v.mean()
     s = Sheet(16, 16, seed)
-    base = [[s.r.random() for _ in range(16)] for _ in range(16)]
-    for _ in range(2):  # soft patches
-        base = [[(base[y][x] * 2 + base[y][(x + 1) % 16] + base[(y + 1) % 16][x] + base[y][x - 1] + base[y - 1][x]) / 6 for x in range(16)] for y in range(16)]
-    for _ in range(blobs):
-        cx, cy, up = s.r.randrange(16), s.r.randrange(16), s.r.choice((-0.22, 0.2))
-        for dy in range(-size, size + 1):
-            for dx in range(-size, size + 1):
-                if dx * dx + dy * dy <= size * size + s.r.random():
-                    base[(cy + dy) % 16][(cx + dx) % 16] += up * s.r.uniform(0.5, 1)
-    flat = sorted(v for row in base for v in row)
     for y in range(16):
         for x in range(16):
-            rank = flat.index(base[y][x]) / 255
-            s.set(x, y, tones[min(len(tones) - 1, int(rank * len(tones)))])
-    for _ in range(pits):  # tiny craters, lit from the upper left
-        x, y = s.r.randrange(16), s.r.randrange(16)
-        s.set(x, y, shade(tones[0], 0.9))
-        s.set((x + 1) % 16, y, shade(tones[0], 1.0))
-        s.set((x + 1) % 16, (y + 1) % 16, shade(tones[-1], 1.08))
-        s.set(x, (y + 1) % 16, shade(tones[-1], 1.02))
+            s.set(x, y, tones[int(np.clip(v[y, x] * len(tones), 0, len(tones) - 1))])
     s.save(OUT / "block" / (name + ".png"))
 
 
@@ -39,10 +68,36 @@ def tones(*h):
 
 (OUT / "block").mkdir(parents=True, exist_ok=True)
 (OUT / "item").mkdir(parents=True, exist_ok=True)
-ground("moon_dust", 3, tones("999998", "9d9d9c", "a09f9e", "a3a2a0", "a7a6a3"), 5, 1)
-ground("moon_soil", 5, tones("7b7a79", "848382", "8b8a88", "92918e"), 6, 1, 1)
-ground("moon_rock", 11, tones("5f6063", "696a6d", "717275", "7a7b7d", "838486"), 9, 1)
-ground("moon_basalt", 13, tones("36383d", "3e4045", "45474d", "4d4f55"), 9, 1, 2)
+# several pictures of each, laid down at random, so that no pattern shows from far away; shadows a little blue, light a little warm
+DUST = tones("77787d", "8a8a8d", "969695", "9e9d9b", "a6a5a1", "aeaca6", "bab7ae")
+relief("moon_dust", 3, DUST, 0.5, 0.3)
+relief("moon_dust_1", 31, DUST, 0.5, 0.3, craters=[(10, 5, 2.6)], stones=[(3, 13, 1.1)])
+relief("moon_dust_2", 34, DUST, 0.6, 0.28, craters=[(4, 4, 1.7), (12, 12, 1.4)])
+relief("moon_dust_3", 37, DUST, 0.45, 0.3, stones=[(11, 4, 1.6), (13, 7, 1.0), (4, 9, 1.1)])
+relief("moon_dust_4", 40, DUST, 0.5, 0.3, craters=[(7, 8, 4.2)])
+relief("moon_dust_5", 43, DUST, 0.5, 0.32, holes=3)
+SOIL = tones("5c5d61", "6c6c6f", "79787a", "848381", "8d8b88", "979490", "a5a199")
+relief("moon_soil", 5, SOIL, 0.6, 0.5)
+relief("moon_soil_1", 51, SOIL, 0.6, 0.5, stones=[(12, 3, 1.4), (5, 12, 1.2), (8, 7, 1.1)], holes=5)
+relief("moon_soil_2", 54, SOIL, 0.7, 0.45, craters=[(6, 8, 2.4)], stones=[(13, 13, 1.3)], holes=3)
+relief("moon_soil_3", 57, SOIL, 0.6, 0.5, stones=[(3, 4, 1.5), (11, 10, 1.9)], holes=3)
+ROCK = tones("45474d", "55575c", "63656a", "707276", "7c7d80", "8a8a8a", "9a9893")
+relief("moon_rock", 11, ROCK, 1.7, 0.3, light=0.55)
+relief("moon_rock_1", 111, ROCK, 1.7, 0.35, cracks=1, light=0.6)
+relief("moon_rock_2", 117, ROCK, 1.6, 0.35, cracks=1, holes=2, light=0.55)
+BASALT = tones("25272b", "303237", "3a3c42", "44474d", "4f5259", "5d6067", "70727a")
+relief("moon_basalt", 13, BASALT, 1.1, 0.3, holes=6, light=0.6)
+relief("moon_basalt_1", 131, BASALT, 1.2, 0.3, holes=8, light=0.6)
+relief("moon_basalt_2", 134, BASALT, 1.1, 0.35, holes=4, cracks=1, light=0.6)
+# from the side one sees that the dust only lies on top
+s = Sheet(16, 16, 61)
+below, top = Image.open(OUT / "block/moon_soil.png").convert("RGBA"), Image.open(OUT / "block/moon_dust.png").convert("RGBA")
+for x in range(16):
+    deep = (3, 4, 4, 3, 2, 3, 5, 5, 4, 3, 3, 4, 3, 2, 3, 4)[x]
+    for y in range(16):
+        c = top.getpixel((x, y)) if y < deep else below.getpixel((x, y))
+        s.set(x, y, shade(c, 1.1 if y == 0 else 0.72 if y == deep else 1))
+s.save(OUT / "block/moon_dust_side.png")
 
 # launch pad: a steel plate with a worn hazard edge, and its narrow side
 STEEL, DARK, YELLOW = rgb("7d868e"), rgb("33383f"), rgb("e0ae38")
@@ -92,8 +147,39 @@ for y in range(32):
         d = ((x - 13) ** 2 + (y - 46) ** 2) ** 0.5
         if d < 23:
             s.set(x, y, shade(mix(rgb("c9c8c4"), rgb("6c6e74"), min(1, max(0, (x - 4) / 30 + (y - 24) / 26))), s.r.uniform(0.9, 1.06)))
-from PIL import Image
+
 im = s.im.resize((128, 128), Image.Resampling.NEAREST)
 ship = Image.open(OUT / "item/rocket_t1.png").resize((96, 96), Image.Resampling.NEAREST).rotate(-24, Image.Resampling.NEAREST)
 im.paste(ship, (18, 8), ship)
 im.save(OUT.parent / "icon.png", optimize=True)
+
+
+# what feet leave in the dust: dark where the sole pressed it down, a bright rim where it went to
+(OUT / "misc").mkdir(parents=True, exist_ok=True)
+s = Sheet(64, 64, 51)
+INK = {"r": (255, 252, 240, 120), "R": (255, 252, 240, 190), "d": (30, 31, 38, 150), "D": (18, 19, 26, 205), "s": (30, 31, 38, 90)}
+
+
+def stamp(x, y, rows):
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch in INK:
+                s.set(x + i, y + j, INK[ch])
+
+
+BOOT = [" RRRR  ", "RDDDDr ", "RddddDr", "RDDDDDr", "RdddddR", "rDDDDr ", " rRRr  ", "RDDDDr ", "RdDDdr ", " rrrr  "]
+stamp(0, 0, [row[::-1] for row in BOOT]), stamp(8, 0, BOOT)
+stamp(16, 0, [" rrrr ", "rDrrDr", "rDrrDr", "rdrrdr", " DrrD ", "  rr  "]), stamp(24, 0, [" r  ", "rD r", " Dr ", " rD ", "r D ", "  r "])
+for j in range(16):  # the plate at the end of a landing leg
+    for i in range(16):
+        d = max(abs(i - 7.5), abs(j - 7.5), (abs(i - 7.5) + abs(j - 7.5)) * 0.72)
+        if d < 7.9:
+            s.set(32 + i, j, INK["R" if d > 6.6 else "D" if d > 5.4 or (i + j) % 4 == 0 else "d"])
+for i in range(9):  # a streak that the jet drew, pointed at its far end
+    for j in range(32):
+        w = 4.2 * math.sin(math.pi * ((j + 0.5) / 32) ** 0.7)
+        d = abs(i - 4 + 0.8 * math.sin(j * 0.5))
+        if d < w:
+            s.set(i, 16 + j, INK["r" if d > w - 1.3 else "s" if (i * 3 + j) % 5 else "d"])
+stamp(16, 16, [" " * 14] * 20)
+s.save(OUT / "misc/prints.png")

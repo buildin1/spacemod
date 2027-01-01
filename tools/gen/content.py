@@ -41,6 +41,15 @@ for b in cubes:
     write(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": NS + "block/" + b}}})
     write(ASSETS / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": NS + "block/" + b}})
 
+# ground that lies in several pictures; the soft ones not turned, because their craters are all lit from the same side
+for b, more in {"moon_dust": 5, "moon_soil": 3, "moon_rock": 2, "moon_basalt": 2}.items():
+    names = [b] + [f"{b}_{i}" for i in range(1, more + 1)]
+    for n in names:
+        write(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + "block/" + n}} if b != "moon_dust" else
+              {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": NS + "block/" + n, "bottom": NS + "block/moon_soil", "side": NS + "block/moon_dust_side"}})
+    write(ASSETS / f"blockstates/{b}.json", {"variants": {"": [{"model": NS + "block/" + n, "weight": {"moon_dust": 9, "moon_soil": 5}.get(b, 2) if n == b else 1, **({"y": y} if y else {})} for n in names for y in ((0, 90, 180, 270) if b in ("moon_rock", "moon_basalt") else (0,))]}})
+    write(ASSETS / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": NS + "block/" + b}})
+
 TURN = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
 for b, r in (("aluminum_wire", 2), ("fluid_pipe", 3)):
     def box(z0, z1, ends):
@@ -144,6 +153,7 @@ for t in ("blocks_motion", "blocks_motion_no_leaves", "blocks_motion_in_heightma
 write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [NS + b for b in ["launch_pad", "moon_rock", "moon_basalt", "fluid_pipe"] + [c for c in cubes if c not in ("silica_sand", "helium3_regolith")] + MACHINES]})
 write(DATA / "minecraft/tags/block/mineable/shovel.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "silica_sand", "helium3_regolith")]})
 write(DATA / "minecraft/tags/block/needs_stone_tool.json", {"values": [NS + c for c in cubes if c.endswith("_ore")]})
+write(OUT / "tags/block/keeps_prints.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "helium3_regolith")]})
 write(OUT / "tags/block/moon_ground.json", {"values": [NS + b for b in GROUND + ["ilmenite_ore", "helium3_regolith", "rare_earth_ore"]]})
 loot("hot_groove", [{"type": "minecraft:item", "name": NS + "moon_dust"}])
 write(OUT / "tags/block/magnetic.json", {"values": ["minecraft:iron_block", "minecraft:iron_bars", "minecraft:iron_trapdoor", "minecraft:iron_door", "minecraft:hopper", "#minecraft:anvil"] + [NS + m + "_block" for m in METALS] + [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door", NS + "launch_pad"]})

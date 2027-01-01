@@ -68,6 +68,9 @@ public final class JournalHud implements HudElement {
         int[] n = Journal.next(chapters, j);
         next = n == null ? null : chapters.get(n[0]).chapter().steps().get(n[1]);
         idle++;
+        if (busy(game)) { // it can wait until one has time to look
+            return;
+        }
         if (showing != null && ++since > STAY) {
             showing = null;
         }
@@ -78,6 +81,10 @@ public final class JournalHud implements HudElement {
         }
     }
 
+    private static boolean busy(Minecraft game) {
+        return ClientFlight.underway() || game.player.getVehicle() instanceof dev.stellarindustries.flight.RocketEntity;
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         Minecraft game = Minecraft.getInstance();
@@ -86,7 +93,7 @@ public final class JournalHud implements HudElement {
         }
         double ticks = Math.min(4, g.deltaTracker().getRealtimeDeltaTicks());
         time += ticks;
-        boolean may = !ClientFlight.underway() && !DeathScene.playing() && !game.player.isSpectator();
+        boolean may = !busy(game) && !DeathScene.playing() && !game.player.isSpectator();
         shown = Math.clamp(shown + (showing != null && since < STAY - 10 && may ? ticks : -ticks) / 9, 0, 1);
         tracker = Math.clamp(tracker + (Options.get().journal == 0 && next != null && may && showing == null && shown == 0 && !game.player.hasInfiniteMaterials() ? ticks : -ticks) / 9, 0, 1);
         if (shown > 0.01 && showing != null) {

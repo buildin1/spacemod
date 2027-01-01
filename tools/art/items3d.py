@@ -175,7 +175,7 @@ def save(name, held, look=(0, 30, 215), third=None, first=None, texture="entity/
     low = (hi - lo)[1] / unit / 2
     third, first = third or {}, first or {}
     hand = {"rotation": third.get("rotation", [75, 45, 0]), "translation": third.get("translation", [0, 2.5, 0]), "scale": [held] * 3}
-    eye = {"rotation": first.get("rotation", [0, 45, 0]), "translation": first.get("translation", [0, 3, 0]), "scale": [round(first.get("size", min(0.62, held * 1.05)), 3)] * 3}
+    eye = {"rotation": first.get("rotation", [0, 205, 0]), "translation": first.get("translation", [0.6, 2.4, 0]), "scale": [round(first.get("size", min(0.44, held * 0.85)), 3)] * 3}
     g = ground or held * 0.8
     d = {"gui": {"rotation": euler(V), "translation": [round(float(off[0]), 3), round(float(off[1]), 3), 0], "scale": [round(float(slot), 4)] * 3},
          "ground": {"rotation": [0, 0, 0], "translation": [0, round(16 * g * low - 4 + 2, 2), 0], "scale": [round(g, 3)] * 3},
@@ -188,8 +188,8 @@ def save(name, held, look=(0, 30, 215), third=None, first=None, texture="entity/
 
 
 ROCKET = json.loads((OUT / "rigs/rocket_t1.json").read_text())
-HUG = dict(third={"rotation": [88, 0, 0], "translation": [0, 1, 1]}, first={"rotation": [-8, 20, -6], "translation": [1, 3.2, 0], "size": 0.72})
-UPRIGHT = dict(third={"rotation": [80, 180, 0], "translation": [0, 2, 1]}, first={"rotation": [0, 200, 0], "translation": [1.1, 3.2, 1.1]})
+HUG = dict(third={"rotation": [88, 0, 0], "translation": [0, 1, 1]}, first={"rotation": [-8, 20, -6], "translation": [1.4, 3.4, 0], "size": 0.62})
+UPRIGHT = dict(third={"rotation": [80, 180, 0], "translation": [0, 2, 1]}, first={"rotation": [0, 205, 0], "translation": [0.8, 2.6, 0]})
 
 
 def whole():
