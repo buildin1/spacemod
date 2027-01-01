@@ -13,6 +13,7 @@ import dev.stellarindustries.journal.Journal;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIItems;
 import dev.stellarindustries.world.LaunchPadBlock;
+import dev.stellarindustries.world.GroundChart;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Places;
 import dev.stellarindustries.world.Prints;
@@ -586,6 +587,17 @@ public final class RocketEntity extends Entity {
         FlightPath path = path();
         if (clock.phase().ordinal() < FlightPhase.APPROACH.ordinal() && clock.phase() != FlightPhase.BOARDING && level() instanceof ServerLevel here && destination(here) instanceof ServerLevel there) {
             arrivalSun = there.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE); // it moves on while one flies
+        }
+        if (clock.phase() != FlightPhase.BOARDING && level() instanceof ServerLevel here) { // so that the land below stays this land when it is out of reach
+            if (clock.phase().ordinal() <= FlightPhase.ASCENT.ordinal()) {
+                GroundChart.need(p, here, Mth.floor(baseX), Mth.floor(baseZ));
+            } else if (!to().station()) {
+                ServerLevel there = clock.phase().ordinal() >= FlightPhase.APPROACH.ordinal() ? here : destination(here);
+                if (there != null) {
+                    int[] site = landingSite(there);
+                    GroundChart.need(p, there, site[0], site[1]);
+                }
+            }
         }
         ServerPlayNetworking.send(p, new FlightPayloads.State(getId(), path.from().id(), path.to().id(), clock.phase().ordinal(), clock.ticks(), rate,
                 entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited, landingReady, to().station() && lacksKit(p)));

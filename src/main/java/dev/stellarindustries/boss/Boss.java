@@ -1,5 +1,7 @@
 package dev.stellarindustries.boss;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -46,6 +48,9 @@ public abstract class Boss extends Monster {
     private static final EntityDataAccessor<Integer> SINCE = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 
+    /** Those whose bar somebody sees. A boss that is not ticked any more, or whose chunk has gone, cannot look after its bar itself. */
+    private static final Set<Boss> SHOWN = new HashSet<>();
+
     private final ServerBossEvent bar;
     private final Set<UUID> met = new HashSet<>();
     private @Nullable BlockPos home;
@@ -59,6 +64,26 @@ public abstract class Boss extends Monster {
         bar.setVisible(false);
         setPersistenceRequired();
         xpReward = 120;
+    }
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> SHOWN.removeIf(Boss::nobodyWatches));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN.clear());
+    }
+
+    /** Takes the bar from everybody who has left: for another world, for good, by dying, or only too far away. */
+    private boolean nobodyWatches() {
+        for (ServerPlayer p : List.copyOf(bar.getPlayers())) {
+            if (isRemoved() || p.isRemoved() || p.hasDisconnected() || p.level() != level() || p.distanceToSqr(Vec3.atCenterOf(home())) > 70 * 70) {
+                bar.removePlayer(p);
+            }
+        }
+        return bar.getPlayers().isEmpty();
+    }
+
+    /** For tests. */
+    public final boolean watchedBy(ServerPlayer p) {
+        return bar.getPlayers().contains(p);
     }
 
     protected abstract List<Move> moves();
@@ -141,13 +166,9 @@ public abstract class Boss extends Monster {
         boolean asleep = move() == sleeping();
         bar.setProgress(getHealth() / getMaxHealth());
         bar.setVisible(!asleep);
-        for (ServerPlayer p : List.copyOf(bar.getPlayers())) {
-            if (p.level() != level || p.distanceToSqr(Vec3.atCenterOf(home())) > 70 * 70) {
-                bar.removePlayer(p);
-            }
-        }
         for (ServerPlayer p : level.getPlayers(p -> p.distanceToSqr(Vec3.atCenterOf(home())) < 50 * 50)) {
             bar.addPlayer(p);
+            SHOWN.add(this);
         }
         if (!asleep) {
             for (ServerPlayer p : people) {

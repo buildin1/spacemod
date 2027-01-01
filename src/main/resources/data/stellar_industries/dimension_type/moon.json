@@ -33,7 +33,7 @@
     "minecraft:visual/fog_end_distance": 8192.0,
     "minecraft:visual/sky_color": "#000000",
     "minecraft:visual/ambient_light_color": "#101114",
-    "minecraft:visual/fog_color": "#8a8a88"
+    "minecraft:visual/fog_color": "#9d9c9a"
   },
   "default_clock": "stellar_industries:moon",
   "height": 256,

@@ -2,6 +2,7 @@ package dev.stellarindustries;
 
 import dev.stellarindustries.flight.Flights;
 import dev.stellarindustries.air.Airlock;
+import dev.stellarindustries.boss.Boss;
 import dev.stellarindustries.life.Life;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.journal.Journal;
@@ -15,6 +16,7 @@ import dev.stellarindustries.registry.SIMachines;
 import dev.stellarindustries.registry.SISounds;
 import dev.stellarindustries.world.EarthGround;
 import dev.stellarindustries.world.MoonBase;
+import dev.stellarindustries.world.GroundChart;
 import dev.stellarindustries.world.MoonGenerator;
 import dev.stellarindustries.world.Prints;
 import net.fabricmc.api.ModInitializer;
@@ -47,6 +49,8 @@ public final class StellarIndustries implements ModInitializer {
         Prints.init();
         FlightPayloads.register();
         Flights.init();
+        GroundChart.init();
+        Boss.init();
         Life.init();
         Airlock.init();
         RelicMenu.init();

@@ -23,6 +23,7 @@ import dev.stellarindustries.core.flight.Sky;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.core.math.Vec;
+import dev.stellarindustries.world.GroundChart;
 import dev.stellarindustries.world.Places;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
@@ -48,15 +49,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SpaceSky {
     private static final BindGroupLayout LAYOUT = BindGroupLayout.builder().withUniform("SpaceSky", UniformType.UNIFORM_BUFFER)
-            .withUniform("EarthMap", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("MoonMap", UniformType.COMBINED_IMAGE_SAMPLER).build();
+            .withUniform("EarthMap", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("MoonMap", UniformType.COMBINED_IMAGE_SAMPLER)
+            .withUniform("GroundMap", UniformType.COMBINED_IMAGE_SAMPLER).build();
     private static final Identifier EARTH_MAP = StellarIndustries.id("textures/environment/earth_map.png"), MOON_MAP = StellarIndustries.id("textures/environment/moon_map.png");
-    private static @Nullable TextureHandle earth, moon;
+    private static @Nullable TextureHandle earth, moon, ground;
     private static final RenderPipeline FULL = pipeline("space_sky", false);
     private static final RenderPipeline LITE = pipeline("space_sky_lite", true);
     /** Blocks above the ground over which the real ground is not drawn any more: on Earth in the clouds, on the Moon where it is small. */
-    private static final double CLOUDS = Clouds.DECK, DUST = 700;
+    private static final double CLOUDS = Clouds.DECK, DUST = 700, VEILED = 220;
     /** The Moon's dust as the game shows it in the middle of the day, and the same for fields and woods until one has seen where the pad stands. */
-    private static final double[] MOON_GROUND = {0.54, 0.54, 0.533};
+    private static final double[] MOON_GROUND = {0.615, 0.612, 0.603};
 
     private static @Nullable MappableRingBuffer buffer;
     private static boolean lite;
@@ -68,6 +70,8 @@ public final class SpaceSky {
     private static int frames;
     /** Where the last ship of this player stood on the Moon. The grid on the far ground begins there. */
     private static Vec3 moonSite = Vec3.ZERO;
+    /** Where the landing place on Earth is. */
+    private static Vec3 earthSite = Vec3.ZERO;
     private static final double[] land = {.44, .575, .255, 1};
     private static @Nullable Vec3 landOf;
     /** The colours of the game's own sky when it was last seen. */
@@ -163,6 +167,9 @@ public final class SpaceSky {
             return;
         }
         boolean earthBelow = game.level.dimension().equals(Level.OVERWORLD);
+        if (earthBelow && h < 150 && ClientFlight.get() != null) { // so that it is ready when the real ground goes out of sight
+            Charts.of(true).texture(game.level, true);
+        }
         opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Ease.ramp(150, 320, h)) : 1;
         // Drawn unseen a few times while one still sits on the pad, so that the graphics driver has it ready before the climb.
         rehearsing = opacity <= 0 && ClientFlight.get() != null && rehearsals < 4;
@@ -220,6 +227,11 @@ public final class SpaceSky {
             light = now.light();
             eye = new Vec(camera.x - now.middle().x, camera.y - now.middle().y, camera.z - now.middle().z);
             larger = f.script.earthLarger(now.t());
+            if (flight.placed() && onMoon(level)) {
+                moonSite = flight.base();
+            } else if (flight.placed() && level.dimension().equals(Level.OVERWORLD)) {
+                earthSite = flight.base();
+            }
             if (flight.placed() && (onMoon(level) || flight.height(partial()) < 500)) {
                 sample(level, flight.base());
             }
@@ -236,6 +248,10 @@ public final class SpaceSky {
         }
         sky.look(f, light, eye, larger);
         FlightScript.Moment m = f.now;
+        Charts chart = Charts.of(m.nearEarth);
+        Vec3 site = m.nearEarth ? earthSite : moonSite;
+        ground = chart.texture(level, h < 500);
+        sky.chart(ground != null && m.height < 1e5, chart.eastOf(site.x), chart.southOf(site.z));
         if (m.nearEarth) {
             sky.land(land[0], land[1], land[2], land[3]);
         } else {
@@ -261,7 +277,9 @@ public final class SpaceSky {
                 sky.cover(haze[0], haze[1], haze[2], 1, 1e9);
             }
         } else {
-            sky.cover(haze[0], haze[1], haze[2], 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h)), reach);
+            sky.cover(haze[0], haze[1], haze[2], 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h)),
+                    // Near the ground nothing but the plain goes on behind the last chunk. What lies beyond comes up from the horizon as one climbs.
+                    h < VEILED ? 1e9 : reach * Math.pow(2e4 / reach, 1 - Ease.ramp(VEILED, DUST - 60, h)));
         }
     }
 
@@ -271,7 +289,6 @@ public final class SpaceSky {
             return;
         }
         if (onMoon(level)) {
-            moonSite = landOf = base;
             return;
         }
         double r = 0, g = 0, b = 0, green = 0;
@@ -322,13 +339,26 @@ public final class SpaceSky {
         pass.setUniform("SpaceSky", buffer.currentBuffer());
         pass.setUniform("EarthMap", earth.textureView(), earth.sampler());
         pass.setUniform("MoonMap", moon.textureView(), moon.sampler());
+        TextureHandle land = ground != null ? ground : moon;
+        pass.setUniform("GroundMap", land.textureView(), land.sampler());
         pass.draw(3, 1, 0, 0);
         pass.popDebugGroup();
     }
 
+    /** The server has worked out what the land around a landing place looks like. */
+    public static void land(GroundChart chart) {
+        Charts.receive(chart);
+    }
+
+    /** One has left the game world. */
+    public static void forget() {
+        Charts.forget();
+        landOf = null;
+    }
+
     /** For tests. */
     public static String facts() {
-        return "opacity " + opacity + ", height " + seenHeight + ", frames " + frames + ", light variant " + lite;
+        return "opacity " + opacity + ", height " + seenHeight + ", frames " + frames + ", light variant " + lite + ", " + Charts.facts();
     }
 
     /** 0..1, how much of the game's own sky is covered. */

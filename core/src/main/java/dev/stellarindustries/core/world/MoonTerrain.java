@@ -46,6 +46,21 @@ public final class MoonTerrain {
         return (int) Math.floor(exact(x, z));
     }
 
+    /** The height of a square of ground that is this many blocks wide, as one sees it from far away: without boulders, and on average. */
+    public int roughly(int x, int z, int wide) {
+        if (wide <= 8) {
+            double[] pit = pit(x, z);
+            return pit != null && pit[1] < 1 ? (int) pit[0] : surface(x, z);
+        }
+        double sum = 0;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                sum += exact(x + i * wide / 3.0, z + j * wide / 3.0);
+            }
+        }
+        return (int) Math.round(sum / 9);
+    }
+
     // ---- holes: pits that the Sun never reaches, and tunnels where lava ran --------------------------------------
 
     private static final double PIT_CELL = 230;

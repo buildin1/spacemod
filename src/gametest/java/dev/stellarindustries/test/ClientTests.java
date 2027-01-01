@@ -57,7 +57,7 @@ public final class ClientTests implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         this.context = context;
-        if (Set.of("machines", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+        if (Set.of("machines", "base", "sky").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         StellarIndustries.LOGGER.info("BACKEND " + context.computeOnClient(c -> RenderSystem.getDevice().getDeviceInfo().toString()));

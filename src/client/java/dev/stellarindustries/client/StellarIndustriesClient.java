@@ -26,6 +26,7 @@ import dev.stellarindustries.client.render.Motes;
 import dev.stellarindustries.client.render.PadGhost;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.client.render.RocketRenderer;
+import dev.stellarindustries.client.render.SpaceSky;
 import dev.stellarindustries.client.ui.FlightHud;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.flight.CarrierEntity;
@@ -35,6 +36,7 @@ import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIEntities;
 import dev.stellarindustries.registry.SIMachines;
+import dev.stellarindustries.world.GroundChart;
 import dev.stellarindustries.world.Prints;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -114,6 +116,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(JournalScreen.KEY);
         HudElementRegistry.addLast(StellarIndustries.id("journal"), new JournalHud());
         RocketEntity.clientClock = ClientFlight::clockOf;
+        ClientPlayNetworking.registerGlobalReceiver(GroundChart.TYPE, (chart, context) -> SpaceSky.land(chart));
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));
         ClientTickEvents.START_CLIENT_TICK.register(game -> {
             RouteMap.tick();
@@ -143,6 +146,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, game) -> {
             ClientFlight.forget();
+            SpaceSky.forget();
             RigFile.forgetAll();
             ClipFile.forgetAll();
             ShipMotion.forgetAll();

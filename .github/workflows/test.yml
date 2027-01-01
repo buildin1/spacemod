@@ -1,7 +1,7 @@
 name: test
 # Every push outside main is only tested. Nothing here ever touches main.
 # Tags in the commit message: [client] also drives a real client on both graphics backends and keeps pictures,
-# [machines] does the same but skips the flight, [release] publishes a pre-release if every test passed.
+# [machines] does the same but skips the flight, [sky] looks only from every height, [release] publishes a pre-release if every test passed.
 on:
   push:
     branches-ignore: [main]
@@ -33,7 +33,7 @@ jobs:
           retention-days: 30
 
   client:
-    if: contains(github.event.head_commit.message, '[client]') || contains(github.event.head_commit.message, '[flight]') || contains(github.event.head_commit.message, '[machines]') || contains(github.event.head_commit.message, '[base]') || contains(github.event.head_commit.message, '[release]')
+    if: contains(github.event.head_commit.message, '[client]') || contains(github.event.head_commit.message, '[flight]') || contains(github.event.head_commit.message, '[machines]') || contains(github.event.head_commit.message, '[base]') || contains(github.event.head_commit.message, '[sky]') || contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -48,7 +48,7 @@ jobs:
       - run: bash tools/ci/screen.sh
       - name: Play
         env:
-          STELLAR_TESTS: ${{ contains(github.event.head_commit.message, '[machines]') && 'machines' || contains(github.event.head_commit.message, '[flight]') && 'flight' || contains(github.event.head_commit.message, '[base]') && 'base' || 'all' }}
+          STELLAR_TESTS: ${{ contains(github.event.head_commit.message, '[machines]') && 'machines' || contains(github.event.head_commit.message, '[flight]') && 'flight' || contains(github.event.head_commit.message, '[base]') && 'base' || contains(github.event.head_commit.message, '[sky]') && 'sky' || 'all' }}
         run: tools/ci/client.sh ${{ matrix.backend }}
 
   release:

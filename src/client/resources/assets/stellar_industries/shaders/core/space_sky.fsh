@@ -18,10 +18,12 @@ layout(std140) uniform SpaceSky {
     vec4 Near;        // haze for each metre of sight, metres from the landing place along x, clouds 0..1, flat ground around the landing place 0..1
     vec4 Stars;       // cosine and sine from the game's axes to the stars, their strength, metres that the real ground reaches
     vec4 Land;        // colour of the real ground at the landing place, how much of the land there is woods
+    vec4 Chart;       // 1 when there is a picture of the real land, how many powers of two one level is coarser than the last, from its middle to the landing place
 };
 
 uniform sampler2D EarthMap;
 uniform sampler2D MoonMap;
+uniform sampler2D GroundMap;
 
 layout(location = 0) in vec3 worldRay;
 layout(location = 0) out vec4 fragColor;
@@ -178,6 +180,24 @@ vec3 earthColour(vec4 m, float lat, float grain, float fine, out float wet) {
     return c * (1.0 + (wet > 0.5 ? 0.10 : 0.24) * (grain - 0.5) + (wet > 0.5 ? 0.15 : 0.5) * fine);
 }
 
+// The real land around the landing place, see ChartPlan.java: four squares, each coarser and wider than the last. Its own cells are
+// never seen as squares, because every pixel looks a little to one side. Nothing where the last of them ends.
+bool chart(vec2 metres, float foot, float grain, vec2 wobble, out vec4 land) {
+    land = vec4(0.0);
+    if (Chart.x < 0.5) return false;
+    vec2 m = metres + Chart.zw;
+    int first = clamp(int(ceil((log2(max(foot, 1.0)) - 1.5) / Chart.y)), 0, 3);
+    for (int l = first; l < 4; l++) {
+        float cell = exp2(1.0 + Chart.y * float(l));
+        vec2 q = m / cell + (l == 0 ? vec2(0.0) : wobble);
+        if (max(abs(q.x), abs(q.y)) < 125.0 - 26.0 * grain) {
+            land = texelFetch(GroundMap, ivec2(floor(q)) + ivec2(128 + 256 * l, 128), 0);
+            return true;
+        }
+    }
+    return false;
+}
+
 // ---- bodies --------------------------------------------------------------------------------------------------
 
 float thick(float up) {
@@ -242,17 +262,24 @@ vec3 body(int b, vec3 back, vec3 ray) {
 #endif
         float wet;
         c = earthColour(map, at.z, grain, fine, wet);
-        if (near && wet < 0.5 && Near.w > 0.0) { // around the landing place it has the colours of the land one started from
-            float away = smoothstep(120.0, 420.0, beside);
+        vec4 real;
+        vec2 from = vec2(loc.x + Near.y, loc.y);
+        vec2 wobble = fineGrid && near ? 1.3 * vec2(noise2(from / 9.0 / max(foot * R * 0.25, 1.0) + 500.0, 31.0) - 0.5, noise2(from / 9.0 / max(foot * R * 0.25, 1.0) + 500.0, 32.0) - 0.5) : vec2(0.0);
+        if (near && fineGrid && Near.w > 0.0 && chart(from, foot * R, grain, wobble, real)) { // the very land one started from
+            bool water = real.a < 0.1;
+            float woods = clamp((real.a - 0.2) / 0.8, 0.0, 1.0), from1 = mix(0.86, 0.26, woods);
+            float tree = woods < 0.01 ? 0.0 : smoothstep(from1, from1 + 0.08, noise2(grid(b, 4, loc), 9.0) * 0.55 + noise2(grid(b, 6, loc), 10.0) * 0.45);
+            float far = smoothstep(8.0, 60.0, foot * R); // from high up single trees are only a shade
+            vec3 ground = real.rgb * (water ? 0.96 + 0.08 * grain : 0.92 + 0.16 * grain);
+            ground = mix(ground, real.rgb * vec3(0.50, 0.66, 0.58) * (0.74 + 0.52 * grain), mix(tree, woods * 0.8, far));
+            c = mix(c, ground, Near.w);
+            wet = mix(wet, water ? 1.0 : 0.0, Near.w);
+        } else if (near && wet < 0.5 && Near.w > 0.0) { // no picture of it, so only its colours
             float wood = fineGrid ? smoothstep(0.47, 0.60, noise2(grid(b, 7, loc), 8.0) * 0.6 + noise2(grid(b, 5, loc), 9.0) * 0.25 + noise2(grid(b, 3, loc), 10.0) * 0.15) * Land.w : 0.0;
-            float way = fineGrid ? abs(noise2(grid(b, 10, loc), 11.0) * 0.75 + noise2(grid(b, 8, loc), 12.0) * 0.25 - 0.5) : 1.0;
-            float river = (1.0 - smoothstep(0.012, 0.016, way)) * away, shore = (1.0 - smoothstep(0.022, 0.028, way)) * away;
             float meadow = fineGrid ? noise2(grid(b, 8, loc), 13.0) : 0.5;
             vec3 ground = Land.rgb * (0.88 + 0.26 * smoothstep(0.45, 0.75, meadow)) * (0.92 + 0.16 * grain);
             ground = mix(ground, Land.rgb * vec3(0.48, 0.62, 0.55) * (0.72 + 0.56 * grain), wood * 0.95);
-            ground = mix(ground, vec3(0.80, 0.74, 0.55), shore);
-            ground = mix(ground, vec3(0.16, 0.36, 0.62) * (0.95 + 0.1 * grain), river);
-            c = mix(c, ground, Near.w);
+            c = mix(c, ground, Near.w * (1.0 - smoothstep(90000.0, 260000.0, beside)));
         }
         float light = smoothstep(-0.10, 0.28, lit);
         float cloud = smoothstep(0.15, 0.85, clamp(map.b + (fineGrid ? fine * 0.45 * smoothstep(0.05, 0.4, map.b) : 0.0), 0.0, 1.0)) * 0.94 * Near.z;
@@ -273,14 +300,17 @@ vec3 body(int b, vec3 back, vec3 ray) {
         vec2 a = (map.ba - 0.5) * 2.0;
         vec3 w = cross(u, v);
         float flatten = near ? Near.w : 0.0;
+        vec4 real;
+        float known = near && fineGrid && flatten > 0.0 && chart(vec2(loc.x + Near.y, loc.y), foot * R, grain, vec2(0.0), real) ? flatten : 0.0;
         // the slope is a direction along the ground, so the third part of it follows from the other two
         vec3 slope = u * a.x + v * a.y;
         slope -= w * dot(slope, at) / dot(w, at);
         float relief = 0.55 * dot(slope, sun) * (1.0 - 0.45 * sea);
+        float large = relief;
         sea *= 1.0 - flatten;
         relief *= 1.0 - 0.5 * flatten;
-        if (fineGrid) {
-            vec2 st = vec2(dot(Sun.xyz, E), dot(Sun.xyz, Z));
+        vec2 st = vec2(dot(Sun.xyz, E), dot(Sun.xyz, Z));
+        if (fineGrid && known < 1.0) {
             float lf = log2(foot * R) + 3.0, J = ceil(lf * 0.5) * 2.0, fr = (J - lf) * 0.5;
             int q = int(J);
             float k = clamp(log2(0.002 / foot) * 0.6, 0.0, 1.0) * 0.36;
@@ -296,6 +326,13 @@ vec3 body(int b, vec3 back, vec3 ray) {
 #endif
         c = mix(vec3(0.58, 0.575, 0.565), vec3(0.34, 0.343, 0.36), sea) * (1.0 + 0.35 * dust + 0.12 * (grain - 0.5)) * (1.0 + 0.35 * ring);
         if (near) c = mix(c, Land.rgb * (1.0 + 0.3 * dust + 0.14 * (grain - 0.5)) * (1.0 + 0.3 * ring), flatten);
+        if (known > 0.0) { // the craters one will walk through, where they really are
+            float around = 0.0;
+            vec2 tilt = (real.rg * 255.0 - 128.0) / 127.0 * 1.5;
+            float own = fineGrid ? 0.25 * pit(grid(b, int(ceil(log2(foot * R))) + 3, loc), 40.0, st, around) * 0.36 : 0.0;
+            relief = mix(relief, -dot(tilt, st) * mix(1.5, 4.0, smoothstep(1.5, 40.0, foot * R)) + own + large * 0.8 * smoothstep(6.0, 50.0, foot * R), known);
+            c = mix(c, Land.rgb * mix(0.83, 1.0, real.b) * (1.0 + 0.12 * (grain - 0.5)) * (1.0 - 0.35 * smoothstep(0.5, 1.4, length(tilt))), known);
+        }
         relief = clamp(relief, -0.6, 0.6);
         float light = smoothstep(-0.03, 0.30, lit + relief * 0.3);
         c *= mix(vec3(0.19, 0.225, 0.31) * (1.0 + relief * 1.5), vec3(1.0 + relief * 0.95), light);

@@ -21,7 +21,7 @@ public final class WildTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Set.of("flight", "base").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+        if (Set.of("flight", "base", "sky").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {
