@@ -8,6 +8,6 @@
   "right_leg": {"turn": [[0, -24, 0, 8], [6, 0, 0, 14, "in"], [74, 0, 0, 14]]},
   "left_leg": {"turn": [[0, -12, 0, -8], [6, 0, -14, -18, "in"], [74, 0, -14, -18]]}
  },
- "values": {"flash": [[0, 1], [9, 0, "out"]], "bars": [[0, 0], [14, 1]], "vignette": [[0, 0.5], [30, 0.15], [74, 0.5]], "camera_yaw": [[0, 150], [74, 205, "out"]], "camera_pitch": [[0, 24], [14, 34], [74, 62]], "camera_distance": [[0, 3.2], [10, 6.2, "out"], [74, 9.5]], "camera_height": [[0, 0.6], [74, 0.2]]},
- "cues": [[0, "puff", "spark 26"], [2, "puff", "smoke 26"], [10, "puff", "smoke 14"], [24, "puff", "smoke 10"], [2, "sound", "minecraft:block.fire.extinguish 0.6"]]
+ "values": {"flash": [[0, 1], [9, 0, "out"]], "bars": [[0, 0], [14, 1]], "vignette": [[0, 0.5], [30, 0.15], [74, 0.5]], "camera_yaw": [[0, 150], [74, 205, "out"]], "camera_pitch": [[0, 54], [14, 58], [74, 72]], "camera_distance": [[0, 3.2], [10, 6.2, "out"], [74, 9.5]], "camera_height": [[0, 0.6], [74, 0.2]]},
+ "cues": [[0, "puff", "spark 26"], [2, "puff", "smoke 16"], [10, "puff", "smoke 6"], [24, "puff", "smoke 4"], [2, "sound", "minecraft:block.fire.extinguish 0.6"]]
 }

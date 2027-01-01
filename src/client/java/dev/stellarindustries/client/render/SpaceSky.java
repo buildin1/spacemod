@@ -148,7 +148,7 @@ public final class SpaceSky {
             fog.color.set(Math.min(1, fog.color.x * whole), Math.min(1, fog.color.y * whole), Math.min(1, fog.color.z * whole), fog.color.w);
         }
         double gone = moon ? DUST : CLOUDS;
-        if (!moon && h < gone && Voyage.under() instanceof Falling) { // whoever falls wants to see where to, however few chunks there are
+        if (h < gone && Voyage.under() instanceof Falling) { // whoever falls wants to see where to, however few chunks there are
             float deep = (float) (h * 1.2 + 50);
             if (fog.renderDistanceEnd < deep) {
                 fog.renderDistanceStart = deep * 0.7f;
@@ -194,7 +194,7 @@ public final class SpaceSky {
         if (earthBelow && h < 150 && Voyage.any() != null) { // so that it is ready when the real ground goes out of sight
             Charts.of(true).texture(game.level, true);
         }
-        opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Ease.ramp(150, 320, h)) : 1;
+        opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Voyage.under() instanceof Falling ? Ease.ramp(40, 130, h) : Ease.ramp(150, 320, h)) : 1;
         // Drawn unseen a few times while one still sits on the pad, so that the graphics driver has it ready before the climb.
         rehearsing = opacity <= 0 && Voyage.any() != null && rehearsals < 4;
         if (opacity <= 0 && !rehearsing) {
@@ -305,7 +305,8 @@ public final class SpaceSky {
                 sky.cover(haze[0], haze[1], haze[2], flight instanceof Falling ? 0.25 : 1, 1e9);
             }
         } else {
-            sky.cover(haze[0], haze[1], haze[2], 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h)),
+            double plain = 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h));
+            sky.cover(haze[0], haze[1], haze[2], flight instanceof Falling ? Math.min(plain, 1 - 0.9 * Ease.smooth(Ease.ramp(60, 190, h))) : plain,
                     // Near the ground nothing but the plain goes on behind the last chunk. What lies beyond comes up from the horizon as one climbs.
                     h < VEILED ? 1e9 : reach * Math.pow(2e4 / reach, 1 - Ease.ramp(VEILED, DUST - 60, h)));
         }

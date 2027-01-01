@@ -19,6 +19,7 @@ import dev.stellarindustries.world.Places;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -56,6 +57,9 @@ public final class Falling implements Voyage {
         this.fall = fall;
         this.mine = mine;
         ticks = fall.ticks();
+        if (fall.stage() != Stage.SPACE && who.getY() < fall.y() + Plunge.SHED - 20) { // back in the game, and the shield is long gone
+            shed = 999;
+        }
         yaw = who.getYRot();
         upright(yaw, is);
         was.set(is);
@@ -81,6 +85,18 @@ public final class Falling implements Voyage {
     public static int ticksOf(Player p) {
         Falling f = of(p);
         return f == null ? 0 : f.ticks;
+    }
+
+    /** The land around the place below is ready to be looked at. */
+    public static boolean drawn(Fall f) {
+        for (int i = -1; i <= 1; i++) {
+            for (int k = -1; k <= 1; k++) {
+                if (!Minecraft.getInstance().levelRenderer.isSectionCompiledAndVisible(new BlockPos(f.x() + i * 16, f.y() - 1, f.z() + k * 16), 0)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static void forget() {
@@ -132,10 +148,11 @@ public final class Falling implements Voyage {
             }
             landed = 0;
             lay = p.position();
-            if (fall.stage() != Stage.OPEN) { // otherwise one still sees the cloth come down
+            boolean stays = fall.stage() == Stage.OPEN || !fall.ending().lives(); // one still sees the cloth come down, or the scene of the end
+            if (!stays) {
                 end(game);
             }
-            return fall.stage() == Stage.OPEN;
+            return stays;
         }
         lost = 0;
         if (f != fall) {
@@ -168,7 +185,7 @@ public final class Falling implements Voyage {
 
     private void end(Minecraft game) {
         if (mine && before != null) {
-            if (game.options.getCameraType() == CameraType.THIRD_PERSON_BACK && !game.player.isDeadOrDying()) {
+            if (game.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
                 game.options.setCameraType(before);
             }
             before = null;
@@ -284,6 +301,8 @@ public final class Falling implements Voyage {
         double fire = fall.stage() == Stage.SPACE ? now(partial).moment().fire : 0;
         if (fall.ending() == Ending.METEOR) { // this one never stops burning
             fire = fall.stage() == Stage.SPACE ? ticks(partial) > 400 ? Math.max(fire, 0.5) : fire : 0.5;
+        } else if (fall.ending() == Ending.ASH) { // thinner at the end, so that one sees what becomes of them
+            fire *= 1 - 0.68 * Ease.smooth(Ease.ramp(312, 366, ticks(partial)));
         }
         return fire;
     }

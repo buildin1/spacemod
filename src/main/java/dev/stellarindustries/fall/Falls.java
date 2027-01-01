@@ -48,6 +48,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /**
@@ -60,6 +61,8 @@ public final class Falls {
     private static final Map<Player, Integer> TICKS = new WeakHashMap<>();
     /** Ticks into the stage as the person's own computer counts them. */
     public static ToIntFunction<Player> clock = p -> TICKS.getOrDefault(p, 0);
+    /** Whether the land below can already be seen on that computer. */
+    public static Predicate<Fall> drawn = f -> true;
 
     private Falls() {
     }
@@ -373,7 +376,7 @@ public final class Falls {
                 down = space ? 0 : Plunge.drop(f.ending(), Math.max(down, 2));
                 x *= 0.9;
                 z *= 0.9;
-                if (h < 640 && h > 300 && !land(level, p)) { // the clouds are a good place to wait
+                if (h < 640 && h > 300 && (!land(level, p) || t < 320 && f.body().atmosphere() > 0 && !drawn.test(f))) { // the clouds are a good place to wait
                     down = Math.min(down, Math.max(0.02, (h - 480) * 0.02));
                 }
             }

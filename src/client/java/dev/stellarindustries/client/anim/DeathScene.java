@@ -55,7 +55,11 @@ public final class DeathScene {
     }
 
     public static boolean playing() {
-        return current != null && !current.head.done();
+        if (current == null) { // it begins with the next tick
+            Player p = Minecraft.getInstance().player;
+            return p != null && p.isDeadOrDying() && p.deathTime < 3 && wanted();
+        }
+        return !current.head.done();
     }
 
     /** A key was pressed. The one that is still held from before does not count. */
@@ -63,7 +67,7 @@ public final class DeathScene {
         if (!playing()) {
             return false;
         }
-        if (current.age > 8) {
+        if (current != null && current.age > 8) {
             current.head.skip(cue -> { });
         }
         return true;

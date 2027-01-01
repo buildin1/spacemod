@@ -127,6 +127,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         HudElementRegistry.addLast(StellarIndustries.id("journal"), new JournalHud());
         RocketEntity.clientClock = ClientFlight::clockOf;
         Falls.clock = Falling::ticksOf;
+        Falls.drawn = Falling::drawn;
         ClientPlayNetworking.registerGlobalReceiver(GroundChart.TYPE, (chart, context) -> SpaceSky.land(chart));
         ClientPlayNetworking.registerGlobalReceiver(FlightPayloads.State.TYPE, (state, context) -> ClientFlight.receive(state));
         ClientTickEvents.START_CLIENT_TICK.register(game -> {

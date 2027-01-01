@@ -106,7 +106,9 @@ public final class FallDraw {
             }
             FallDraw d = new FallDraw(f, partial, camera);
             if (f.landed(partial) >= 0) {
-                d.canopyOnGround(camera);
+                if (f.fall().stage() == Stage.OPEN) {
+                    d.canopyOnGround(camera);
+                }
             } else {
                 d.around();
                 if (f == Falling.own()) {
