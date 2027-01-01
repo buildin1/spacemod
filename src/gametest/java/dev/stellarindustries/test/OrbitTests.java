@@ -1,0 +1,199 @@
+package dev.stellarindustries.test;
+
+import dev.stellarindustries.StellarIndustries;
+import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.core.flight.Body;
+import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.core.flight.FlightScript;
+import dev.stellarindustries.core.flight.Stop;
+import dev.stellarindustries.flight.RocketEntity;
+import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.network.FlightPayloads;
+import dev.stellarindustries.registry.SIBlocks;
+import dev.stellarindustries.registry.SIEntities;
+import dev.stellarindustries.registry.SIItems;
+import dev.stellarindustries.station.Stations;
+import dev.stellarindustries.world.LaunchPadBlock;
+import dev.stellarindustries.world.MoonGenerator;
+import dev.stellarindustries.world.Places;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Set;
+
+/** To a station around each body and down again with the ship. */
+public final class OrbitTests implements FabricClientGameTest {
+    private ClientGameTestContext context;
+    private TestSingleplayerContext world;
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (Set.of("flight", "base", "sky", "machines", "items").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+            return;
+        }
+        this.context = context;
+        try (TestSingleplayerContext w = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {
+            world = w;
+            w.getConnection().waitForChunksRender();
+            stations();
+        }
+    }
+
+    private static ServerPlayer me(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    private interface Doing {
+        void with(ServerPlayer p, ServerLevel level);
+    }
+
+    private void server(Doing what) {
+        world.getServer().runOnServer(s -> what.with(me(s), me(s).level()));
+    }
+
+    // ---- with the ship ------------------------------------------------------------------------------------------
+
+    private void stations() {
+        server((p, level) -> {
+            p.setGameMode(GameType.SURVIVAL);
+            dress(p);
+            p.getInventory().setItem(0, new ItemStack(SIItems.STATION_KIT));
+            p.getInventory().setItem(1, new ItemStack(SIItems.STATION_KIT));
+            ship(p, level, p.blockPosition().offset(6, 0, 6));
+        });
+        context.waitTicks(30);
+        hop(Stop.EARTH_STATION, 0, "up_");
+        server((p, level) -> {
+            check(level.dimension().equals(Places.SPACE) && p.getInventory().countItem(SIItems.STATION_KIT) == 1, "the kit was not used");
+            check(Stations.of(level.getServer()).dock(p.getUUID(), Body.EARTH) != null, "nobody has founded a station");
+        });
+        out();
+        look("station_deck", 180, 12);
+        server((p, level) -> p.teleportTo(p.getX() + 14, p.getY() + 9, p.getZ() + 15));
+        context.waitTicks(10);
+        look("station_whole", 140, 24);
+        look("station_below", 140, 88);
+        server((p, level) -> {
+            RocketEntity ship = level.getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(60)).getFirst();
+            check(Math.abs(ship.getY() - 64 - LaunchPadBlock.THICKNESS) < 0.01, "the ship does not stand on the deck: " + ship.position());
+            p.teleportTo(ship.getX() + 4, ship.getY(), ship.getZ());
+        });
+        context.waitTicks(10);
+        hop(Stop.EARTH, 0, "down_");
+        server((p, level) -> check(level.dimension().equals(Level.OVERWORLD) && p.getHealth() >= 19, "not home from the station: " + p.getHealth()));
+        out();
+        look("station_home", 135, 5);
+
+        // the same around the Moon, twice as fast
+        server((p, level) -> {
+            ServerLevel moon = level.getServer().getLevel(Places.MOON);
+            int[] flat = ((MoonGenerator) moon.getChunkSource().getGenerator()).terrain().landingSite(0, 0);
+            moon.getChunk(flat[0] >> 4, flat[1] >> 4);
+            int y = moon.getHeight(Heightmap.Types.MOTION_BLOCKING, flat[0], flat[1]);
+            p.teleport(new TeleportTransition(moon, new Vec3(flat[0] + 0.5, y, flat[1] + 0.5), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+        });
+        context.waitFor(c -> c.level != null && c.level.dimension().equals(Places.MOON), 400);
+        world.getConnection().waitForChunksRender();
+        server((p, level) -> ship(p, level, p.blockPosition().offset(6, 0, 6)));
+        context.waitTicks(20);
+        hop(Stop.MOON_STATION, 2, "moon_up_");
+        out();
+        server((p, level) -> p.teleportTo(p.getX() + 14, p.getY() + 9, p.getZ() + 15));
+        context.waitTicks(10);
+        look("moon_station_whole", 140, 24);
+        server((p, level) -> {
+            RocketEntity ship = level.getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(60)).getFirst();
+            p.teleportTo(ship.getX() + 4, ship.getY(), ship.getZ());
+        });
+        context.waitTicks(10);
+        hop(Stop.MOON, 2, "moon_down_");
+        server((p, level) -> check(level.dimension().equals(Places.MOON) && p.getHealth() >= 19, "not back on the Moon: " + p.getHealth()));
+        out();
+    }
+
+    private static void dress(ServerPlayer p) {
+        new Gear(new ItemStack(SIItems.ORBITAL_SUIT), SIItems.OXYGEN_TANK_LARGE.full(), SIItems.OXYGEN_TANK_LARGE.full()).on(p);
+    }
+
+    private static void ship(ServerPlayer p, ServerLevel level, BlockPos near) {
+        BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, near);
+        BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 0, 1)).forEach(b -> level.setBlockAndUpdate(b, SIBlocks.LAUNCH_PAD.defaultBlockState()));
+        RocketEntity rocket = SIEntities.ROCKET.create(level, EntitySpawnReason.COMMAND);
+        rocket.standOn(at.getX() + 0.5, at.getY() + LaunchPadBlock.THICKNESS, at.getZ() + 0.5);
+        rocket.refuel(RocketEntity.TANK);
+        level.addFreshEntity(rocket);
+    }
+
+    private void out() {
+        context.getInput().holdKeyFor(o -> o.keyShift, 5);
+        context.waitFor(c -> !c.player.isPassenger(), 60);
+        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitTicks(25);
+    }
+
+    private void look(String name, float yaw, float pitch) {
+        context.getInput().lookAt(yaw, pitch);
+        context.waitTicks(6);
+        context.takeScreenshot(name);
+    }
+
+    /** Gets in, chooses the place as the star map does, launches and stays until the ship stands still again. */
+    private void hop(Stop to, int pace, String name) {
+        server((p, level) -> {
+            RocketEntity ship = level.getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(40)).getFirst();
+            ship.refuel(RocketEntity.TANK);
+            ship.setPace(pace);
+            check(p.startRiding(ship), "could not get in");
+            ship.act(p, FlightPayloads.Act.CHOOSE + to.number());
+            check(ship.to() == to, "the ship does not want to go to " + to.id() + " but to " + ship.to().id());
+        });
+        context.waitFor(c -> ClientFlight.get() != null && ClientFlight.get().path().to() == to && c.player.getVehicle() instanceof RocketEntity, 100);
+        context.waitTicks(25);
+        context.takeScreenshot(name + "cabin");
+        context.getInput().holdKeyFor(o -> o.keyJump, ClientFlight.HOLD + 4);
+        context.waitTicks(4);
+        if (!ClientFlight.underway()) { // told that something is missing, and still wants to go
+            context.getInput().holdKeyFor(o -> o.keyJump, ClientFlight.HOLD + 4);
+        }
+        context.waitFor(c -> ClientFlight.underway(), 60);
+        context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        int shot = -1;
+        for (int i = 0; i < 4000; i++) {
+            context.waitTick();
+            double t = context.computeOnClient(c -> ClientFlight.underway() ? ClientFlight.get().now(0).t() : -1);
+            if (t < 0) {
+                StellarIndustries.LOGGER.info("ORBIT arrived at " + to.id() + " after " + i + " ticks");
+                return;
+            }
+            FlightScript script = context.computeOnClient(c -> ClientFlight.get().path().script());
+            FlightScript.Scene scene = script.scene(t);
+            double q = (t - scene.start()) / (scene.end() - scene.start());
+            int n = script.scenes().indexOf(scene), part = q < 0.25 ? 0 : q < 0.7 ? 1 : 2, id = n * 10 + part;
+            if (part > 0 && id != shot) {
+                shot = id;
+                context.takeScreenshot(name + (n < 10 ? "0" : "") + n + "_" + scene.id() + (part == 2 ? "_b" : ""));
+                check(context.computeOnClient(c -> c.gui.screen() == null), "a screen came up in " + scene.id());
+            }
+        }
+        throw new AssertionError("the flight to " + to.id() + " never ended, in " + context.computeOnClient(c -> ClientFlight.get() == null ? null : ClientFlight.get().phase()));
+    }
+
+    private static void check(boolean ok, String otherwise) {
+        if (!ok) {
+            throw new AssertionError(otherwise);
+        }
+    }
+}

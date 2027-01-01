@@ -343,7 +343,7 @@ public final class MachineTests {
         for (Item i : BuiltInRegistries.ITEM) {
             Identifier id = BuiltInRegistries.ITEM.getKey(i);
             if (ours(id)) {
-                if (!have.contains(i) && !(i instanceof net.minecraft.world.item.SpawnEggItem) && i != dev.stellarindustries.registry.SIItems.STATION_KIT) { // stations come later
+                if (!have.contains(i) && !(i instanceof net.minecraft.world.item.SpawnEggItem)) {
                     missing.add(id.getPath());
                 }
                 if (!used.contains(i) && !(i instanceof net.minecraft.world.item.SpawnEggItem) && !(i instanceof net.minecraft.world.item.BlockItem) && !(i instanceof BottleItem) && !(i instanceof net.minecraft.world.item.BucketItem)) {

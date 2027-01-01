@@ -67,6 +67,10 @@ public final class RouteMap {
         }
         FlightPath path = flight.path();
         FlightScript script = path.script();
+        if (script.hop) {
+            hop(g, flight, partial, w, h);
+            return;
+        }
         Chart chart = new Chart(script, w, h);
         int unit = Math.max(1, h / 130), cells = Math.max(8, (int) Math.round(chart.earthSize / unit)), small = Math.max(5, (int) Math.round(chart.moonSize / unit));
         Pixels.planet(g, chart.earthX, chart.middle, cells, unit, Body.EARTH, 1);
@@ -88,6 +92,41 @@ public final class RouteMap {
         var font = Minecraft.getInstance().font;
         g.centeredText(font, Component.translatable("flight.stellar_industries.earth"), chart.earthX, chart.middle + cells * unit + 6, 0xFFE6EEF4);
         g.centeredText(font, Component.translatable("flight.stellar_industries.moon"), chart.moonX, chart.middle + small * unit + 6, 0xFFE6EEF4);
+    }
+
+    /** To a station one only goes around one body, which has the middle of the picture to itself. */
+    private static void hop(GuiGraphicsExtractor g, ClientFlight flight, float partial, int w, int h) {
+        FlightScript s = flight.path().script();
+        Body body = flight.path().destination();
+        int unit = Math.max(1, h / 120), cells = Math.max(9, Math.round(h * 0.25f / unit)), cx = w / 2, cy = h / 2 + 4;
+        double ground = cells * unit, orbit = ground * 1.42, top = body.orbit() * 1000;
+        Pixels.planet(g, cx, cy, cells, unit, body, 1);
+        for (int i = 0; i < 120; i++) {
+            double a = i * Math.PI / 60;
+            dot(g, cx + Math.cos(a) * orbit, cy - Math.sin(a) * orbit, unit, 0x405F7A8C);
+        }
+        // what has happened at the place of the pad stays at the top of the picture
+        double turn = Math.PI / 2 - s.firstSite();
+        FlightScript.Moment now = flight.now(partial).moment();
+        double[] last = null;
+        for (double t = s.start; t <= s.length; t += 0.1) {
+            FlightScript.Moment m = s.sample(t);
+            double r = ground + (orbit - ground) * Math.pow(Math.clamp(m.height / top, 0, 1), 0.6), x = cx + Math.cos(m.angle + turn) * r, y = cy - Math.sin(m.angle + turn) * r;
+            if (last == null || Math.hypot(x - last[0], y - last[1]) >= unit * 2) {
+                dot(g, x, y, unit, t > now.t ? 0x808FA3B3 : m.thrust > 0.05 ? 0xFFFF9A3C : 0xFF4FC3E8);
+                last = new double[]{x, y};
+            }
+        }
+        double station = (s.up ? s.lastSite() : s.firstSite()) + turn, r = ground + (orbit - ground) * Math.pow(Math.clamp(now.height / top, 0, 1), 0.6), a = now.angle + turn;
+        Pixels.station(g, (int) Math.round(cx + Math.cos(station) * orbit), (int) Math.round(cy - Math.sin(station) * orbit), flight.age() + partial, 1);
+        Pixels.ship(g, cx + Math.cos(a) * r, cy - Math.sin(a) * r, -(now.nose + turn), Math.max(1, unit), now.thrust, 1);
+        var font = Minecraft.getInstance().font;
+        g.centeredText(font, Component.translatable("flight.stellar_industries." + flight.path().to().id()), cx, h - 46, 0xFFE6EEF4);
+    }
+
+    private static void dot(GuiGraphicsExtractor g, double x, double y, int unit, int color) {
+        int px = (int) Math.round(x), py = (int) Math.round(y);
+        g.fill(px, py, px + unit, py + unit, color);
     }
 
     /** Puts the way on the flat picture. Around each body the logarithm of the distance counts, so that orbit and long way both have room. */

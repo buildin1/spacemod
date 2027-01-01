@@ -123,6 +123,9 @@ public final class SpaceSky {
         if (flight == null || game.level == null || ShipCamera.shot() == null) {
             return usual;
         }
+        if (ClientFlight.showsStation(flight.now(partial()).frame()) && flight.placed()) {
+            return Math.max(usual, 1200); // it can be seen as soon as its blocks are where they belong
+        }
         double h = height(game.level, ShipCamera.shot().at());
         return h > (onMoon(game.level) ? DUST : CLOUDS) ? Math.min(usual, 400) : usual;
     }
@@ -241,12 +244,16 @@ public final class SpaceSky {
             }
         } else { // somebody stands on the ground, or floats beside a station
             boolean ground = onMoon(level), moon = ground || Places.stop(level.dimension(), camera.z) == Stop.MOON_STATION;
-            FlightScript s = FlightScript.OUT;
-            FlightScript.Moment m = s.sample(moon ? s.length : 0);
-            m.height = ground ? h - Film.Frame.MIDDLE : (moon ? Body.MOON : Body.EARTH).orbit() * 1000;
-            m.along = ground ? camera.x - moonSite.x : 0;
+            FlightScript s = ground ? FlightScript.OUT : FlightScript.up(moon ? Body.MOON : Body.EARTH);
+            FlightScript.Moment m = s.sample(s.length);
+            if (ground) {
+                m.height = h - Film.Frame.MIDDLE;
+                m.along = m.over = camera.x - moonSite.x;
+            } else {
+                m.drift = ClientFlight.stationTurn(level, partial());
+            }
             f = new Film.Frame(s, m);
-            light = new Light(f, (moon ? s.moonSite : s.earthSite) - Math.toRadians(ClientFlight.sunIn(level)), m.height + 5, 0);
+            light = new Light(f, m.site - Math.toRadians(ClientFlight.sunIn(level)), m.height + 5, 0);
             eye = new Vec(0, 0, ground ? camera.z - moonSite.z : 0);
             larger = Body.EARTH_OVER_MOON;
         }

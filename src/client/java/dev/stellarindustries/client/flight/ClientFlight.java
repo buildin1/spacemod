@@ -327,6 +327,11 @@ public final class ClientFlight {
         if (now == null || nowAge != age || nowPartial != partial) {
             double t = path.second(clock.phase(), ticks(partial));
             Film.Frame f = new Film.Frame(path.script(), path.script().sample(t, circling(partial)));
+            if (path.script().hop && level != null) {
+                double turn = stationTurn(level, partial) - groundTurn;
+                groundTurn += turn - 2 * Math.PI * Math.round(turn / (2 * Math.PI)); // the shorter way, and never with a jump
+                f.now.drift = groundTurn * path.script().drifting(t);
+            }
             Vec3 middle = !placed ? frozen : clock.phase().where() == FlightPhase.Where.SPACE ? base.add(0, Film.Frame.MIDDLE, 0) : drawn(f, base);
             double eye = f.now.height + Film.Frame.MIDDLE;
             now = new Now(t, f, new Light(f, sunAngle(t), eye, (age + partial) / 20.0), middle);
@@ -336,9 +341,30 @@ public final class ClientFlight {
         return now;
     }
 
+    private static final double BESIDE = 240;
+
+    /** Whether the blocks of a station stand where the ship really sees them. From further away it is only a point of light. */
+    public static boolean showsStation(Film.Frame f) {
+        return f.now.atStation && f.now.rise > -1 && f.now.rise < FlightPath.TOP && Math.abs(f.now.along) < BESIDE;
+    }
+
+    /** Blocks between the ship and its station, or a very large number. */
+    public double toStation(float partial) {
+        FlightScript.Moment m = now(partial).moment();
+        return m.atStation ? Math.hypot(m.along, m.rise) : 1e9;
+    }
+
+    /** A station goes around once in an hour and a half, and the ground below it turns away. */
+    public static double stationTurn(ClientLevel level, float partial) {
+        return 2 * Math.PI * ((level.getGameTime() + partial) % STATION_ROUND) / STATION_ROUND;
+    }
+
+    private static final int STATION_ROUND = 92 * 60 * 20;
+    private double groundTurn;
+
     /** Near the ground the ship is where it is. High up only the sky shows how high, and the world stays where it is. */
     public static Vec3 drawn(Film.Frame f, Vec3 base) {
-        return base.add(Math.clamp(f.now.along, -240, 240), Math.min(f.now.height, FlightPath.TOP) + Film.Frame.MIDDLE, 0);
+        return base.add(Math.clamp(f.now.along, -BESIDE, BESIDE), FlightPath.rise(f.now) + Film.Frame.MIDDLE, 0);
     }
 
     /** How far it has gone around while it waited. What is left of a round when the landing begins is flown a little faster or slower. */
@@ -357,11 +383,11 @@ public final class ClientFlight {
     /** The direction to the Sun in the plane of the flight. On the way it moves from where it stood at the start to where it stands at the other end. */
     private double sunAngle(double t) {
         FlightScript s = path.script();
-        double from = (s.out ? s.earthSite : s.moonSite) - Math.toRadians(departureSun);
+        double from = s.firstSite() - Math.toRadians(departureSun);
         boolean there = clock.phase().where() == FlightPhase.Where.DESTINATION && placed && level != null;
-        double to = (s.out ? s.moonSite : s.earthSite) - Math.toRadians(there ? sunIn(level) : arrivalSun), turn = to - from;
+        double to = s.lastSite() - Math.toRadians(there ? sunIn(level) : arrivalSun), turn = to - from;
         turn -= 2 * Math.PI * Math.round(turn / (2 * Math.PI));
-        return from + turn * Ease.smoother(Ease.ramp(s.out ? 58 : 41, s.out ? 88 : 62, t));
+        return from + turn * Ease.smoother(Ease.ramp(s.sunTurns()[0], s.sunTurns()[1], t));
     }
 
     /** Blocks above the ground, or a very large number when no ground can be drawn. */

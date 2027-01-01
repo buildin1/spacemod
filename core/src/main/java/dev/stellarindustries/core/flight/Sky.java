@@ -16,9 +16,9 @@ public final class Sky {
     public void look(Film.Frame f, Light light, Vec eye, double larger) {
         FlightScript.Moment m = f.now;
         FlightScript s = f.script;
-        double site = m.nearEarth ? s.earthSite : s.moonSite;
+        double site = m.site;
         Vec up = f.game(f.up), east = f.game(FlightScript.dir(m.angle + Math.PI / 2));
-        double over = m.height + Film.Frame.MIDDLE + eye.dot(up), beside = m.along + eye.dot(east);
+        double over = m.height + Film.Frame.MIDDLE + eye.dot(up), beside = m.over + m.drift * m.radius * 1000 + eye.dot(east);
         for (int b = 0; b < 2; b++) {
             boolean earth = b == 0, near = earth == m.nearEarth;
             double radius = (earth ? Body.EARTH : Body.MOON).radius() * 1000, angle, height;
@@ -33,7 +33,7 @@ public final class Sky {
             }
             put(UP + b, f.game(FlightScript.dir(angle)), height);
             put(EAST + b, f.game(FlightScript.dir(angle + Math.PI / 2)), near ? eye.z() : 0);
-            double map = angle - (earth ? s.earthSpin : s.moonSpin);
+            double map = angle - (earth ? s.earthSpin : s.moonSpin) + (near ? m.drift : 0);
             put(PLACE + b, Math.cos(map), Math.sin(map), 0, 0);
             double from = near ? beside : (map - (earth ? FlightScript.EARTH_SITE : FlightScript.MOON_SITE)) * radius;
             for (int j = 0; j < 24; j++) {

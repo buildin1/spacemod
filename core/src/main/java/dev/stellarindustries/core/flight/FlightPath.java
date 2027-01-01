@@ -16,12 +16,9 @@ public final class FlightPath {
     private final FlightTimes times;
 
     public FlightPath(Stop from, Stop to, int pace) {
-        if (from.body() == to.body()) {
-            throw new IllegalArgumentException("From " + from + " to " + to);
-        }
         this.from = from;
         this.to = to;
-        times = FlightTimes.of(from.body() == Body.EARTH, pace);
+        times = FlightTimes.of(FlightScript.between(from, to), pace);
     }
 
     public Stop from() {
@@ -54,7 +51,12 @@ public final class FlightPath {
 
     /** Blocks above the place it starts from or lands on, as far as the world it is in is concerned. */
     public double climb(FlightPhase phase, double ticks) {
-        return phase.where() == FlightPhase.Where.SPACE ? 0 : Math.min(TOP, script().height(second(phase, ticks)));
+        return phase.where() == FlightPhase.Where.SPACE ? 0 : rise(script().sample(second(phase, ticks)));
+    }
+
+    /** Above the pad as far as the world goes. What is still below a station is as far away as what is high above it. */
+    public static double rise(FlightScript.Moment m) {
+        return m.atStation && (m.rise < -1 || Math.abs(m.along) > 20_000) ? TOP : Math.clamp(m.rise, 0, TOP);
     }
 
     /** Blocks to the east of that place, in the same sense. */
@@ -65,6 +67,11 @@ public final class FlightPath {
     /** Kilometres still to fly, for the display. */
     public double remaining(FlightPhase phase, double ticks) {
         FlightScript.Moment m = script().sample(second(phase, ticks));
+        if (to.station()) {
+            return m.atStation ? Math.hypot(m.along, m.rise) / 1000 : Math.abs(m.radius * (script().lastSite() - m.angle));
+        } else if (from.station()) {
+            return Math.max(0, m.radius * (script().lastSite() + 2 * Math.PI * Math.ceil((m.angle - script().lastSite()) / (2 * Math.PI) - 1e-9) - m.angle) + m.height / 1000);
+        }
         boolean earth = to.body() == Body.EARTH;
         double d = Math.hypot(m.x - (earth ? script().earthX : script().moonX), m.y - (earth ? script().earthY : script().moonY));
         return Math.max(0, d - to.body().radius());
@@ -80,7 +87,7 @@ public final class FlightPath {
 
     /** The same for a second of the script. */
     public double progress(double second) {
-        double shown = times.pace() == FlightTimes.IN_FULL ? second : script().toShown(second);
+        double shown = times.pace() == FlightTimes.IN_FULL ? second - script().start : script().toShown(second);
         return Ease.clamp01(shown * 20 / times.speed() / times.all());
     }
 }

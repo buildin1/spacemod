@@ -36,7 +36,7 @@ public final class ItemTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Set.of("machines", "base", "sky").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+        if (Set.of("machines", "base", "sky", "orbit").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {

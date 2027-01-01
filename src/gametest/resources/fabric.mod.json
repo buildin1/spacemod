@@ -7,7 +7,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": ["dev.stellarindustries.test.ServerTests", "dev.stellarindustries.test.MachineTests", "dev.stellarindustries.test.LifeTests", "dev.stellarindustries.test.FromNothingTests", "dev.stellarindustries.test.CreatureTests"],
-    "fabric-client-gametest": ["dev.stellarindustries.test.ItemTests", "dev.stellarindustries.test.ClientTests", "dev.stellarindustries.test.MachineClientTests", "dev.stellarindustries.test.MoonClientTests", "dev.stellarindustries.test.SkyTests", "dev.stellarindustries.test.WildTests"]
+    "fabric-client-gametest": ["dev.stellarindustries.test.ItemTests", "dev.stellarindustries.test.ClientTests", "dev.stellarindustries.test.MachineClientTests", "dev.stellarindustries.test.MoonClientTests", "dev.stellarindustries.test.SkyTests", "dev.stellarindustries.test.WildTests", "dev.stellarindustries.test.OrbitTests"]
   },
   "depends": { "stellar_industries": "*" }
 }

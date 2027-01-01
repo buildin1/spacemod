@@ -86,14 +86,14 @@ public final class StarMapScreen extends Screen {
         if (to != null && to == here || here == null && id.equals(map.from)) {
             return StarMap.State.HERE;
         }
-        if (to == null || !Stop.OFFERED.contains(to) || here == null || !Stop.leads(here, to)) {
+        if (to == null || !Stop.ALL.contains(to) || here == null || !Stop.leads(here, to)) {
             return StarMap.State.NO;
         }
         return aboard() && to.body() != Body.EARTH && ClientFlight.get().fuel() < 0.895 ? StarMap.State.ONE_WAY : StarMap.State.YES;
     }
 
     private static boolean both(String id) {
-        return id.equals("earth") && Stop.OFFERED.contains(Stop.EARTH_STATION) || id.equals("moon") && Stop.OFFERED.contains(Stop.MOON_STATION);
+        return id.equals("earth") && Stop.ALL.contains(Stop.EARTH_STATION) || id.equals("moon") && Stop.ALL.contains(Stop.MOON_STATION);
     }
 
     // ---- the picture -------------------------------------------------------------------------------------------------
@@ -210,7 +210,7 @@ public final class StarMapScreen extends Screen {
         StarMap.State s = judge(stop(shown, orbit), shown);
         int y = top + 10, w = SIDE - 10;
         g.text(font, name(shown), x, y, Pixels.alpha(Kit.INK, 1), false);
-        boolean known = stop(shown, orbit) != null && Stop.OFFERED.contains(stop(shown, orbit)) || s == StarMap.State.HERE;
+        boolean known = stop(shown, orbit) != null && Stop.ALL.contains(stop(shown, orbit)) || s == StarMap.State.HERE;
         g.text(font, Component.translatable(GUI + (s == StarMap.State.HERE ? "here" : !known ? "closed" : s == StarMap.State.NO ? "no_way" : s == StarMap.State.ONE_WAY ? "one_way" : "open")), x, y + 12,
                 Pixels.alpha(s == StarMap.State.HERE ? Kit.WATER : s == StarMap.State.YES ? Kit.FINE : s == StarMap.State.ONE_WAY ? Kit.HEED : Kit.FAINT, 1), false);
         y += 28;

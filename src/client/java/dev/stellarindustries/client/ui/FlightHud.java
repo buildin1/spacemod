@@ -101,10 +101,11 @@ public final class FlightHud implements HudElement {
         if (phase == FlightPhase.BOARDING) {
             return;
         }
-        Kit.middle(g, font, Component.translatable(KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id()), g.guiWidth() / 2, y - 14, phase == FlightPhase.IGNITION ? Kit.AMBER : Kit.WHITE, in, true);
+        Kit.middle(g, font, Component.translatable(KEY + "scene." + (path.script().hop ? "hop." : path.script().out ? "out." : "back.") + path.script().scene(m.t).id()), g.guiWidth() / 2, y - 14, phase == FlightPhase.IGNITION ? Kit.AMBER : Kit.WHITE, in, true);
         // near a body its height counts, and on the long way between them how far it still is
-        boolean far = m.height > 3e6, high = m.height >= 10000;
-        double number = far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
+        double station = Math.hypot(m.along, m.rise);
+        boolean close = m.atStation && station < 5e6, far = m.height > 3e6, high = close ? station >= 10000 : m.height >= 10000;
+        double number = close ? station / (high ? 1000 : 1) : far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
         Component unit = Component.translatable(KEY + (high ? "km" : "m"), "");
         int digits = Pixels.rollingWidth(number), all = digits + 2 + font.width(unit), nx = (g.guiWidth() - all) / 2;
         Pixels.rolling(g, font, number, nx, y + 11, 0xC8D6E0, in, true);
@@ -118,7 +119,8 @@ public final class FlightHud implements HudElement {
         Kit.bar(g, bx + 25, by + 9, 64, 5, flight.fuel(), flight.fuel() < 0.25 ? Kit.LOW : Kit.FUEL, 8, time);
         double v = Speed.at(path.script(), m);
         speed += (v - speed) * (1 - Math.exp(-0.12 * flight.rate()));
-        Kit.right(g, font, Component.translatable(KEY + "kms", String.format(Locale.ROOT, "%.1f", speed)), bx + 176, by + 7, Kit.WHITE, in, true);
+        boolean slow = close && speed < 1;
+        Kit.right(g, font, Component.translatable(KEY + (slow ? "ms" : "kms"), String.format(Locale.ROOT, slow && speed * 1000 >= 10 ? "%.0f" : "%.1f", slow ? speed * 1000 : speed)), bx + 176, by + 7, Kit.WHITE, in, true);
         rush += g.deltaTracker().getRealtimeDeltaTicks() * (0.3 + speed * 0.2);
         for (int i = 0; i < 3; i++) { // lines that rush by, the faster the more
             int q = (int) ((rush + i * 7) % 20);

@@ -216,7 +216,7 @@ public final class RocketEntity extends Entity {
 
     /** Where most people want to go from there. */
     private static Stop elsewhere(Stop here) {
-        return here == Stop.EARTH ? Stop.MOON : Stop.EARTH;
+        return here == Stop.EARTH ? Stop.MOON : here == Stop.MOON_STATION ? Stop.MOON : Stop.EARTH;
     }
 
     /** Comes down out of the sky to somebody who is stuck, with just enough in the tank to go home. */
@@ -284,11 +284,11 @@ public final class RocketEntity extends Entity {
             }
             case FlightPayloads.Act.NEXT_STOP, FlightPayloads.Act.LAST_STOP -> {
                 if (clock.phase() == FlightPhase.BOARDING) {
-                    int n = Stop.OFFERED.size(), step = what == FlightPayloads.Act.NEXT_STOP ? 1 : n - 1, at = Stop.OFFERED.indexOf(to());
+                    int n = Stop.ALL.size(), step = what == FlightPayloads.Act.NEXT_STOP ? 1 : n - 1, at = Stop.ALL.indexOf(to());
                     do {
                         at = (at + step) % n;
-                    } while (!Stop.leads(from(), Stop.OFFERED.get(at)));
-                    route(from(), Stop.OFFERED.get(at));
+                    } while (!Stop.leads(from(), Stop.ALL.get(at)));
+                    route(from(), Stop.ALL.get(at));
                     tell();
                 }
             }
@@ -303,7 +303,7 @@ public final class RocketEntity extends Entity {
             default -> {
                 if (what >= FlightPayloads.Act.CHOOSE && what < FlightPayloads.Act.CHOOSE + Stop.ALL.size() && clock.phase() == FlightPhase.BOARDING) {
                     Stop to = Stop.byNumber(what - FlightPayloads.Act.CHOOSE);
-                    if (Stop.OFFERED.contains(to) && Stop.leads(from(), to)) {
+                    if (Stop.ALL.contains(to) && Stop.leads(from(), to)) {
                         route(from(), to);
                         tell();
                     }
@@ -597,9 +597,9 @@ public final class RocketEntity extends Entity {
             arrivalSun = there.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE); // it moves on while one flies
         }
         if (clock.phase() != FlightPhase.BOARDING && level() instanceof ServerLevel here) { // so that the land below stays this land when it is out of reach
-            if (clock.phase().ordinal() <= FlightPhase.ASCENT.ordinal()) {
+            if (clock.phase().ordinal() <= FlightPhase.ASCENT.ordinal() && !from().station()) {
                 GroundChart.need(p, here, Mth.floor(baseX), Mth.floor(baseZ));
-            } else if (!to().station()) {
+            } else if (!to().station() && clock.phase() != FlightPhase.IGNITION) {
                 ServerLevel there = clock.phase().ordinal() >= FlightPhase.APPROACH.ordinal() ? here : destination(here);
                 if (there != null) {
                     int[] site = landingSite(there);

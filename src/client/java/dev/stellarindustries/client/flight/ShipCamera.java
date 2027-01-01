@@ -169,7 +169,8 @@ public final class ShipCamera {
             pull = 1;
             lookX = lookY = 0;
             if (!under) {
-                set(p, flight.path().script().out ? -90 : 90, 4); // out of the large window
+                Film.Frame stands = new Film.Frame(flight.path().script(), 0);
+                set(p, stands.game(stands.left).x() < 0 ? -90 : 90, 4); // out of the large window
             }
             seatYaw = p.getYRot();
             seatPitch = p.getXRot();
@@ -205,7 +206,7 @@ public final class ShipCamera {
         }
         ClientFlight.Now now = flight.now(partial);
         if (flight.phase() == FlightPhase.IGNITION && mode == Mode.FILM && from == Mode.SEAT) { // on a slow computer too one is outside before the engine is lit
-            change = Math.max(change, Math.min(1, now.moment().t / CHANGE));
+            change = Math.max(change, Math.min(1, (now.moment().t - now.frame().script.start) / CHANGE));
         }
         Film.View v = from(mode, now, p, partial, usualFov);
         if (change < 1) {

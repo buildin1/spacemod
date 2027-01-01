@@ -81,7 +81,7 @@ final class Effects {
 
     /** @param at from the camera to the middle of the ship */
     static void submit(SubmitNodeCollector out, Film.Frame f, Light by, Vec3 at, double inside) {
-        if (f.now.t <= 0) {
+        if (f.now.t <= f.script.start) {
             return;
         }
         Effects e = new Effects(f, new Vec(at.x, at.y, at.z));
@@ -91,6 +91,7 @@ final class Effects {
         e.space();
         e.sparks();
         e.jets();
+        e.station();
         e.fire();
         if (inside > .5) {
             e.cabin();
@@ -239,7 +240,7 @@ final class Effects {
         if (!s.out || !m.nearEarth || t <= 6 || t >= 34) {
             return;
         }
-        stream(6, 27.5, few ? 16 : 34, 11, (i, born, age) -> {
+        stream(6, 27.5, few ? 16 : 34, 11, (i, born, age) -> { // it stays over the ground it came from
             FlightScript.Moment q = s.sample(born);
             double back = 4 + 5 * age / (age + .6), d = .7 + age * .42;
             double site = s.earthSite, nx = Math.sin(q.nose - site), ny = Math.cos(q.nose - site);
@@ -267,18 +268,18 @@ final class Effects {
         });
     }
 
-    private static final double[][] DRIFT = new double[2][];
+    private static final double[][] DRIFT = new double[FlightScript.Way.values().length][];
 
     /** How far the ice in space has gone past the ship. It goes faster while the engine pushes, so that one can see it. */
     private static double drift(FlightScript s, double t) {
-        double[] d = DRIFT[s.out ? 0 : 1];
+        double[] d = DRIFT[s.way.ordinal()];
         if (d == null) {
             d = new double[(int) (s.length * 30) + 2];
             for (int i = 1; i < d.length; i++) {
                 FlightScript.Moment o = s.sample(i / 30.0);
                 d[i] = d[i - 1] + (1.3 + o.thrust * 34 * (o.flip > .5 ? -.55 : 1)) / 30;
             }
-            DRIFT[s.out ? 0 : 1] = d;
+            DRIFT[s.way.ordinal()] = d;
         }
         double q = Math.clamp(t * 30, 0, d.length - 1.001);
         int i = (int) q;
@@ -287,6 +288,9 @@ final class Effects {
 
     private void space() {
         double here = s.out ? s(31, 35, t) * (1 - s(122, 127, t)) : s(16, 20, t) * (1 - s(80, 84, t));
+        if (s.hop) { // none of it flies past while the ship creeps up to a deck or away from it
+            here = m.atStation ? s(40, 600, Math.hypot(m.along, m.rise)) * (s.up ? s.out ? s(31, 35, t) : s(16, 20, t) : 1) : s.up ? s.out ? s(31, 35, t) : s(16, 20, t) : here;
+        }
         if (here <= 0) {
             return;
         }
@@ -325,6 +329,34 @@ final class Effects {
     /** Across the nose, towards where the ship turns. */
     private Vec across() {
         return f.game(f.nose.cross(new Vec(0, 0, -1))).scale(s.sense * m.jets);
+    }
+
+    /** From far away a station is a star that blinks, and it grows into what it is. Close by small jets at the sides push the ship, never the engine. */
+    private void station() {
+        if (!s.hop) {
+            return;
+        }
+        double far = ground.length();
+        if (m.atStation && far > 250 && (m.rise > -20_000 || m.height > 2e5)) {
+            Vec at = ground.scale(1 / far).scale(260);
+            double big = Math.clamp(34 * 260 / far, .55, 12), shows = s(250, 700, far) * (1 - s(4e5, 3e6, far)), blink = Math.pow(Math.max(0, Math.sin(t * 2.4)), 12);
+            put(bright, at, big * .8, .86, .93, 1, .85 * shows, 0);
+            put(bright, at, big * 1.7, .5, .7, 1, .22 * shows, 0);
+            for (int k = -3; k <= 3; k++) { // its wings catch the Sun
+                put(bright, at.add(new Vec(k * big * .55, 0, 0)), big * .34, .55, .74, 1, (k == 0 ? 0 : .7) * shows, 0);
+            }
+            put(bright, at, big * (1 + blink), 1, .35, .2, .75 * blink * shows, 0);
+        }
+        if (m.puff > .01) {
+            Vec back = nose.scale(-1);
+            for (int side = 0; side < 4; side++) {
+                Vec off = side == 0 ? left : side == 1 ? left.scale(-1) : side == 2 ? right : right.scale(-1);
+                for (int i = 0; i < 26; i++) {
+                    double ph = (t * 1.6 + chance(i, side)) % 1, a = chance(i, side + 4) * 6.283, r = ph * ph * 1.3 * chance(i, 8);
+                    put(thin, off.scale(1.25 + ph * .8).add(nose.scale(2.9)).add(back.scale(ph * 5)).add(left.scale(Math.cos(a) * r)).add(right.scale(Math.sin(a) * r)), .07 + ph * .34, .93, .97, 1, m.puff * (1 - ph) * .7, i);
+                }
+            }
+        }
     }
 
     /** Cold gas that turns the ship. */
@@ -417,6 +449,12 @@ final class Effects {
                 for (int i = 1; i < 5; i++) {
                     out.shell(o.add(back.scale(.5 + i * 1.02 * (.6 + .4 * m.thrust))), back, left, right, .26 - i * .03, .5, .4, t, i, 1, .9, .7, .6 * air, 3);
                 }
+            }
+        }
+        if (m.puff > .01) {
+            for (int side = 0; side < 4; side++) {
+                Vec off = side == 0 ? left : side == 1 ? left.scale(-1) : side == 2 ? right : right.scale(-1);
+                out.shell(nose.scale(2.9).add(off.scale(1.2)), back.add(off.scale(.18)).normalize(), left, right, .08, 3.6, 4, t, side, .8, .9, 1, .45 * m.puff, 6);
             }
         }
         if (m.jets != 0) {

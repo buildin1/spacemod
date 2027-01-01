@@ -15,24 +15,35 @@ public record FlightTimes(FlightScript script, int pace, double[] bounds, int[] 
      * running. The last one before the landing ends on a quiet orbit, where the ship can go around as often as the ground needs.
      */
     private static final double[] OUT = {0, 6, 24.1, 48, 96, 108, 148, 152}, BACK = {0, 4, 13.3, 32, 71.5, 82, 122, 126};
-    private static final FlightTimes[] MADE = new FlightTimes[6];
-
-    static {
-        for (int i = 0; i < 6; i++) {
-            MADE[i] = make(i < 3 ? FlightScript.OUT : FlightScript.BACK, i % 3);
-        }
-    }
+    private static final FlightTimes[] MADE = new FlightTimes[18];
 
     public static FlightTimes of(boolean out, int pace) {
-        return MADE[(out ? 0 : 3) + Math.clamp(pace, 0, 2)];
+        return of(out ? FlightScript.OUT : FlightScript.BACK, pace);
+    }
+
+    public static FlightTimes of(FlightScript script, int pace) {
+        int i = script.way.ordinal() * 3 + Math.clamp(pace, 0, 2);
+        FlightTimes made = MADE[i]; // made twice by two threads they are still the same
+        return made != null ? made : (MADE[i] = make(script, i % 3));
+    }
+
+    private static double[] bounds(FlightScript script) {
+        return switch (script.way) {
+            case OUT -> OUT;
+            case BACK -> BACK;
+            case UP_EARTH -> new double[]{0, 6, 24.1, 29, 33, 53.5, 86, 90};
+            case UP_MOON -> new double[]{0, 4, 13.3, 17, 20, 39.5, 72, 76};
+            case DOWN_EARTH -> new double[]{44, 48, 62.7, 67, 71.5, 82, 122, 126};
+            case DOWN_MOON -> new double[]{70, 74, 88.7, 93, 97.5, 108, 148, 152};
+        };
     }
 
     private static FlightTimes make(FlightScript script, int pace) {
-        double[] bounds = script.out ? OUT : BACK;
+        double[] bounds = bounds(script);
         double speed = pace == TEST ? 2 : 1;
         int[] starts = new int[bounds.length];
         for (int i = 0; i < starts.length; i++) {
-            double shown = bounds[i];
+            double shown = bounds[i] - script.start;
             if (pace != IN_FULL) { // look for it, because there is no formula for the way back
                 double a = 0, b = script.shortLength;
                 for (int k = 0; k < 50; k++) {
@@ -63,10 +74,10 @@ public record FlightTimes(FlightScript script, int pace, double[] bounds, int[] 
     /** The second of the script. */
     public double second(FlightPhase phase, double ticks) {
         if (phase == FlightPhase.BOARDING) {
-            return 0;
+            return script.start;
         }
         double shown = (starts[phase.ordinal() - 1] + Math.min(ticks, of(phase))) / 20 * speed;
-        return pace == IN_FULL ? shown : script.toFull(shown);
+        return pace == IN_FULL ? script.start + shown : script.toFull(shown);
     }
 
     /** How far into the phase a second of the script is. */
@@ -85,12 +96,17 @@ public record FlightTimes(FlightScript script, int pace, double[] bounds, int[] 
 
     /** Between the two burns there is time to lose, and one may want to lose it faster. */
     public boolean mayHurry(double second) {
-        return script.out ? second > 58 && second < 82 : second > 41 && second < 60;
+        return !script.hop && (script.out ? second > 58 && second < 82 : second > 41 && second < 60);
     }
 
     /** Radians that the ship goes around in one tick while it waits for the ground. */
     public double circling() {
-        return Math.toRadians(script.out ? 11.5 : 9) / 20;
+        return Math.toRadians(switch (script.way) {
+            case OUT, UP_MOON, DOWN_MOON -> 11.5;
+            case UP_EARTH -> 7;
+            case BACK -> 9;
+            case DOWN_EARTH -> 8.6;
+        }) / 20;
     }
 
     /** Ticks for one round. Only after a whole one may the landing begin, for then Sun and ground are where they were. */

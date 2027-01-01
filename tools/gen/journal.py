@@ -67,8 +67,8 @@ CHAPTERS = [
          ("Go in through the airlock and take the helmet off. Then look down.", "Float to the orange door and it opens. There is a window in the floor."),
          ("从气闸进去，摘下头盔，再往脚下看。", "飘到橙色的门前它就会开。地板上有一扇窗。")),
         ("second", "station_kit", "at", "moon_station", ["station_kit"], [("rescue_beacon", 1)],
-         ("The far side of the Moon is the quietest place I know. A second house there would be nice.", "It takes another folded station. From one station to the other a ship burns very little."),
-         ("月球背面是我知道的最安静的地方，在那边也安个家吧。", "还要一个折叠空间站。两座空间站之间来回很省燃料。")),
+         ("The far side of the Moon is the quietest place I know. A second house there would be nice.", "It takes another folded station. You get there from the ground of the Moon."),
+         ("月球背面是我知道的最安静的地方，在那边也安个家吧。", "还要一个折叠空间站。从月球地面就能飞过去。")),
     ]),
     ("quiet_place", 30, "moon", ("The quiet place", "安静的地方"), [
         ("landed", "moon_dust", "in_world", "stellar_industries:moon", [], [("minecraft:cooked_beef", 6)],
@@ -98,5 +98,3 @@ CHAPTERS = [
     ]),
 ]
 
-# Not in the game for now, see content.py
-CHAPTERS = [c for c in CHAPTERS if c[0] != "first_home"]

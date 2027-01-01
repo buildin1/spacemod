@@ -42,10 +42,9 @@ public final class Film {
             nose = dir(m.nose);
             left = dir(m.nose - s * Math.PI / 2).rotate(nose, m.roll);
             right = left.cross(nose);
-            double site = m.nearEarth ? script.earthSite : script.moonSite;
-            siteUp = dir(site);
-            siteEast = dir(site + Math.PI / 2);
-            ground = siteEast.scale(-m.along).add(siteUp.scale(-m.height - MIDDLE));
+            siteUp = dir(m.site);
+            siteEast = dir(m.site + Math.PI / 2);
+            ground = siteEast.scale(-m.along).add(siteUp.scale(-m.rise - MIDDLE));
         }
 
         Vec of(char frame, double[] v) {
@@ -116,6 +115,50 @@ public final class Film {
             shot(111.5, 6, 122, 'G', -14, .8, 10, -14, .8, 9, 0, .8, 0, 0, .8, 0, 'N', 62),
             shot(122, 4, 126, 'G', -11, 1.2, 8, -10.5, 1.2, 7.6, 0, .4, 0, 0, .4, 0, 'N', 62)};
 
+    private static Shot[] join(int from, int to, Shot[] of, Shot... more) {
+        java.util.List<Shot> all = new java.util.ArrayList<>(java.util.List.of(of).subList(from, to));
+        all.addAll(from == 0 ? all.size() : 0, java.util.List.of(more)); // the way up begins as usual, the way down ends as usual
+        return all.toArray(Shot[]::new);
+    }
+
+    /** Up to a station: one sees it ahead as a point of light, turns around, and comes down on its deck. */
+    private static final Shot[] UP_EARTH = join(0, 5, OUT,
+            shot(43.5, 5, 55, 'V', -13, -3.2, 9, -15, -3.6, 7, 10, -1.6, 0, 10, -1.2, 0, 'U', 56),
+            shot(51.8, 3, 61, 'V', -13, -3.4, 10, -12.5, -3.4, 10.5, 4, -1.9, 0, 4, -1.9, 0, 'U', 58),
+            shot(59.3, 3.4, 72, 'V', -11, 1.5, 6.5, -10, 3.4, 7, 9, -1.6, 0, 9, -2, 0, 'N', 60),
+            shot(64.5, 6, 80, 'H', -11, 8, 9, -10, 7, 12, 1, -3.5, 0, 0, -5, 0, 'N', 62),
+            shot(77, 6, 87, 'G', -13, 5.2, 9, -11, 2.4, 9.5, 0, .6, 0, 0, 1.6, 0, 'N', 60),
+            shot(86.4, 3.6, 90, 'G', -9, 1.9, 9, -8.6, 1.9, 8.8, 0, 1.9, 0, 0, 2, 0, 'N', 66));
+    private static final Shot[] UP_MOON = join(0, 3, BACK,
+            shot(29.5, 5, 41, 'V', -13, -3.2, 9, -15, -3.6, 7, 10, -1.6, 0, 10, -1.2, 0, 'U', 56),
+            shot(37.8, 3, 47, 'V', -13, -3.4, 10, -12.5, -3.4, 10.5, 4, -1.9, 0, 4, -1.9, 0, 'U', 58),
+            shot(45.3, 3.4, 58, 'V', -11, 1.5, 6.5, -10, 3.4, 7, 9, -1.6, 0, 9, -2, 0, 'N', 60),
+            shot(50.5, 6, 66, 'H', -11, 8, 9, -10, 7, 12, 1, -3.5, 0, 0, -5, 0, 'N', 62),
+            shot(63, 6, 73, 'G', -13, 5.2, 9, -11, 2.4, 9.5, 0, .6, 0, 0, 1.6, 0, 'N', 60),
+            shot(72.4, 3.6, 76, 'G', -9, 1.9, 9, -8.6, 1.9, 8.8, 0, 1.9, 0, 0, 2, 0, 'N', 66));
+    /** Down from one: the deck falls away below, then it turns against its way and burns. */
+    private static final Shot[] DOWN_EARTH = join(6, 13, BACK,
+            shot(44, 0, 50, 'G', -10, 1.9, 9, -11, 2.4, 9, 0, 1.6, 0, 0, 1.2, 0, 'N', 62),
+            shot(49, 6, 60, 'H', -10, 8, 11, -12, 5, 11, 0, -4, 0, 2, -2, 0, 'N', 62),
+            shot(57, 6, 64, 'V', -13, 3, 10, -14, -1.5, 9, 7, -1, 0, 7, -1.6, 0, 'N', 60));
+    private static final Shot[] DOWN_MOON = join(11, 15, OUT,
+            shot(70, 0, 76, 'G', -10, 1.9, 9, -11, 2.4, 9, 0, 1.6, 0, 0, 1.2, 0, 'N', 62),
+            shot(75, 6, 86, 'H', -10, 8, 11, -12, 5, 11, 0, -4, 0, 2, -2, 0, 'N', 62),
+            shot(83, 6, 90, 'V', -13, 3, 10, -14, -1.5, 9, 7, -1, 0, 7, -1.6, 0, 'N', 60),
+            shot(87.5, 3.5, 97, 'V', -13, -3.4, 10, -12.5, -3.4, 10.5, 4, -1.9, 0, 4, -1.9, 0, 'U', 58),
+            shot(95.5, 3.4, 104, 'V', -11, -2, 6.5, -10, 3.4, 7, 9, -1.6, 0, 9, -2, 0, 'U', 60));
+
+    private static Shot[] shots(FlightScript s) {
+        return switch (s.way) {
+            case OUT -> OUT;
+            case BACK -> BACK;
+            case UP_EARTH -> UP_EARTH;
+            case DOWN_EARTH -> DOWN_EARTH;
+            case UP_MOON -> UP_MOON;
+            case DOWN_MOON -> DOWN_MOON;
+        };
+    }
+
     private static double[] mix(double[] a, double[] b, double k) {
         return new double[]{Ease.lerp(a[0], b[0], k), Ease.lerp(a[1], b[1], k), Ease.lerp(a[2], b[2], k)};
     }
@@ -129,7 +172,7 @@ public final class Film {
 
     /** What the director shows. */
     public static View film(Frame f) {
-        Shot[] shots = f.script.out ? OUT : BACK;
+        Shot[] shots = shots(f.script);
         double t = f.now.t;
         View v = take(f, shots[0], t);
         for (int i = 1; i < shots.length && t >= shots[i].start; i++) {

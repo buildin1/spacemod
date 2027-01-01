@@ -71,11 +71,10 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         double t = path.second(phase, phase == FlightPhase.BOARDING ? 0 : Math.min(rocket.clock().ticks() + partial, path.times().of(phase)));
         Film.Frame f = new Film.Frame(path.script(), t);
         ClientLevel level = Minecraft.getInstance().level;
-        double site = f.now.nearEarth ? f.script.earthSite : f.script.moonSite;
         Vec3 at = new Vec3(state.x, state.y, state.z);
         state.frame = f;
         state.time = state.ageInTicks;
-        state.by = new Light(f, site - Math.toRadians(ClientFlight.sunIn(level)), f.now.height + 5, state.time / 20);
+        state.by = new Light(f, f.now.site - Math.toRadians(ClientFlight.sunIn(level)), f.now.height + 5, state.time / 20);
         state.middle = ClientFlight.drawn(f, rocket.base()).subtract(at);
         state.ground = rocket.base().subtract(at);
         state.groundLight = light(level, rocket.base());
@@ -103,10 +102,12 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
             if (state.built >= 1) {
                 Effects.submit(out, state.frame, state.by, new Vec3(state.x, state.y, state.z).add(state.middle).subtract(camera.pos), 0);
             }
-            stack.pushPose();
-            stack.translate(state.ground);
-            ShipModel.submitGantry(stack, out, state.frame, state.by, state.groundLight, state.motion, state.partial);
-            stack.popPose();
+            if (!state.frame.now.atStation) {
+                stack.pushPose();
+                stack.translate(state.ground);
+                ShipModel.submitGantry(stack, out, state.frame, state.by, state.groundLight, state.motion, state.partial);
+                stack.popPose();
+            }
         }
         super.submit(state, stack, out, camera);
     }
@@ -137,7 +138,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         }
         stack.popPose();
         Effects.submit(out, f, now.light(), at, shot.inside());
-        if (flight.placed() && flight.height(partial) < 400) {
+        if (flight.placed() && !f.now.atStation && flight.height(partial) < 400) {
             Vec ground = now.ground();
             stack.pushPose();
             stack.translate(at.x + ground.x(), at.y + ground.y(), at.z + ground.z());

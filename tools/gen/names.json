@@ -1346,5 +1346,93 @@
  "key.stellar_industries.route_map": [
   "Star map",
   "星图"
+ ],
+ "flight.stellar_industries.ms": [
+  "%s m/s",
+  "%s m/s"
+ ],
+ "flight.stellar_industries.scene.hop.ignition": [
+  "Ignition",
+  "点火"
+ ],
+ "flight.stellar_industries.scene.hop.lift_off": [
+  "Lift-off",
+  "升空"
+ ],
+ "flight.stellar_industries.scene.hop.gravity_turn": [
+  "Turn",
+  "转弯"
+ ],
+ "flight.stellar_industries.scene.hop.out_of_the_air": [
+  "Into space",
+  "出大气"
+ ],
+ "flight.stellar_industries.scene.hop.around_earth": [
+  "Earth orbit",
+  "绕地"
+ ],
+ "flight.stellar_industries.scene.hop.meeting": [
+  "Station ahead",
+  "会合"
+ ],
+ "flight.stellar_industries.scene.hop.flip": [
+  "Flip",
+  "掉头"
+ ],
+ "flight.stellar_industries.scene.hop.braking": [
+  "Braking",
+  "刹车"
+ ],
+ "flight.stellar_industries.scene.hop.docking": [
+  "Docking",
+  "对接"
+ ],
+ "flight.stellar_industries.scene.hop.docked": [
+  "Docked",
+  "接好"
+ ],
+ "flight.stellar_industries.scene.hop.undocking": [
+  "Undocking",
+  "解锁"
+ ],
+ "flight.stellar_industries.scene.hop.leaving": [
+  "Leaving",
+  "离站"
+ ],
+ "flight.stellar_industries.scene.hop.into_the_air": [
+  "Entry",
+  "入大气"
+ ],
+ "flight.stellar_industries.scene.hop.through_clouds": [
+  "Clouds",
+  "穿云"
+ ],
+ "flight.stellar_industries.scene.hop.landing_burn": [
+  "Landing",
+  "着陆"
+ ],
+ "flight.stellar_industries.scene.hop.settling": [
+  "Landed",
+  "落稳"
+ ],
+ "flight.stellar_industries.scene.hop.leaving_moon": [
+  "Lift-off",
+  "升空"
+ ],
+ "flight.stellar_industries.scene.hop.around_moon": [
+  "Moon orbit",
+  "绕月"
+ ],
+ "flight.stellar_industries.scene.hop.lower": [
+  "Moon orbit",
+  "绕月"
+ ],
+ "flight.stellar_industries.scene.hop.descent": [
+  "Descent",
+  "下降"
+ ],
+ "flight.stellar_industries.scene.hop.touch_down": [
+  "Landing",
+  "着陆"
  ]
 }

@@ -275,8 +275,7 @@ machine("assembly", "rocket_hull_t1", 400, 8000, [("aluminum_plate", 12), ("stee
 machine("assembly", "rocket_engine_t1", 400, 8000, [("steel_plate", 6), ("valve", 2), ("minecraft:flint_and_steel", 1), ("flight_data", 1)], [("rocket_engine_t1", 1)])
 machine("assembly", "basic_fins", 160, 3200, [("aluminum_plate", 4), ("minecraft:iron_nugget", 4)], [("basic_fins", 1)])
 machine("assembly", "landing_legs", 200, 4000, [("steel_plate", 4), ("motor", 1)], [("landing_legs", 1)])
-# Stations wait until the way to them is as good as the one to the Moon; then this line and the chapter in journal.py come back.
-# machine("assembly", "station_kit", 500, 15000, [("aluminum_plate", 24), ("steel_plate", 8), ("solar_cell", 4), ("basic_chip", 2), ("sealed_fabric", 4)], [("station_kit", 1)])
+machine("assembly", "station_kit", 500, 15000, [("aluminum_plate", 24), ("steel_plate", 8), ("solar_cell", 4), ("basic_chip", 2), ("sealed_fabric", 4)], [("station_kit", 1)])
 machine("assembly", "rocket_t1", 600, 18000, [("rocket_nose_t1", 1), ("rocket_hull_t1", 1), ("rocket_engine_t1", 1), ("basic_fins", 1), ("landing_legs", 1)], [("rocket_t1", 1)])
 
 A, S, T = "aluminum_plate", "steel_plate", "tin_plate"

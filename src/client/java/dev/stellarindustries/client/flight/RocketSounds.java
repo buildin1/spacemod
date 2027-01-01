@@ -44,6 +44,7 @@ public final class RocketSounds {
     private static final double[] PAST = new double[80];
     private static int age, quiet = 100, sinceTouch = 1000, breath;
     private static double lastSecond = -1, lastThrust;
+    private static boolean lastPuff;
     private static int lastJets;
     /** What is still to come: puffs of the jets, and ticks until the next of them. */
     private static int puffs, nextPuff, puffGap;
@@ -91,7 +92,7 @@ public final class RocketSounds {
         double air = earth ? 1 - Ease.smooth(Ease.ramp(9000, 75000, m.height)) : 0;
         double thrust = flight.phase().flying() || flight.phase() == FlightPhase.IGNITION ? m.thrust : 0;
         // the strongest wind is met a few kilometres up
-        double press = earth ? f.script.out ? Math.exp(-m.height / 9000) * Ease.ramp(200, 5000, m.height) : Math.exp(-m.height / 16000) * Ease.ramp(30, 1500, m.height) * (t > 90 ? 1 : 0) : 0;
+        double press = earth && !(f.script.hop && t > 40 && f.script.up) ? f.script.out ? Math.exp(-m.height / 9000) * Ease.ramp(200, 5000, m.height) : Math.exp(-m.height / 16000) * Ease.ramp(30, 1500, m.height) * (t > 90 ? 1 : 0) : 0;
         layers(thrust, air, in, out, press, m.fire, 1);
         quiet = thrust > 0.02 ? 0 : quiet + 1;
         boolean wasHard = quiet < 28 && air < 0.5;
@@ -134,7 +135,7 @@ public final class RocketSounds {
     private static void once(Minecraft game, ClientFlight flight, Film.Frame f, double t, double thrust, double air, double in, double out) {
         FlightScript.Moment m = f.now;
         double through = out * Ease.lerp(0.25, 1, air) + in * 0.6;
-        if (flight.phase() == FlightPhase.IGNITION && passed(0.15, t)) {
+        if (flight.phase() == FlightPhase.IGNITION && passed(f.script.start + 0.15, t)) {
             play(game, SISounds.VALVES, 0.9f, null);
         }
         if (thrust > 0.03 && lastThrust <= 0.03) {
@@ -155,6 +156,12 @@ public final class RocketSounds {
             play(game, SISounds.PUFF_HULL, (float) (0.45 * out + 0.4 * in), to);
             play(game, SISounds.PUFF, (float) (Math.max(air, in * 0.55) * 0.6), to);
         }
+        boolean puff = m.puff > 0.2;
+        if (puff && !lastPuff) {
+            play(game, SISounds.PUFF_HULL, (float) (0.5 * out + 0.45 * in), null);
+            play(game, SISounds.PUFF, (float) (in * 0.3), null);
+        }
+        lastPuff = puff;
         for (int leg = 0; leg < 4; leg++) {
             if (f.script.leg(leg, t) > 0.35 != f.script.leg(leg, lastSecond) > 0.35) {
                 play(game, SISounds.LEG, (float) (0.3 + 0.35 * through), f.game(f.left).scale(leg % 2 == 0 ? 1 : -1));
@@ -162,7 +169,9 @@ public final class RocketSounds {
         }
         if (passed(f.script.touch(), t)) {
             play(game, SISounds.THUD, 1, null);
-            sinceTouch = f.script.out ? 1000 : 0;
+            sinceTouch = f.script.out || f.script.up ? 1000 : 0;
+        } else if (f.script.hop && !f.script.up && passed(f.script.start + 4, t)) { // the clamps let go
+            play(game, SISounds.THUD, 0.55f, null);
         }
     }
 

@@ -16,12 +16,10 @@ public record Stop(Body body, boolean station, double effort) {
     private static final double LEAST = 8;
     /** In the order in which they are offered. */
     public static final List<Stop> ALL = List.of(EARTH, MOON, EARTH_STATION, MOON_STATION);
-    /** Stations cannot be flown to before their own way there is as good as the one between the bodies. */
-    public static final List<Stop> OFFERED = List.of(EARTH, MOON);
 
-    /** Whether there is a way from one to the other. */
+    /** Whether there is a way from one to the other. From a station one always goes down to its own body first. */
     public static boolean leads(Stop from, Stop to) {
-        return from.body != to.body;
+        return from.body == to.body ? from.station != to.station : !from.station && !to.station;
     }
 
     public String id() {

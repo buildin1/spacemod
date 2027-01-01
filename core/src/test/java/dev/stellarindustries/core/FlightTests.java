@@ -22,10 +22,53 @@ final class FlightTests {
         for (int pace : new int[]{FlightTimes.IN_FULL, FlightTimes.KNOWN, FlightTimes.TEST}) {
             walk(new FlightPath(Stop.EARTH, Stop.MOON, pace), pace);
             walk(new FlightPath(Stop.MOON, Stop.EARTH, pace), pace);
+            for (Stop[] hop : HOPS) {
+                walk(new FlightPath(hop[0], hop[1], pace), pace);
+            }
         }
         worlds();
         sky();
         waiting();
+        stations();
+    }
+
+    private static final Stop[][] HOPS = {{Stop.EARTH, Stop.EARTH_STATION}, {Stop.EARTH_STATION, Stop.EARTH}, {Stop.MOON, Stop.MOON_STATION}, {Stop.MOON_STATION, Stop.MOON}};
+
+    /** To a station and from it: the worlds are changed out of its sight, it comes down on the deck and not beside it, and the ship stands there as the next flight finds it. */
+    private static void stations() {
+        for (Stop[] hop : HOPS) {
+            for (int pace = 0; pace < 3; pace++) {
+                FlightPath p = new FlightPath(hop[0], hop[1], pace);
+                FlightScript s = p.script();
+                String name = hop[0].id() + " to " + hop[1].id() + ", pace " + pace;
+                check(p.climb(FlightPhase.ASCENT, p.times().of(FlightPhase.ASCENT)) > 850, "leaves the world too low: " + name + " " + p.climb(FlightPhase.ASCENT, 1e9));
+                check(p.climb(FlightPhase.LANDING, 0) == FlightPath.TOP && p.climb(FlightPhase.APPROACH, 0) == FlightPath.TOP, "comes into the world too low: " + name);
+                check(p.climb(FlightPhase.BOARDING, 0) < 1e-3 && Math.abs(p.beside(FlightPhase.BOARDING, 0)) < 1e-3, "does not stand on its pad: " + name);
+                FlightScript.Moment m = s.sample(p.second(FlightPhase.APPROACH, 0));
+                check(m.thrust > 0.3 && m.atStation == hop[1].station(), "the engine should run when the world changes: " + name);
+                m = s.sample(p.second(FlightPhase.LANDING, 0));
+                check(m.thrust < 0.05 && m.jets == 0 && m.flip % 1 == 0, "waits while it does something: " + name);
+                double wait = Math.abs(s.sample(m.t).angle - s.sample(m.t - 0.05).angle) / p.times().circling();
+                check(Math.abs(wait - 1) < 0.1, "waiting is not as fast as arriving: " + name + " " + wait);
+                for (double t = s.start; t < s.length; t += 0.02) {
+                    m = s.sample(t);
+                    double far = Math.hypot(m.along, m.rise);
+                    check(!m.atStation || far > 400 || m.thrust < 0.35, "burns at the station from " + far + " blocks: " + name + " " + t);
+                    check(!m.atStation || m.rise < -1 || m.rise > 250 || Math.abs(m.along) < 240 || Math.abs(m.along) > 50_000, "comes along too low: " + name + " " + t + " " + m.along + " " + m.rise);
+                }
+                for (FlightPhase phase : FlightPhase.values()) {
+                    for (int i = 0; i < p.times().of(phase) && i < 5000; i++) {
+                        int back = p.times().ticksAt(phase, p.second(phase, i));
+                        check(phase == FlightPhase.BOARDING || Math.abs(back - i) <= 1, "the seconds do not lead back: " + name + " " + phase + " " + i + " " + back);
+                    }
+                }
+                Vec side = side(s, s.length), next = side(new FlightPath(hop[1], hop[0], pace).script(), 0);
+                check(angle(side, next) < 1e-3, "the ship turns around after " + name);
+                check(angle(side(s, 0), side(hop[0].body() == Body.EARTH && !hop[0].station() ? FlightScript.OUT : !hop[0].station() ? FlightScript.BACK : s, 0)) < 1e-3, "the ship turns around when one chooses " + name);
+                Film.Frame f = new Film.Frame(s, 0), g = new Film.Frame(s, s.length);
+                check(angle(f.siteUp, f.nose) < 1e-6 && angle(g.siteUp, g.nose) < 1e-2, "does not stand upright: " + name);
+            }
+        }
     }
 
     private static double angle(Vec a, Vec b) {
@@ -73,11 +116,11 @@ final class FlightTests {
 
     /** It flies along its nose, or along its engine when it brakes. */
     private static void moves(FlightScript s, Film.Frame f, double t, String at) {
-        if (f.now.height < 30 || f.now.flip > 0 && f.now.flip < 1 || t < 0.1 || t > s.length - 0.1) {
+        if (f.now.rise < 30 && f.now.rise > -1 || t < s.start + 0.1 || f.now.flip > 0 && f.now.flip < 1 || t < 0.1 || t > s.length - 0.1) {
             return;
         }
         FlightScript.Moment a = s.sample(t - 0.02), b = s.sample(t + 0.02);
-        if (a.nearEarth != b.nearEarth) {
+        if (a.nearEarth != b.nearEarth || f.now.atStation && Math.hypot(f.now.along, f.now.rise) < 50_000) {
             return;
         }
         Vec way = new Vec(b.x - a.x, b.y - a.y, 0);

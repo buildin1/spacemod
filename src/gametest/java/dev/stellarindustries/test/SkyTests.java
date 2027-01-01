@@ -33,7 +33,7 @@ public final class SkyTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (Set.of("flight", "base", "machines", "items").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+        if (Set.of("flight", "base", "machines", "items", "orbit").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         this.context = context;

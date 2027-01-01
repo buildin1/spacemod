@@ -74,7 +74,7 @@ public final class MoonClientTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (java.util.Set.of("flight", "sky", "items").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
+        if (java.util.Set.of("flight", "sky", "items", "orbit").contains(String.valueOf(System.getenv("STELLAR_TESTS")))) {
             return;
         }
         this.context = context;
