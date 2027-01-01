@@ -31,6 +31,9 @@ public final class LifeHud implements HudElement {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
+        if (ClientFlight.underway()) { // the strip of the flight has the picture to itself
+            return;
+        }
         Minecraft game = Minecraft.getInstance();
         Player p = game.player;
         if (p == null) {

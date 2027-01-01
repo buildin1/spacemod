@@ -97,7 +97,6 @@ public final class FlightHud implements HudElement {
         FlightScript.Moment m = flight.now(partial).moment();
         boolean under = phase != FlightPhase.BOARDING;
         Component name = Component.translatable(under ? KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id() : KEY + "phase.boarding");
-        g.centeredText(font, name, x + w / 2 + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in));
         // near a body its height counts, and on the long way between them how far it still is
         boolean far = m.height > 3e6, high = m.height >= 10000;
         double number = far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
@@ -109,6 +108,8 @@ public final class FlightHud implements HudElement {
         Component fuel = Component.translatable(KEY + "fuel");
         int bar = 36, fx = x + w - 8 - bar;
         g.text(font, fuel, fx - 4 - font.width(fuel), row, Pixels.alpha(QUIET, in), false);
+        int wide = font.width(name), middle = Math.max(mx + all3 + 8 + wide / 2, Math.min(x + w / 2 + 8, fx - 12 - font.width(fuel) - wide / 2)); // between the number and the fuel, never over either
+        g.centeredText(font, name, middle, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in));
         int c = flight.fuel() < 0.25 ? BAD : flight.fuel() < 0.5 ? WARM : GOOD, cells = 9;
         for (int i = 0; i < cells; i++) {
             boolean full = i < Math.round(flight.fuel() * cells);

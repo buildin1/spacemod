@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.0-beta.1
+
+按新标准重做的测试版：飞行、声音、月面和模型都重新做过。
+
+- **飞行重做：** 从点火到登月是一条真实的弧线，火箭的船头一直跟着航向转，不再平移。先绕地球，再点火离开，半路掉头，用引擎刹车，绕月后弯着落下去。回程单独做，不是倒放，最后竖着落回自己的发射台。第一次飞是完整版，以后自动变短。
+- **火箭声音全部自己合成：** 低鸣、咆哮、爆裂、气流分层播放。离得越远到得越晚，冲出大气后声音慢慢消失，舱内能听见船身在抖。
+- **月球会留下痕迹：** 走过的地方有脚印，不会自己消失。火箭落地会吹开月尘，留下吹痕和四个脚垫的印子。月尘按抛物线落下，不像烟。
+- **下船不再卡在着陆腿里。** 着陆时只在真的缺东西时才弹出清单。
+- **24 件实物改成立体模型：** 火箭、氧气瓶、零件、宇航服、遗物，在手里、格子里、地上和展示框里都是立体的。
+- **贴图重画：** 月面地块有多种花纹和碎石，火箭有编号、喷口、管线和磨损，发射台的九块板会拼成一整块，机器有使用过的痕迹。
+- **航行日志：** 按 J 打开。七号一步一步告诉你下一步做什么、材料去哪找。
+- **月球上的废弃基地和机械蟹王，地球和月球轨道上的空间站：** 第一次放进测试版。
+- 机器按放进去的材料选最合适的配方。
+
+还没有的：星图正在做，这一版在座舱里用左右移动键选目的地。机器、生物和界面的声音还有一部分借用原版。
+
+怎么装：Minecraft 26.4.1、Fabric Loader 0.20.1 或更新、对应版本的 Fabric API，把这个 jar 放进 mods 文件夹。建议开新存档。旧存档没有专门测过，月面地形改过，新旧地块交界处会有断层。
+
+---
+
+A test build made again to a new standard: the flight, the sound, the Moon's ground and the models are all new.
+
+- **The flight, made again:** one true arc from ignition to the Moon, with the nose always turning along the way, so the ship no longer slides. Around Earth, away, turning round halfway, braking with the engine, around the Moon and down in a curve. The way home is its own flight and not the same film backwards, and ends upright on your own launch pad. The first flight is the long one, later ones are shorter.
+- **Every rocket sound is our own:** rumble, roar, crackle and jet in layers. It reaches you later from further away, fades as the air gets thin, and in the cabin you hear the hull shake.
+- **The Moon keeps marks:** footprints stay where you walked. A landing blows the dust away and leaves a scorched ring and the prints of four feet. Dust falls in arcs, not like smoke.
+- **You no longer get out inside the landing legs.** The list before getting out only shows when something is missing.
+- **24 things are solid models now:** the rocket, oxygen tanks, parts, suit and relics, in the hand, in slots, on the ground and in frames.
+- **New textures:** several patterns and loose stones for the Moon's ground, a rocket with number, jets, pipes and wear, nine plates that join into one launch pad, and machines that look used.
+- **Voyage Log:** press J. Number Seven tells you step by step what comes next and where things are found.
+- **The abandoned base and the Lunar Mech-Crab King on the Moon, and stations around Earth and the Moon** are in a test build for the first time.
+- Machines pick the recipe that fits best what is in them.
+
+Not there yet: the star map is being made. In this build you choose where to go with the keys for left and right in the cabin. Some sounds of machines, creatures and screens are still borrowed from the game.
+
+To install: Minecraft 26.4.1, Fabric Loader 0.20.1 or newer and the Fabric API for it, and this jar in the mods folder. A new world is best. Old worlds were not tested on purpose, and the Moon's ground has changed, so there will be steps where old and new chunks meet.
+
 ## 0.1.0-beta.3
 
 月球有了主人，轨道上能安家，还有人给你带路。

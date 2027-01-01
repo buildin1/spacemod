@@ -255,7 +255,7 @@ for name, r, h, band in (("small", 2.6, 9, "blue"), ("medium", 3.2, 11, "green")
     for k in range(5):
         y0, y1 = 2.3 + (h - 6.2) * k / 5, 2.3 + (h - 6.2) * (k + 1) / 5 - 0.25
         box(bone(f"glow_level_{k + 1}"), -0.6, y0, -r - 0.5, 0.6, y1, -r + 0.2, "glow_red" if k == 0 else "glow_cyan")
-    save(f"oxygen_tank_{name}", {"small": 0.42, "medium": 0.5, "large": 0.58}[name], (-20, 22, 195), **UPRIGHT)
+    save(f"oxygen_tank_{name}", {"small": 0.42, "medium": 0.5, "large": 0.52}[name], (-20, 22, 195), **UPRIGHT)
 
 b = bone("cell")
 ring(b, 1, 11, 3.6, 3.6, "t_blue", bottom="steel"), ring(b, 11, 12.4, 3.7, 3.7, "t_brass", "brass"), ring(b, 0, 1.4, 3.7, 3.7, "t_steel", bottom="dark"), ring(b, 12.4, 13.6, 1.4, 1.4, "t_steel", "alu")
@@ -298,7 +298,7 @@ box(b, -5.5, 0, -3, 5.5, 9, 3, "cloth"), box(b, -5.7, 2, -3.2, 5.7, 3.4, 3.2, "o
 box(b, -8.3, 1, -2.3, -5.4, 2.6, 2.3, "dark"), box(b, 5.4, 1, -2.3, 8.3, 2.6, 2.3, "dark"), box(b, -4, 1.4, 3, 4, 8.6, 5.4, "alu"), box(b, -4.4, 9, -3.4, 4.4, 10.2, 3.6, "steel")
 box(b, -4.6, 10, -3.8, 4.6, 18, 4.6, "white"), box(b, -3.8, 11.2, -4.6, 3.8, 16.8, -3.6, "visor"), box(b, -5.2, 12.4, -1.2, -4.5, 15.6, 2, "orange"), box(b, 4.5, 12.4, -1.2, 5.2, 15.6, 2, "orange")
 box(bone("glow_sign"), -1.9, 5.4, -4.15, 1.9, 7.3, -3.9, "glow_cyan")
-save("orbital_suit", 0.62, (0, 22, 205), **UPRIGHT)
+save("orbital_suit", 0.54, (0, 22, 205), **UPRIGHT)
 
 for k, x in enumerate((-3.6, 3.6)):
     b = bone(f"boot{k}")

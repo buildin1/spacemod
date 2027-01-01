@@ -8,6 +8,11 @@
 
 **现在处于早期开发。**[Releases](../../releases) 里的测试版已经能在生存模式里从零造出火箭，飞去月球采矿，再活着回来。怎么一步步走到月球，写在 [CHANGELOG](CHANGELOG.md) 里。
 
+### 常用按键
+- 右键上船，在座舱里用左右移动键选目的地，按住空格点火，倒数时按潜行键中止。
+- 飞行途中按 M 看航线图，按切换视角键换镜头。
+- J 打开航行日志，U 打开宇航服栏。
+
 ### 先做什么
 1. 地球到月球的无缝往返飞行。画面有两种：沉浸画面，以及给低配电脑用的二维航线图。
 2. 火箭、玩家、生物、机器和界面共用的一套动画系统。
@@ -36,6 +41,11 @@
 Stellar Industries is a realistic space mod for Minecraft 26.4.1 on Fabric. You build a rocket, fly it through space and land, with no loading screen on the way.
 
 **This is early development.** In the test builds under [Releases](../../releases) you can already build a rocket from nothing in survival, fly to the Moon, mine there and come home alive. The [CHANGELOG](CHANGELOG.md) lists the way there step by step.
+
+### Keys
+- Use the rocket to get in, choose where to go with the keys for left and right, hold Space to ignite, and sneak to abort during the countdown.
+- M shows the route map during a flight, and the key for the view changes the camera.
+- J opens the Voyage Log, U the slots of the suit.
 
 ### What comes first
 1. A seamless flight from Earth to the Moon and back, with an immersive view and a flat route map for weak computers.

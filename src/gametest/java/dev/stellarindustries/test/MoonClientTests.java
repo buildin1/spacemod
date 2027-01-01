@@ -61,6 +61,7 @@ import java.util.function.Consumer;
 
 /** Everything a person sees and needs outside of the ship: the suit, the number, the ground, a house with a door, and help. */
 public final class MoonClientTests implements FabricClientGameTest {
+    private final List<String> wrong = new java.util.ArrayList<>();
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
 
@@ -83,6 +84,9 @@ public final class MoonClientTests implements FabricClientGameTest {
             base();
             house();
             help();
+        }
+        if (!wrong.isEmpty()) {
+            throw new AssertionError(wrong.size() + " wrong: " + String.join("; ", wrong));
         }
     }
 
@@ -399,7 +403,7 @@ public final class MoonClientTests implements FabricClientGameTest {
         check(world.getServer().computeOnServer(s -> Air.of(s.getLevel(Places.MOON)).filled(o.offset(33, 1, 42))), "no air in the old laboratory");
         server((p, level) -> {
             p.setGameMode(GameType.SURVIVAL);
-            p.teleportTo(o.getX() + 33, o.getY() + 1, o.getZ() + 46.2); // before the door to the workshop, which has no roof
+            p.teleportTo(o.getX() + 33, o.getY() + 1, o.getZ() + 48.2); // before the door to the workshop, which has no roof
         });
         context.getInput().lookAt(0, 5);
         double[] far = {0};
@@ -410,8 +414,8 @@ public final class MoonClientTests implements FabricClientGameTest {
                 shot("base_wrong_door");
             }
         }
-        StellarIndustries.LOGGER.info("MACHINE the air took somebody from 46.2 to {}", far[0]);
-        check(far[0] > 48.5, "nobody was carried off, only to " + far[0]);
+        StellarIndustries.LOGGER.info("MACHINE the air took somebody from 48.2 to {}", far[0]);
+        check(far[0] > 50.5, "nobody was carried off, only to " + far[0]);
         clear();
         server((p, level) -> {
             p.setHealth(20);
@@ -632,9 +636,11 @@ public final class MoonClientTests implements FabricClientGameTest {
         }), "the ship that came cannot fly home");
     }
 
-    private static void check(boolean ok, String otherwise) {
+    /** One run takes long, so it goes on after a fault and names all of them at the end. */
+    private void check(boolean ok, String otherwise) {
         if (!ok) {
-            throw new AssertionError(otherwise);
+            StellarIndustries.LOGGER.error("WRONG {}", otherwise);
+            wrong.add(otherwise);
         }
     }
 }

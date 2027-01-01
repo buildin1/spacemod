@@ -204,6 +204,9 @@ public final class ShipCamera {
             }
         }
         ClientFlight.Now now = flight.now(partial);
+        if (flight.phase() == FlightPhase.IGNITION && mode == Mode.FILM && from == Mode.SEAT) { // on a slow computer too one is outside before the engine is lit
+            change = Math.max(change, Math.min(1, now.moment().t / CHANGE));
+        }
         Film.View v = from(mode, now, p, partial, usualFov);
         if (change < 1) {
             v = Film.blend(from(from, now, p, partial, usualFov), v, Ease.smoother(change));
