@@ -22,6 +22,7 @@ import dev.stellarindustries.client.render.AirlockRenderer;
 import dev.stellarindustries.client.render.CarrierRenderer;
 import dev.stellarindustries.client.render.GroundMarks;
 import dev.stellarindustries.client.render.HeldRig;
+import dev.stellarindustries.client.render.Hoist;
 import dev.stellarindustries.client.render.Motes;
 import dev.stellarindustries.client.render.PadGhost;
 import dev.stellarindustries.client.render.RigFile;
@@ -82,6 +83,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new Suits.Layer(avatar));
+                helper.register(new Hoist.Layer(avatar));
             }
         });
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {

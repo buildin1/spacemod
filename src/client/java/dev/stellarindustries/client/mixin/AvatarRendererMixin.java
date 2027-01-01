@@ -3,6 +3,7 @@ package dev.stellarindustries.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stellarindustries.client.anim.Body;
 import dev.stellarindustries.client.life.Suits;
+import dev.stellarindustries.client.render.Hoist;
 import dev.stellarindustries.relic.Relics;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,6 +24,7 @@ public abstract class AvatarRendererMixin {
         if (who instanceof Player player) {
             Body.extract(player, state, partial);
             Suits.extract(player, state, partial);
+            Hoist.extract(player, state);
             if (Relics.hangs(player) && !state.isUpsideDown) { // its boots hold on to the ceiling, so that is where its feet are
                 state.isUpsideDown = true;
                 state.xRot *= -1;

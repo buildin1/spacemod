@@ -77,6 +77,26 @@ public final class ItemTests implements FabricClientGameTest {
                 context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
                 context.waitTicks(4);
                 context.takeScreenshot("body_" + name);
+                if (name.equals("rocket_t1")) { // over the head, and in every direction one may look
+                    context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+                    context.getInput().lookAt(180, -45);
+                    context.waitTicks(8);
+                    context.takeScreenshot("lift_up");
+                    context.getInput().lookAt(180, 50);
+                    context.waitTicks(8);
+                    context.takeScreenshot("lift_down");
+                    context.getInput().lookAt(180, 5);
+                    context.getInput().holdKey(o -> o.keyUp);
+                    context.waitTicks(9);
+                    context.takeScreenshot("lift_walk_1");
+                    context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+                    context.waitTicks(5);
+                    context.takeScreenshot("lift_walk_2");
+                    context.waitTicks(4);
+                    context.takeScreenshot("lift_walk_3");
+                    context.getInput().releaseKey(o -> o.keyUp);
+                    context.waitTicks(4);
+                }
             }
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
         }

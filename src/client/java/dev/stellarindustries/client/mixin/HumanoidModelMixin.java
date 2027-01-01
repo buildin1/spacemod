@@ -1,6 +1,7 @@
 package dev.stellarindustries.client.mixin;
 
 import dev.stellarindustries.client.anim.Body;
+import dev.stellarindustries.client.render.Hoist;
 import dev.stellarindustries.core.anim.RigPose;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -18,5 +19,6 @@ public abstract class HumanoidModelMixin {
         if (pose != null) {
             Body.pose(pose, (HumanoidModel<?>) (Object) this);
         }
+        Hoist.pose(state, (HumanoidModel<?>) (Object) this);
     }
 }
