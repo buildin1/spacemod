@@ -116,7 +116,9 @@ public final class Falling implements Voyage {
         who = p;
         Fall f = Fall.of(p);
         if (landed >= 0) {
-            landed++;
+            if (++landed == 44 || p.isDeadOrDying()) {
+                end(game);
+            }
             return f == null && landed < LIES;
         }
         if (f == null) {
@@ -130,7 +132,9 @@ public final class Falling implements Voyage {
             }
             landed = 0;
             lay = p.position();
-            end(game);
+            if (fall.stage() != Stage.OPEN) { // otherwise one still sees the cloth come down
+                end(game);
+            }
             return fall.stage() == Stage.OPEN;
         }
         lost = 0;

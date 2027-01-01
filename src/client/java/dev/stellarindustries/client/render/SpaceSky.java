@@ -148,6 +148,17 @@ public final class SpaceSky {
             fog.color.set(Math.min(1, fog.color.x * whole), Math.min(1, fog.color.y * whole), Math.min(1, fog.color.z * whole), fog.color.w);
         }
         double gone = moon ? DUST : CLOUDS;
+        if (!moon && h < gone && Voyage.under() instanceof Falling) { // whoever falls wants to see where to, however few chunks there are
+            float deep = (float) (h * 1.2 + 50);
+            if (fog.renderDistanceEnd < deep) {
+                fog.renderDistanceStart = deep * 0.7f;
+                fog.renderDistanceEnd = deep;
+            }
+            fog.environmentalStart = Math.max(fog.environmentalStart, deep * 0.5f);
+            fog.environmentalEnd = Math.max(fog.environmentalEnd, deep * 2.5f);
+            fog.cloudEnd = (float) Ease.lerp(fog.cloudEnd, 40, Ease.ramp(170, 330, h));
+            return;
+        }
         if (h > gone + 10) {
             fog.environmentalStart = 1e5f;
             fog.environmentalEnd = 2e5f;
@@ -291,7 +302,7 @@ public final class SpaceSky {
         double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
         if (m.nearEarth) {
             if (h < CLOUDS) {
-                sky.cover(haze[0], haze[1], haze[2], 1, 1e9);
+                sky.cover(haze[0], haze[1], haze[2], flight instanceof Falling ? 0.25 : 1, 1e9);
             }
         } else {
             sky.cover(haze[0], haze[1], haze[2], 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h)),

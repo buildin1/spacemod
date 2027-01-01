@@ -78,6 +78,7 @@ public final class ClipFile {
                 cues.add(new Clip.Cue(c.get(0).getAsDouble(), c.get(1).getAsString(), c.get(2).getAsString()));
             }
         }
+        cues.sort(java.util.Comparator.comparingDouble(Clip.Cue::at));
         return new Clip(file.get("length").getAsDouble(), file.has("loop") && file.get("loop").getAsBoolean(), Map.copyOf(turn), Map.copyOf(shift), Map.copyOf(size), Map.copyOf(values), List.copyOf(cues));
     }
 

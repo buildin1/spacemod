@@ -431,7 +431,7 @@ public final class FallDraw {
         Vec3 at = fall.lay().subtract(camera);
         Vec foot = new Vec(at.x + 3.4 * Ease.smooth(Ease.ramp(0, 50, t)), at.y + 0.08, at.z + 1.2 * sinks);
         double high = Ease.lerp(ROPES + Falling.MIDDLE, 0.05, sinks * sinks);
-        canopy(foot.add(new Vec(0, high, 0)), new Quaternionf().rotateZ((float) (-0.5 * Math.sin(Math.PI * sinks))), 1 - 0.1 * sinks, WIDE * (1 - 0.25 * sinks), TALL * (1 - 0.9 * sinks), 0.05, GORES, ROWS, false, t < 30 ? new Vec[]{
+        canopy(foot.add(new Vec(0, high, 0)), new Quaternionf().rotateZ((float) (-0.5 * Math.sin(Math.PI * sinks))), 1 - 0.1 * sinks, WIDE * (1 - 0.25 * sinks), TALL * (1 - 0.9 * sinks), 0.05, GORES, ROWS, false, t < 30 && !(fall.who() == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) ? new Vec[]{
                 new Vec(at.x - .2, at.y + 1.4, at.z), new Vec(at.x + .2, at.y + 1.4, at.z)} : null, t > 48 ? Math.max(0, 1 - (t - 48) / (Falling.LIES - 50)) : 1);
     }
 }

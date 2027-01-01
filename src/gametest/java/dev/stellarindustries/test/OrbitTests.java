@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.core.BlockPos;
@@ -49,6 +50,7 @@ import java.util.function.Consumer;
 public final class OrbitTests implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
+    private static volatile String diedOf = "nothing";
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -57,6 +59,11 @@ public final class OrbitTests implements FabricClientGameTest {
         }
         this.context = context;
         TestWorldSave save;
+        ServerLivingEntityEvents.AFTER_DEATH.register((who, source) -> {
+            if (who instanceof ServerPlayer) {
+                diedOf = source.getMsgId();
+            }
+        });
         try (TestSingleplayerContext w = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {
             world = w;
             w.getConnection().waitForChunksRender();
@@ -243,6 +250,8 @@ public final class OrbitTests implements FabricClientGameTest {
             check(i < 2990, "the fall never ended, in " + f.fall());
         }
         context.takeScreenshot("fall_" + name + "_z_end");
+        context.waitTicks(20);
+        context.takeScreenshot("fall_" + name + "_z_then");
         StellarIndustries.LOGGER.info("ORBIT {} fell and was seen {} times", name, seen.size());
     }
 
@@ -267,7 +276,7 @@ public final class OrbitTests implements FabricClientGameTest {
         context.takeScreenshot("fall_" + how + "_zzz_dead");
         server((p, level) -> {
             check(p.isDeadOrDying() && level.dimension().equals(where), "alive after " + how + " in " + level.dimension().identifier());
-            check(p.getLastDamageSource() != null && p.getLastDamageSource().getMsgId().equals("stellar_industries." + how), "died of " + (p.getLastDamageSource() == null ? "nothing" : p.getLastDamageSource().getMsgId()));
+            check(how(how).equals(diedOf), "died of " + diedOf + " and not of " + how);
         });
         context.runOnClient(c -> {
             c.player.respawn();
@@ -277,6 +286,10 @@ public final class OrbitTests implements FabricClientGameTest {
         world.getConnection().waitForChunksRender();
         context.waitTicks(20);
         check(context.computeOnClient(c -> Falling.own() == null), "still falling after coming back");
+    }
+
+    private static String how(String name) {
+        return "stellar_industries." + name;
     }
 
     private static void dress(ServerPlayer p) {

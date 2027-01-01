@@ -73,6 +73,9 @@ public final class Clouds {
         double[] top = new double[3], below = new double[3], flank = new double[3], flank2 = new double[3];
         by.on(top, 0, 1, 0, 0, 1e4, 0);
         by.on(below, 0, -1, 0, 0, 1e4, 0);
+        for (int i = 0; i < 3; i++) { // light finds its way through, so that they are not as brown as the ground below them
+            below[i] = Ease.lerp(below[i], top[i] * 0.8, 0.6);
+        }
         by.on(flank, 0, 0, 1, 0, 1e4, 0);
         by.on(flank2, by.sun.x() > 0 ? 1 : -1, 0, 0, 0, 1e4, 0);
         out.submitCustomGeometry(new PoseStack(), Kinds.CUBES, (entry, buffer) -> {
