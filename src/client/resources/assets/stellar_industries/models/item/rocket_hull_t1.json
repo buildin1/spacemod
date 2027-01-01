@@ -1,6 +1,110 @@
 {
-  "parent": "minecraft:item/generated",
+  "gui_light": "side",
   "textures": {
-    "layer0": "stellar_industries:item/rocket_hull_t1"
+    "particle": "stellar_industries:block/aluminum_block"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        -161.45,
+        25.11,
+        -165.87
+      ],
+      "translation": [
+        0.194,
+        0.175,
+        0
+      ],
+      "scale": [
+        0.881,
+        0.881,
+        0.881
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.52,
+        0
+      ],
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        80,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        200,
+        0
+      ],
+      "translation": [
+        1.1,
+        3.2,
+        1.1
+      ],
+      "scale": [
+        0.578,
+        0.578,
+        0.578
+      ]
+    }
   }
 }

@@ -86,7 +86,7 @@ public final class JournalHud implements HudElement {
         }
         double ticks = Math.min(4, g.deltaTracker().getRealtimeDeltaTicks());
         time += ticks;
-        boolean may = ClientFlight.flying() == null && !DeathScene.playing() && !game.player.isSpectator();
+        boolean may = !ClientFlight.underway() && !DeathScene.playing() && !game.player.isSpectator();
         shown = Math.clamp(shown + (showing != null && since < STAY - 10 && may ? ticks : -ticks) / 9, 0, 1);
         tracker = Math.clamp(tracker + (Options.get().journal == 0 && next != null && may && showing == null && shown == 0 && !game.player.hasInfiniteMaterials() ? ticks : -ticks) / 9, 0, 1);
         if (shown > 0.01 && showing != null) {

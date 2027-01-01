@@ -20,6 +20,7 @@ import dev.stellarindustries.client.machine.MachineRenderer;
 import dev.stellarindustries.client.machine.MachineScreen;
 import dev.stellarindustries.client.render.AirlockRenderer;
 import dev.stellarindustries.client.render.CarrierRenderer;
+import dev.stellarindustries.client.render.HeldRig;
 import dev.stellarindustries.client.render.PadGhost;
 import dev.stellarindustries.client.render.RigFile;
 import dev.stellarindustries.client.render.RocketRenderer;
@@ -64,6 +65,7 @@ import java.util.List;
 public final class StellarIndustriesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        HeldRig.init();
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.ROCKET, RocketRenderer::new);
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, SIMachines.ENTITY, MachineRenderer::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, SIMachines.MENU, MachineScreen::new);
@@ -96,7 +98,7 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
             HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
-                if (ClientFlight.flying() == null && !DeathScene.playing()) {
+                if (!ClientFlight.underway() && !DeathScene.playing()) {
                     usual.extractRenderState(g);
                 }
             });

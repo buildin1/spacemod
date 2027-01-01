@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "stellar_industries:item/motor"
+    "type": "minecraft:special",
+    "base": "stellar_industries:item/motor",
+    "model": {
+      "type": "stellar_industries:rig",
+      "rig": "stellar_industries:item/motor"
+    }
   }
 }

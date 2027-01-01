@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "stellar_industries:item/oxygen_tank_large"
+    "type": "minecraft:special",
+    "base": "stellar_industries:item/oxygen_tank_large",
+    "model": {
+      "type": "stellar_industries:rig",
+      "rig": "stellar_industries:item/oxygen_tank_large"
+    }
   }
 }

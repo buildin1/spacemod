@@ -50,6 +50,7 @@ public final class SpaceSky {
     private static final BindGroupLayout LAYOUT = BindGroupLayout.builder().withUniform("SpaceSky", UniformType.UNIFORM_BUFFER)
             .withUniform("EarthMap", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("MoonMap", UniformType.COMBINED_IMAGE_SAMPLER).build();
     private static final Identifier EARTH_MAP = StellarIndustries.id("textures/environment/earth_map.png"), MOON_MAP = StellarIndustries.id("textures/environment/moon_map.png");
+    private static @Nullable TextureHandle earth, moon;
     private static final RenderPipeline FULL = pipeline("space_sky", false);
     private static final RenderPipeline LITE = pipeline("space_sky_lite", true);
     /** Blocks above the ground over which the real ground is not drawn any more: on Earth in the clouds, on the Moon where it is small. */
@@ -169,6 +170,9 @@ public final class SpaceSky {
             return;
         }
         rehearsals++;
+        TextureManager textures = game.getTextureManager(); // the first time this reads the pictures, which cannot be done while drawing
+        earth = textures.getTexture(EARTH_MAP);
+        moon = textures.getTexture(MOON_MAP);
         float[] haze = {0, 0, 0};
         if (h < 1e5) {
             Vector4f c = game.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.fogData.color;
@@ -307,7 +311,7 @@ public final class SpaceSky {
     }
 
     public static void draw(RenderPass pass) {
-        if (opacity <= 0 && !rehearsing || buffer == null) {
+        if (opacity <= 0 && !rehearsing || buffer == null || earth == null) {
             return;
         }
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
@@ -316,8 +320,6 @@ public final class SpaceSky {
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("SpaceSky", buffer.currentBuffer());
-        TextureManager textures = Minecraft.getInstance().getTextureManager();
-        TextureHandle earth = textures.getTexture(EARTH_MAP), moon = textures.getTexture(MOON_MAP);
         pass.setUniform("EarthMap", earth.textureView(), earth.sampler());
         pass.setUniform("MoonMap", moon.textureView(), moon.sampler());
         pass.draw(3, 1, 0, 0);

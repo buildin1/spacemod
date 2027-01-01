@@ -76,6 +76,11 @@ public final class ClientFlight {
         return current != null && current.clock.phase().flying() ? current : null;
     }
 
+    /** From the first moment of the countdown on nothing but the flight should be on the screen. */
+    public static boolean underway() {
+        return current != null && current.clock.phase() != FlightPhase.BOARDING;
+    }
+
     public static @Nullable FlightClock clockOf(RocketEntity rocket) {
         return current != null && current.ship == rocket.getId() && current.level == rocket.level() ? current.clock : null;
     }

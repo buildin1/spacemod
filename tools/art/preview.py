@@ -38,12 +38,16 @@ def quads(shape):
                     c = c if up > 0 else [c[0], c[3], c[2], c[1]]
                     yield c, [t(q) for q in c]
     else:
-        a, b, (u, v, w, h) = np.array(shape["from"], float), np.array(shape["to"], float), shape.get("uv", (0, 0, 1, 1))
+        a, b, (u, v, w, h) = np.array(shape["from"], float), np.array(shape["to"], float), shape["uv"] if len(shape.get("uv", ())) == 4 else (0, 0, 1, 1)
         c = lambda x, y, z: (b[0] if x else a[0], b[1] if y else a[1], b[2] if z else a[2])
         uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
         m, R = (a + b) / 2, rot(*shape.get("turn", (0, 0, 0)))
         for k, f in enumerate(([(0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)], [(1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)], [(1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)],
                   [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)], [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)], [(0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)])):
+            if len(shape.get("uv", ())) == 2:  # cut from there in the size of each side
+                (u, v), d = shape["uv"], b - a
+                w, h = ((d[0], d[1]), (d[2], d[1]), (d[0], d[2]))[k // 2]
+                uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
             if "faces" in shape:
                 if not shape["faces"][k]:
                     continue

@@ -19,6 +19,9 @@ public final class WildTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if ("flight".equals(System.getenv("STELLAR_TESTS"))) {
+            return;
+        }
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {
             Map<String, Integer> found = new TreeMap<>();
             for (int i = 0; i < SIDE * SIDE; i++) {

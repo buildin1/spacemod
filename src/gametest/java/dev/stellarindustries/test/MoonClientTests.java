@@ -66,6 +66,9 @@ public final class MoonClientTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if ("flight".equals(System.getenv("STELLAR_TESTS"))) {
+            return;
+        }
         this.context = context;
         try (TestSingleplayerContext w = context.worldBuilder().create()) {
             world = w;

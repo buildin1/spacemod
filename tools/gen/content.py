@@ -80,7 +80,14 @@ items += ["iron_dust", "copper_dust", "gold_dust"]
 MOBS = {"moondust_hare": ("moon_fluff", 1, 2), "glass_crab": ("crab_glass", 0, 2), "hollow_suit": ("suit_scrap", 1, 3)}
 items += [d[0] for d in MOBS.values()] + [m + "_spawn_egg" for m in MOBS]
 items += ["lunar_mech_crab_king_spawn_egg", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves"]
+# things one can hold that are solid: tools/art/items3d.py makes their models
+SOLID = {"rocket_t1", "rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "small_rocket_tube", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "battery", "motor", "valve", "filter",
+         "sensor", "orbital_suit", "magnetic_boots", "blink_thruster", "static_gloves", "rescue_beacon", "satellite_carrier", "station_kit", "crab_bearing", "crab_relic_case"}
+for i in SOLID:
+    assert '"stellar_industries:rig"' in (ASSETS / f"items/{i}.json").read_text(), i + " must be a solid model"
 for i in items:
+    if i in SOLID:
+        continue
     write(ASSETS / f"models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": NS + "item/" + i}})
     write(ASSETS / f"items/{i}.json", {"model": {"type": "minecraft:model", "model": NS + "item/" + i}})
 

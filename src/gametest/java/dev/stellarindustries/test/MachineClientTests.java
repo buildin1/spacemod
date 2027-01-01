@@ -51,6 +51,9 @@ public final class MachineClientTests implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if ("flight".equals(System.getenv("STELLAR_TESTS"))) {
+            return;
+        }
         this.context = context;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
