@@ -8,6 +8,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.anim.Body;
 import dev.stellarindustries.client.anim.DeathScene;
+import dev.stellarindustries.client.anim.FirstStep;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.render.RigDraw;
 import dev.stellarindustries.client.render.SpaceSky;
@@ -117,6 +118,12 @@ public final class ClientTests implements FabricClientGameTest {
             picture("moon_landed");
             context.getInput().holdKeyFor(o -> o.keyShift, 5);
             context.waitFor(c -> !c.player.isPassenger(), 60);
+            context.waitFor(c -> FirstStep.playing(), 20); // only this once
+            for (int k = 0; k < 4; k++) {
+                context.waitTicks(k == 0 ? 12 : k == 3 ? 20 : 11);
+                picture("moon_step_" + (char) ('a' + k));
+            }
+            context.waitFor(c -> !FirstStep.playing(), 60);
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
             context.waitTicks(30);
             context.getInput().lookAt(135, 5);

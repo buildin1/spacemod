@@ -66,6 +66,7 @@ public final class Body {
 
     public static void tickAll(Minecraft game) {
         if (game.level != null && !game.isPaused()) {
+            FirstStep.tick(game);
             for (Player p : game.level.players()) {
                 ALL.computeIfAbsent(p, q -> new Body()).tick(p);
             }
@@ -92,7 +93,9 @@ public final class Body {
             boolean moon = p.level().dimension().equals(Places.MOON), space = p.level().dimension().equals(Places.SPACE);
             boolean free = !p.isPassenger() && !p.getAbilities().flying && !p.isSwimming() && !p.isFallFlying() && !p.isSleeping();
             Falling falls = Falling.of(p);
-            if (falls != null && falls.clip() != null) {
+            if (FirstStep.moves(p)) {
+                inAir = 0; // its own clip runs already
+            } else if (falls != null && falls.clip() != null) {
                 inAir = 0;
                 mixer.play(falls.clip(), 9);
             } else if (space && free) {

@@ -104,7 +104,7 @@ public final class Falls {
 
     /** How hard the body below pulls somebody who is this low beside a station. */
     public static double pull(Player p) {
-        return p.getY() >= Plunge.PULL || !free(p) ? 0 : 0.0065 * Math.min(1, (Plunge.PULL - p.getY()) / (Plunge.PULL - Plunge.GONE));
+        return p.getY() >= Plunge.PULL || !free(p) ? 0 : 0.0036 + 0.0044 * Math.min(1, (Plunge.PULL - p.getY()) / (Plunge.PULL - Plunge.GONE)); // the game forgets speeds below 0.003
     }
 
     // ---- the way down ------------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@ package dev.stellarindustries.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.stellarindustries.client.anim.DeathScene;
+import dev.stellarindustries.client.anim.FirstStep;
 import dev.stellarindustries.client.flight.ShipCamera;
 import dev.stellarindustries.client.render.SpaceSky;
 import net.minecraft.client.Camera;
@@ -78,6 +79,9 @@ public abstract class CameraMixin {
             return;
         }
         DeathScene.View scene = entity == Minecraft.getInstance().player ? DeathScene.view(partial) : null;
+        if (scene == null && entity == Minecraft.getInstance().player) {
+            scene = FirstStep.view(partial);
+        }
         if (scene != null) {
             setRotation(scene.yaw(), scene.pitch());
             setPosition(scene.middle());

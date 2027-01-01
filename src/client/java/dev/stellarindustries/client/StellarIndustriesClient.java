@@ -5,6 +5,7 @@ import dev.stellarindustries.air.Airlock;
 import dev.stellarindustries.client.anim.Body;
 import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.DeathScene;
+import dev.stellarindustries.client.anim.FirstStep;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.flight.ShipMotion;
 import dev.stellarindustries.relic.RelicMenu;
@@ -112,10 +113,11 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         HudElementRegistry.addFirst(StellarIndustries.id("life"), new LifeHud());
         HudElementRegistry.addLast(StellarIndustries.id("flight"), new FlightHud());
         HudElementRegistry.addLast(StellarIndustries.id("fall"), new FallHud());
+        HudElementRegistry.addLast(StellarIndustries.id("first_step"), FirstStep::draw);
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
             HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
-                if (!Voyage.covers() && !DeathScene.playing() && !(part.equals(VanillaHudElements.INFO_BAR) && LifeHud.guides(net.minecraft.client.Minecraft.getInstance().player))) {
+                if (!Voyage.covers() && !DeathScene.playing() && !FirstStep.playing() && !(part.equals(VanillaHudElements.INFO_BAR) && LifeHud.guides(net.minecraft.client.Minecraft.getInstance().player))) {
                     usual.extractRenderState(g);
                 }
             });

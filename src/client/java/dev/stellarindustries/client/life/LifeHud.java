@@ -1,6 +1,7 @@
 package dev.stellarindustries.client.life;
 
 import dev.stellarindustries.client.anim.DeathScene;
+import dev.stellarindustries.client.anim.FirstStep;
 import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.client.flight.Voyage;
 import dev.stellarindustries.client.ui.Kit;
@@ -45,7 +46,7 @@ public final class LifeHud implements HudElement {
         time += ticks;
         Life life = Life.of(p);
         Gear gear = Gear.of(p);
-        boolean flying = ClientFlight.flying() != null, dead = p.isDeadOrDying() || DeathScene.playing();
+        boolean flying = ClientFlight.flying() != null, dead = p.isDeadOrDying() || DeathScene.playing() || FirstStep.playing();
         float partial = g.deltaTracker().getGameTimeDeltaPartialTick(false);
         warmth += (life.warmth() - warmth) * (1 - Math.exp(-ticks * 0.12));
         boolean inHelmet = gear.closed() && Places.airless(p.level().dimension()) && !flying && !dead && game.options.getCameraType().isFirstPerson();

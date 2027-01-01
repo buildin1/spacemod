@@ -5,6 +5,7 @@ import dev.stellarindustries.client.flight.ClientFlight;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightScript;
+import dev.stellarindustries.core.flight.Plunge;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.client.fall.Falling;
 import dev.stellarindustries.fall.Pads;
@@ -22,6 +23,7 @@ import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.core.BlockPos;
@@ -54,11 +56,46 @@ public final class OrbitTests implements FabricClientGameTest {
             return;
         }
         this.context = context;
+        TestWorldSave save;
         try (TestSingleplayerContext w = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("stellar")).create()) {
             world = w;
             w.getConnection().waitForChunksRender();
             stations();
+            save = w.getWorldSave();
         }
+        // leaving the game on the way down, above the clouds and under the canopy
+        context.waitTicks(20);
+        try (TestSingleplayerContext w = save.open()) {
+            world = w;
+            w.getConnection().waitForChunksRender();
+            push(Body.EARTH, p -> {
+                dress(p);
+                Gear.of(p).with(Gear.PACK, new ItemStack(SIItems.REENTRY_PACK)).on(p);
+            });
+            context.waitFor(c -> stage(Plunge.Stage.SPACE, 150), 400);
+        }
+        context.waitTicks(20);
+        try (TestSingleplayerContext w = save.open()) {
+            world = w;
+            context.waitFor(c -> stage(Plunge.Stage.SPACE, 150), 400);
+            context.waitTicks(20);
+            context.takeScreenshot("fall_back_space");
+            context.waitFor(c -> stage(Plunge.Stage.OPEN, 90), 1200);
+        }
+        context.waitTicks(20);
+        try (TestSingleplayerContext w = save.open()) {
+            world = w;
+            context.waitFor(c -> stage(Plunge.Stage.OPEN, 90), 400);
+            context.waitTicks(20);
+            context.takeScreenshot("fall_back_canopy");
+            context.waitFor(c -> c.player != null && Falling.own() == null, 1200);
+            server((p, level) -> check(level.dimension().equals(Level.OVERWORLD) && p.isAlive() && p.getHealth() >= 19, "not well after leaving in the middle of a fall: " + p.getHealth()));
+        }
+    }
+
+    private static boolean stage(Plunge.Stage stage, int from) {
+        Falling f = Falling.own();
+        return f != null && f.fall().stage() == stage && f.ticks(0) >= from;
     }
 
     private static ServerPlayer me(MinecraftServer server) {
@@ -176,17 +213,7 @@ public final class OrbitTests implements FabricClientGameTest {
 
     /** Drops them beside the station and watches until they lie or stand on the ground, or are no more. */
     private void fall(Body body, String name, Consumer<ServerPlayer> wear) {
-        server((p, level) -> {
-            p.setHealth(20);
-            p.setAttached(Life.TYPE, Life.FINE);
-            wear.accept(p);
-            BlockPos dock = Stations.of(level.getServer()).dock(p.getUUID(), body);
-            p.teleport(new TeleportTransition(level.getServer().getLevel(Places.SPACE), new Vec3(dock.getX() + 16.5, dock.getY() - 13, dock.getZ() + 16.5), Vec3.ZERO, 30, 20, TeleportTransition.DO_NOTHING));
-        });
-        context.waitFor(c -> c.level != null && c.level.dimension().equals(Places.SPACE), 400);
-        world.getConnection().waitForChunksRender();
-        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
-        context.waitFor(c -> Falling.own() != null, 400);
+        push(body, wear);
         Set<String> seen = new HashSet<>();
         int[] space = {60, 150, 215, 262, 300, 340, 372, 392, 412, 430, 470, 505}, drop = {4, 60, 110, 190, 250}, open = {6, 16, 34, 48, 62, 90, 180, 300}, brake = {12, 90, 170};
         int dead = 0;
@@ -217,6 +244,20 @@ public final class OrbitTests implements FabricClientGameTest {
         }
         context.takeScreenshot("fall_" + name + "_z_end");
         StellarIndustries.LOGGER.info("ORBIT {} fell and was seen {} times", name, seen.size());
+    }
+
+    private void push(Body body, Consumer<ServerPlayer> wear) {
+        server((p, level) -> {
+            p.setHealth(20);
+            p.setAttached(Life.TYPE, Life.FINE);
+            wear.accept(p);
+            BlockPos dock = Stations.of(level.getServer()).dock(p.getUUID(), body);
+            p.teleport(new TeleportTransition(level.getServer().getLevel(Places.SPACE), new Vec3(dock.getX() + 16.5, dock.getY() - 13, dock.getZ() + 16.5), Vec3.ZERO, 30, 20, TeleportTransition.DO_NOTHING));
+        });
+        context.waitFor(c -> c.level != null && c.level.dimension().equals(Places.SPACE), 400);
+        world.getConnection().waitForChunksRender();
+        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitFor(c -> Falling.own() != null, 400);
     }
 
     private void died(String how, ResourceKey<Level> where) {

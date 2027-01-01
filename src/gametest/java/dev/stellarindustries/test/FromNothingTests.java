@@ -103,9 +103,17 @@ public final class FromNothingTests {
         machine("oxygen_compressor");
         take(SIItems.OXYGEN_TANK_SMALL, 2);
         take(SIItems.ORBITAL_SUIT, 1);
+        h.assertTrue(dug.getOrDefault(Items.RAW_IRON, 0) <= 110 && dug.getOrDefault(item("stellar_industries:raw_aluminum"), 0) <= 110, "the first trip costs too much: " + told(dug));
+        // a home in orbit and a way back from it, and after the first landing everything one can wear
+        take(SIItems.STATION_KIT, 1);
+        take(SIItems.REENTRY_PACK, 1);
+        MOON.forEach(f -> rank.put(item("stellar_industries:" + f), 0));
+        learn();
+        for (Item worn : List.of(SIItems.LUNAR_SUIT, SIItems.EVA_SHELL, SIItems.ASSAULT_SHELL, SIItems.CAVE_SHELL, SIItems.LAVA_SHELL)) {
+            take(worn, 1);
+        }
         have.putAll(dug);
         StellarIndustries.LOGGER.info("MACHINE from nothing: {} steps with {}", steps.size(), told(dug));
-        h.assertTrue(dug.getOrDefault(Items.RAW_IRON, 0) <= 110 && dug.getOrDefault(item("stellar_industries:raw_aluminum"), 0) <= 110, "the first trip costs too much: " + told(dug));
         // and doing it
         List<Doing> all = new ArrayList<>();
         List<String> names = new ArrayList<>();

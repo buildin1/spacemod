@@ -104,7 +104,7 @@ public final class FlightHud implements HudElement {
         Kit.middle(g, font, Component.translatable(KEY + "scene." + (path.script().hop ? "hop." : path.script().out ? "out." : "back.") + path.script().scene(m.t).id()), g.guiWidth() / 2, y - 14, phase == FlightPhase.IGNITION ? Kit.AMBER : Kit.WHITE, in, true);
         // near a body its height counts, and on the long way between them how far it still is
         double station = Math.hypot(m.along, m.rise);
-        boolean close = m.atStation && station < 5e6, far = m.height > 3e6, high = close ? station >= 10000 : m.height >= 10000;
+        boolean close = m.atStation && station < Math.min(5e6, m.height), far = m.height > 3e6, high = close ? station >= 10000 : m.height >= 10000;
         double number = close ? station / (high ? 1000 : 1) : far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
         Component unit = Component.translatable(KEY + (high ? "km" : "m"), "");
         int digits = Pixels.rollingWidth(number), all = digits + 2 + font.width(unit), nx = (g.guiWidth() - all) / 2;

@@ -54,6 +54,10 @@ public final class Seen {
         }
     }
 
+    public static boolean never(String scene) {
+        return !data().has(scene);
+    }
+
     /** Counts one more time and says how fast to play the scene now. */
     public static double speed(String scene) {
         int times = data().has(scene) ? data().get(scene).getAsInt() : 0;
