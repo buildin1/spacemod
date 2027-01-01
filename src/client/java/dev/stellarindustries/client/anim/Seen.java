@@ -42,6 +42,18 @@ public final class Seen {
         save();
     }
 
+    /** Whether the camera leaves the cabin by itself when a flight begins. */
+    public static boolean film() {
+        return !data().has("film") || data().get("film").getAsBoolean();
+    }
+
+    public static void film(boolean on) {
+        if (on != film()) {
+            data().addProperty("film", on);
+            save();
+        }
+    }
+
     /** Counts one more time and says how fast to play the scene now. */
     public static double speed(String scene) {
         int times = data().has(scene) ? data().get(scene).getAsInt() : 0;

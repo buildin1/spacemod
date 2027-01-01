@@ -8,12 +8,15 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.stellarindustries.core.anim.Rig;
 import dev.stellarindustries.core.anim.RigPose;
+import dev.stellarindustries.core.flight.Light;
+import dev.stellarindustries.core.math.Vec;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -36,6 +39,66 @@ public final class RigDraw {
         Rig rig = pose.rig();
         Matrix4f[] at = place(pose);
         out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(Identifier.parse(rig.texture())), (entry, buffer) -> write(rig, at, entry, buffer, light, overlay));
+    }
+
+    /**
+     * Light that changes from side to side and is worked out here, for ships in flight.
+     *
+     * @param share  0 near the ground, where things look as they do in the rest of the world, up to 1
+     * @param light  the light of the world near the ground
+     * @param turn   from the axes of the model to those of the world
+     * @param origin where the origin of the model is, from the middle of the ship
+     * @param shine  light of its own
+     * @param hot    0..1, how much the lower end glows
+     * @param solid  below 1 it is falling apart into pixels
+     */
+    public record Lit(Light by, double share, int light, Quaternionf turn, Vec origin, double shine, double hot, double solid) {
+    }
+
+    public static void submit(PoseStack stack, SubmitNodeCollector out, RigPose pose, Lit lit) {
+        Rig rig = pose.rig();
+        Matrix4f[] at = place(pose);
+        out.submitCustomGeometry(stack, Kinds.ship(Identifier.parse(rig.texture())), (entry, buffer) -> write(rig, at, entry, buffer, lit));
+    }
+
+    private static void write(Rig rig, Matrix4f[] at, PoseStack.Pose entry, VertexConsumer buffer, Lit lit) {
+        Vector3f p = new Vector3f(), n = new Vector3f(), g = new Vector3f();
+        double[] c = new double[3];
+        double k = lit.share;
+        int block = LightCoordsUtil.block(lit.light), sky = LightCoordsUtil.sky(lit.light), full = LightCoordsUtil.pack(15, 15);
+        int light = LightCoordsUtil.pack((int) Math.round(block + (15 - block) * k), (int) Math.round(sky + (15 - sky) * k)), alpha = (int) Math.round(255 * lit.solid);
+        List<Rig.Bone> bones = rig.bones();
+        for (int i = 0; i < bones.size(); i++) {
+            if (at[i].m00() == 0 && at[i].m01() == 0 && at[i].m02() == 0) {
+                continue;
+            }
+            boolean glows = bones.get(i).name().startsWith("glow_");
+            for (float[] q : bones.get(i).quads()) {
+                at[i].transformDirection(n.set(q[20], q[21], q[22])).normalize();
+                lit.turn.transform(n);
+                // the same two lamps that shine on everything else in the world
+                double usual = Math.min(1, 0.4 + 0.6 * (Math.max(0, (0.2 * n.x + n.y - 0.7 * n.z) / 1.2369) + Math.max(0, (-0.2 * n.x + n.y + 0.7 * n.z) / 1.2369)));
+                for (int v = 0; v < 20; v += 5) {
+                    at[i].transformPosition(p.set(q[v], q[v + 1], q[v + 2]));
+                    lit.turn.transform(g.set(p));
+                    if (glows) {
+                        c[0] = c[1] = c[2] = 1;
+                    } else {
+                        lit.by.on(c, n.x, n.y, n.z, g.x + lit.origin.x(), g.y + lit.origin.y(), g.z + lit.origin.z());
+                        double heat = Math.clamp((4.6 - p.y) * 0.26, 0, 1);
+                        heat *= heat * lit.hot;
+                        for (int j = 0; j < 3; j++) {
+                            c[j] = (usual * (1 - k) + c[j] * k) + lit.shine * (0.35 + 0.65 * k) + heat * (j == 0 ? 1.5 : j == 1 ? 0.42 : 0.08);
+                        }
+                    }
+                    buffer.addVertex(entry, p.x, p.y, p.z).setColor(half(c[0]), half(c[1]), half(c[2]), alpha).setUv(q[v + 3], q[v + 4]).setLight(glows ? full : light);
+                }
+            }
+        }
+    }
+
+    private static int half(double light) {
+        return (int) Math.clamp(Math.round(light * 127.5), 0, 255);
     }
 
     /** For tests: all the work for one model but handing it to the graphics card. */

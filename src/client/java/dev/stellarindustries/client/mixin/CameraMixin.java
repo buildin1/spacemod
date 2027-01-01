@@ -1,6 +1,7 @@
 package dev.stellarindustries.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ShipCamera;
 import dev.stellarindustries.client.render.SpaceSky;
@@ -8,6 +9,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,13 +22,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Shadow
-    private boolean detached;
-    @Shadow
     private Entity entity;
     @Shadow
-    private float xRot;
+    private boolean isPanoramicMode;
     @Shadow
-    private float yRot;
+    private int matrixPropertiesDirty;
+    @Shadow
+    @Final
+    private Quaternionf rotation;
+    @Shadow
+    @Final
+    private Vector3f forwards;
+    @Shadow
+    @Final
+    private Vector3f up;
+    @Shadow
+    @Final
+    private Vector3f left;
 
     @Shadow
     protected abstract void setPosition(Vec3 position);
@@ -40,15 +54,27 @@ public abstract class CameraMixin {
         throw new AssertionError();
     }
 
+    /** The game asks for the angle of view before anything else. */
+    @ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
+    private float stellar_industries$fov(float fov, float partial) {
+        if (isPanoramicMode) {
+            return fov;
+        }
+        ShipCamera.prepare(entity, partial, fov);
+        return ShipCamera.shot() == null ? fov : (float) ShipCamera.shot().fov();
+    }
+
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void stellar_industries$ship(float partial, CallbackInfo ci) {
-        ShipCamera.View view = ShipCamera.view(entity, partial, detached);
-        if (view != null) {
-            setRotation(yRot + view.yaw(), xRot + view.pitch());
-            setPosition(view.at());
-            if (detached) {
-                move(-(view.blocked() ? getMaxZoom(ShipCamera.DISTANCE) : ShipCamera.DISTANCE), 0, 0);
-            }
+        ShipCamera.Shot shot = ShipCamera.shot();
+        if (shot != null) {
+            setRotation(shot.yaw(), shot.pitch());
+            rotation.set(shot.turn());
+            rotation.transform(forwards.set(0, 0, -1));
+            rotation.transform(up.set(0, 1, 0));
+            rotation.transform(left.set(-1, 0, 0));
+            matrixPropertiesDirty |= 3;
+            setPosition(shot.at());
             return;
         }
         DeathScene.View scene = entity == Minecraft.getInstance().player ? DeathScene.view(partial) : null;

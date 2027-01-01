@@ -166,7 +166,6 @@ public final class ClientTests implements FabricClientGameTest {
                 StellarIndustries.LOGGER.info("SERVER home alive with {} seconds of oxygen left", Gear.of(p).oxygen());
             });
             check(world.getServer().computeOnServer(server -> Flights.of(server).hasFlown(server.getPlayerList().getPlayers().getFirst().getUUID(), dev.stellarindustries.core.flight.Stop.MOON)), "the trip was forgotten");
-            station(world);
             context.getInput().holdKeyFor(o -> o.keyShift, 5);
             context.waitFor(c -> !c.player.isPassenger(), 60);
             context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
@@ -270,95 +269,14 @@ public final class ClientTests implements FabricClientGameTest {
         throw new AssertionError("no rocket");
     }
 
-    /** Launches if the ship still stands, and follows it until the given phase has begun. */
-    /** With a folded station on board to the orbit of Earth, out into the open, in through the airlock, and home again. */
-    private void station(TestSingleplayerContext world) {
-        world.getServer().runOnServer(server -> {
-            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-            ((RocketEntity) p.getVehicle()).refuel(RocketEntity.TANK);
-        });
-        while (!context.computeOnClient(c -> ClientFlight.get().path().to() == Stop.EARTH_STATION)) {
-            context.getInput().holdKeyFor(o -> o.keyRight, 2);
-            context.waitTicks(6);
-        }
-        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
-        context.waitTicks(10);
-        picture("station_needs_kit");
-        check(context.computeOnClient(c -> ClientFlight.get().needsKit()), "no kit, and nobody says so");
-        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().add(new ItemStack(SIItems.STATION_KIT)));
-        context.waitTicks(25);
-        shot = -1;
-        kind = "station_";
-        fly(FlightPhase.ARRIVAL, true);
-        context.waitFor(c -> ClientFlight.get() == null || ClientFlight.get().phase() == FlightPhase.BOARDING, 200);
-        context.waitTicks(20);
-        picture("station_docked");
-        world.getServer().runOnServer(server -> {
-            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-            check(p.getInventory().countItem(SIItems.STATION_KIT) == 0, "the kit is still there");
-            check(Places.stop(p.level().dimension(), p.getZ()) == Stop.EARTH_STATION, "not at the station but at " + p.position());
-        });
-        context.getInput().holdKeyFor(o -> o.keyShift, 5);
-        context.waitFor(c -> !c.player.isPassenger(), 60);
-        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
-        BlockPos dock = world.getServer().computeOnServer(server -> {
-            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-            int[] at = Stations.near(p.getX(), dev.stellarindustries.core.flight.Body.EARTH);
-            BlockPos d = new BlockPos(at[0], 64, at[1]);
-            p.teleportTo(d.getX() + 14.5, d.getY() + 7, d.getZ() + 9.5);
-            return d;
-        });
-        context.getInput().lookAt(135, 22);
-        context.waitTicks(30);
-        picture("station_outside");
-        double y = context.computeOnClient(c -> c.player.getY());
-        context.waitTicks(30);
-        check(Math.abs(context.computeOnClient(c -> c.player.getY()) - y) < 0.3, "somebody falls where nothing falls");
-        context.getInput().holdKeyFor(o -> o.keyUp, 20);
-        context.waitTicks(20);
-        context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        context.waitTicks(4);
-        picture("station_floats");
-        context.runOnClient(c -> c.options.setCameraType(CameraType.FIRST_PERSON));
-        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().teleportTo(dock.getX() + 0.5, dock.getY() + 0.5, dock.getZ() - 2.5));
-        context.getInput().lookAt(180, 0);
-        context.waitTicks(30);
-        picture("station_door");
-        context.getInput().holdKeyFor(o -> o.keyUp, 40);
-        context.waitTicks(60);
-        picture("station_inside");
-        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().teleportTo(dock.getX() + 0.5, dock.getY() + 1, dock.getZ() - 9.5));
-        context.waitTicks(100);
-        context.getInput().lookAt(180, 60);
-        context.waitTicks(5);
-        picture("station_window");
-        check(world.getServer().computeOnServer(server -> Air.of(server.getPlayerList().getPlayers().getFirst().level()).filled(dock.offset(0, 1, -10))), "no air in the new station");
-        world.getServer().runOnServer(server -> {
-            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-            List<String> log = Journal.of(p).done();
-            check(log.contains("stellar_industries:first_home/docked") && log.contains("stellar_industries:first_home/inside"), "the log does not know the station: " + log);
-            RocketEntity rocket = p.level().getEntitiesOfClass(RocketEntity.class, p.getBoundingBox().inflate(40)).getFirst();
-            rocket.setPace(2);
-            board(p);
-        });
-        context.waitFor(c -> ClientFlight.get() != null && c.player.getVehicle() instanceof RocketEntity);
-        context.waitTicks(20);
-        shot = -1;
-        kind = "from_station_";
-        fly(FlightPhase.ARRIVAL, true);
-        context.waitFor(c -> ClientFlight.get() == null || ClientFlight.get().phase() == FlightPhase.BOARDING, 200);
-        check(context.computeOnClient(c -> c.level.dimension().equals(Level.OVERWORLD)), "not home from the station");
-        kind = null;
-    }
-
     private String kind;
 
+    /** Launches if the ship still stands, and follows it until the given phase has begun. */
     private void fly(FlightPhase until, boolean launch) {
         if (launch) {
             context.getInput().holdKeyFor(o -> o.keyJump, ClientFlight.HOLD + 4);
         }
         context.runOnClient(c -> c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-        context.getInput().lookAt(-45, 12);
         FlightPhase phase = null;
         Object level = null;
         slowest = 0;
@@ -396,35 +314,35 @@ public final class ClientTests implements FabricClientGameTest {
         throw new AssertionError("the flight never ended");
     }
 
+    /** Two pictures of each scene, one on the way home. */
     private void pictures(Seen s) {
-        double t = s.ticks / (double) s.length;
-        int part = (int) (t * 4);
-        int id = s.phase.ordinal() * 10 + part + (s.brief ? 100 : 0);
-        if (id != shot && (s.phase.flying() || s.phase == FlightPhase.IGNITION)) {
+        if (s.phase == FlightPhase.BOARDING) {
+            return;
+        }
+        var script = s.out ? dev.stellarindustries.core.flight.FlightScript.OUT : dev.stellarindustries.core.flight.FlightScript.BACK;
+        var scene = script.scene(s.second);
+        double t = (s.second - scene.start()) / (scene.end() - scene.start());
+        int n = script.scenes().indexOf(scene), part = t < 0.25 ? 0 : t < (s.brief ? 2 : 0.7) ? 1 : 2, id = n * 10 + part + (s.brief ? 1000 : 0);
+        if (id != shot && part > 0) {
             shot = id;
-            if (s.brief && s.phase == FlightPhase.CRUISE) {
-                context.runOnClient(c -> RouteMap.show(part == 1 || part == 2));
+            if (s.brief) {
+                context.runOnClient(c -> RouteMap.show(n == 5));
             }
-            if (s.brief && part % 2 == 1) {
-                return;
-            }
-            boolean down = s.phase == FlightPhase.ASCENT || s.phase == FlightPhase.LANDING || s.phase == FlightPhase.APPROACH;
-            context.getInput().lookAt(-45 + 20 * part, down ? 35 : s.phase == FlightPhase.CRUISE && part == 0 ? 40 : s.phase == FlightPhase.CRUISE ? 0 : 10);
-            context.waitTicks(2);
-            picture((kind != null ? kind : s.brief ? "back_" : "out_") + s.phase.id() + "_" + part);
+            context.waitTicks(1);
+            picture((kind != null ? kind : s.out ? "out_" : "back_") + (n < 10 ? "0" : "") + n + "_" + scene.id() + (part == 2 ? "_b" : ""));
         }
     }
 
-    private record Seen(FlightPhase phase, int ticks, int length, boolean brief, Object level, String screen) {
+    private record Seen(FlightPhase phase, int ticks, int length, boolean brief, Object level, String screen, double second, boolean out) {
     }
 
     private static Seen look(Minecraft c) {
         ClientFlight f = ClientFlight.get();
         if (f == null) {
-            return new Seen(null, 0, 1, false, c.level, null);
+            return new Seen(null, 0, 1, false, c.level, null, 0, true);
         }
         int length = f.path().times().of(f.phase());
-        return new Seen(f.phase(), (int) f.ticks(0), length, f.path().times().ascent() < 300, c.level, c.gui.screen() == null ? null : c.gui.screen().getClass().getSimpleName());
+        return new Seen(f.phase(), (int) f.ticks(0), length, f.path().times().pace() == 2, c.level, c.gui.screen() == null ? null : c.gui.screen().getClass().getSimpleName(), f.now(0).t(), f.path().script().out);
     }
 
     private void picture(String name) {

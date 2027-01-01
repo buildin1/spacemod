@@ -47,6 +47,6 @@ public final class FlightClock {
 
     /** The end of the flight has been reached. */
     public boolean over(FlightTimes times) {
-        return phase == FlightPhase.ARRIVAL && ticks >= times.arrival();
+        return phase == FlightPhase.ARRIVAL && ticks >= times.of(FlightPhase.ARRIVAL);
     }
 }

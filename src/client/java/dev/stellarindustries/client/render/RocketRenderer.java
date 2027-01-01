@@ -2,13 +2,19 @@ package dev.stellarindustries.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.ShipCamera;
 import dev.stellarindustries.client.flight.ShipMotion;
+import dev.stellarindustries.core.flight.Film;
+import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.core.flight.Light;
 import dev.stellarindustries.core.math.Ease;
+import dev.stellarindustries.core.math.Vec;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.world.Places;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -22,15 +28,19 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws rockets. The one the player sits in is drawn straight from {@link ClientFlight}, because its entity is gone for a moment
- * whenever the ship passes from one world to the next.
+ * whenever the ship passes from one world to the next. All of them follow the same script.
  */
 public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRenderer.State> {
     public static final class State extends EntityRenderState {
-        double legs, squat, thrust, air, time, height, built;
+        double time, built;
         boolean own;
         float partial;
         ShipMotion motion;
         int groundLight;
+        Film.Frame frame;
+        Light by;
+        /** From where the game thinks the ship is to its middle, and to the ground below it. */
+        Vec3 middle, ground;
     }
 
     public RocketRenderer(EntityRendererProvider.Context context) {
@@ -53,48 +63,49 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
         super.extractRenderState(rocket, state, partial);
         ClientFlight flight = ClientFlight.get();
         state.own = flight != null && flight.ship() == rocket.getId() && rocket.hasPassenger(Minecraft.getInstance().player);
+        if (state.own) {
+            return;
+        }
         FlightPhase phase = rocket.phase();
-        double t = Math.min(1, (rocket.clock().ticks() + partial) / rocket.times().of(phase));
-        double height = state.y - rocket.base().y;
-        state.legs = phase == FlightPhase.ASCENT ? 1 - Ease.smoother(Ease.ramp(0.12, 0.32, t)) : phase == FlightPhase.LANDING ? Ease.smoother(Ease.ramp(0.45, 0.68, t)) : phase == FlightPhase.APPROACH ? 0 : 1;
-        state.thrust = switch (phase) {
-            case IGNITION -> 0.85 * Ease.smooth(Ease.ramp(0.45, 1, t));
-            case ASCENT -> 1;
-            case LANDING -> 0.25 + 0.55 * Ease.smooth(Ease.ramp(0.3, 0.6, t));
-            default -> 0;
-        };
-        state.squat = 0;
+        FlightPath path = rocket.path();
+        double t = path.second(phase, phase == FlightPhase.BOARDING ? 0 : Math.min(rocket.clock().ticks() + partial, path.times().of(phase)));
+        Film.Frame f = new Film.Frame(path.script(), t);
+        ClientLevel level = Minecraft.getInstance().level;
+        double site = f.now.nearEarth ? f.script.earthSite : f.script.moonSite;
+        Vec3 at = new Vec3(state.x, state.y, state.z);
+        state.frame = f;
         state.time = state.ageInTicks;
-        state.air = air(rocket.level(), height);
-        state.lightCoords = light(rocket.level(), rocket.base(), height);
-        state.groundLight = light(rocket.level(), rocket.base(), 0);
-        state.height = height;
+        state.by = new Light(f, site - Math.toRadians(ClientFlight.sunIn(level)), f.now.height + 5, state.time / 20);
+        state.middle = ClientFlight.drawn(f, rocket.base()).subtract(at);
+        state.ground = rocket.base().subtract(at);
+        state.groundLight = light(level, rocket.base());
         state.built = rocket.built();
         state.partial = partial;
         state.motion = ShipMotion.of(rocket);
     }
 
-    static double air(Level level, double height) {
-        return level.dimension().equals(Level.OVERWORLD) ? 1 - Ease.ramp(100, 800, height) : 0;
-    }
-
-    /** Light at the pad while the ship is near it, full daylight up in the sky. */
-    static int light(Level level, Vec3 base, double height) {
-        if (level.dimension().equals(Places.SPACE) || height > 1e5) {
+    /** Light at the pad. */
+    static int light(Level level, Vec3 base) {
+        if (level.dimension().equals(Places.SPACE)) {
             return LightCoordsUtil.pack(9, 15);
         }
         BlockPos p = BlockPos.containing(base.x + 1.6, base.y + 2, base.z);
-        double up = Ease.smooth(Ease.ramp(20, 160, height));
-        return LightCoordsUtil.pack((int) Math.round(Ease.lerp(level.getBrightness(LightLayer.BLOCK, p), 9, up)), (int) Math.round(Ease.lerp(level.getBrightness(LightLayer.SKY, p), 15, up)));
+        return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, p), level.getBrightness(LightLayer.SKY, p));
     }
 
     @Override
     public void submit(State state, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
-        if (!state.own) {
-            ShipModel.submit(stack, out, state.legs, state.squat, state.thrust, state.air, state.time, state.lightCoords, state.motion, state.partial, state.built);
+        if (!state.own && state.frame != null) {
             stack.pushPose();
-            stack.translate(0, -state.height, 0);
-            ShipModel.submitGantry(stack, out, state.groundLight, state.motion, state.partial);
+            stack.translate(state.middle);
+            ShipModel.submit(stack, out, state.frame, state.by, state.time, state.groundLight, state.motion, state.partial, state.built, 1);
+            stack.popPose();
+            if (state.built >= 1) {
+                Effects.submit(out, state.frame, state.by, new Vec3(state.x, state.y, state.z).add(state.middle).subtract(camera.pos), 0);
+            }
+            stack.pushPose();
+            stack.translate(state.ground);
+            ShipModel.submitGantry(stack, out, state.frame, state.by, state.groundLight, state.motion, state.partial);
             stack.popPose();
         }
         super.submit(state, stack, out, camera);
@@ -104,30 +115,36 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity, RocketRen
     public static void submitOwn(LevelSubmitContext context) {
         Minecraft game = Minecraft.getInstance();
         ClientFlight flight = ClientFlight.get();
-        if (flight == null || flight.path() == null || game.level == null || !(flight.phase().flying() || game.player.getVehicle() instanceof RocketEntity)) {
+        ShipCamera.Shot shot = ShipCamera.shot();
+        if (flight == null || flight.path() == null || game.level == null || shot == null) {
             return;
         }
-        float partial = game.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = game.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         CameraRenderState camera = context.levelState().cameraRenderState;
-        Vec3 at = flight.position(partial).subtract(camera.pos);
-        double height = flight.height(partial);
-        int light = light(game.level, flight.base(), flight.placed() ? height : 1e6);
+        SubmitNodeCollector out = context.submitNodeCollector();
+        ClientFlight.Now now = flight.now(partial);
+        Film.Frame f = now.frame();
+        Vec3 at = now.middle().subtract(camera.pos);
+        int light = light(game.level, flight.placed() ? flight.base() : now.middle());
         PoseStack stack = context.poseStack();
         stack.pushPose();
         stack.translate(at.x, at.y, at.z);
-        if (camera.isFirstPerson) {
-            stack.translate(0, ShipModel.EYE, 0);
-            ShipModel.submitCabin(stack, context.submitNodeCollector(), light, flight.motion(), partial);
-        } else {
-            ShipModel.submit(stack, context.submitNodeCollector(), flight.legs(partial), flight.squat(partial), flight.thrust(partial), height > 1e5 ? 0 : air(game.level, height), flight.age() + partial, light, flight.motion(), partial, 1);
+        if (shot.inside() > 0) {
+            ShipModel.submitCabin(stack, out, f, now.light(), light, flight.motion(), partial);
+        }
+        if (shot.inside() < 1) {
+            ShipModel.submit(stack, out, f, now.light(), flight.age() + partial, light, flight.motion(), partial, 1, 1 - shot.inside());
         }
         stack.popPose();
-        if (flight.placed() && height < 400) {
-            Vec3 ground = flight.base().subtract(camera.pos);
+        Effects.submit(out, f, now.light(), at, shot.inside());
+        if (flight.placed() && flight.height(partial) < 400) {
+            Vec ground = now.ground();
             stack.pushPose();
-            stack.translate(ground.x, ground.y, ground.z);
-            ShipModel.submitGantry(stack, context.submitNodeCollector(), light(game.level, flight.base(), 0), flight.motion(), partial);
+            stack.translate(at.x + ground.x(), at.y + ground.y(), at.z + ground.z());
+            ShipModel.submitGantry(stack, out, f, now.light(), light, flight.motion(), partial);
             stack.popPose();
         }
+        Clouds.submit(out, now, camera.pos);
     }
+
 }

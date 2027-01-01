@@ -82,6 +82,8 @@ public final class RocketEntity extends Entity {
     private float fuel = 1;
     private int rate = 1;
     private int waited;
+    /** The ground at the landing place is there, and everybody on board can see it. */
+    private boolean landingReady;
     private double baseX, baseY, baseZ;
     /** Where the ship last stood on each body, so that it comes back to the same pad. */
     private @Nullable BlockPos padEarth, padMoon;
@@ -167,6 +169,12 @@ public final class RocketEntity extends Entity {
         path = null;
     }
 
+    /** Puts it where it is at this moment of the flight. */
+    private void place() {
+        FlightPath path = path();
+        setPos(baseX + path.beside(clock.phase(), clock.ticks()), baseY + path.climb(clock.phase(), clock.ticks()), baseZ);
+    }
+
     private double cost() {
         return from().costTo(to());
     }
@@ -177,7 +185,7 @@ public final class RocketEntity extends Entity {
     public FlightPath path() {
         int key = entityData.get(ROUTE) << 4 | entityData.get(PACE);
         if (path == null || pathOf != key) {
-            path = new FlightPath(from(), to(), FlightTimes.pace(entityData.get(PACE)));
+            path = new FlightPath(from(), to(), entityData.get(PACE));
             pathOf = key;
         }
         return path;
@@ -218,8 +226,8 @@ public final class RocketEntity extends Entity {
         route(elsewhere(here), here);
         setPace(1);
         fuel = (float) Math.min(1, spec.burn(cost(), 0) * 1.1);
-        begin(FlightPhase.LANDING, 0);
-        setPos(baseX, baseY + path().climb(clock.phase(), 0), baseZ);
+        begin(FlightPhase.LANDING, times().ticksAt(FlightPhase.LANDING, path().script().out ? 132.5 : 101.5));
+        place();
     }
 
     public boolean isRescue() {
@@ -274,17 +282,19 @@ public final class RocketEntity extends Entity {
             }
             case FlightPayloads.Act.NEXT_STOP, FlightPayloads.Act.LAST_STOP -> {
                 if (clock.phase() == FlightPhase.BOARDING) {
-                    int step = what == FlightPayloads.Act.NEXT_STOP ? 1 : -1;
-                    Stop next = Stop.byNumber(to().number() + step);
-                    route(from(), next == from() ? Stop.byNumber(next.number() + step) : next);
+                    int n = Stop.OFFERED.size(), step = what == FlightPayloads.Act.NEXT_STOP ? 1 : n - 1, at = Stop.OFFERED.indexOf(to());
+                    do {
+                        at = (at + step) % n;
+                    } while (Stop.OFFERED.get(at).body() == from().body());
+                    route(from(), Stop.OFFERED.get(at));
                     tell();
                 }
             }
             case FlightPayloads.Act.SEES_GROUND -> seesGround.add(who.getUUID());
             case FlightPayloads.Act.HURRY, FlightPayloads.Act.NO_HURRY -> {
-                boolean hurry = what == FlightPayloads.Act.HURRY && clock.phase() == FlightPhase.CRUISE;
+                boolean hurry = what == FlightPayloads.Act.HURRY && clock.phase() == FlightPhase.CRUISE && times().mayHurry(path().second(clock.phase(), clock.ticks()));
                 if (hurry != rate > 1) {
-                    rate = hurry ? 5 : 1;
+                    rate = hurry ? 4 : 1;
                     tell();
                 }
             }
@@ -352,7 +362,16 @@ public final class RocketEntity extends Entity {
         }
         boolean ready = true;
         if (clock.phase().ordinal() >= FlightPhase.ASCENT.ordinal() && clock.phase().ordinal() < FlightPhase.LANDING.ordinal()) {
-            ready = prepareLanding(level);
+            boolean ground = prepareLanding(level);
+            if (ground != landingReady) {
+                landingReady = ground;
+                tell();
+            }
+            ready = ground && (clock.phase() != FlightPhase.APPROACH || waited % times().round() == 0);
+            if (rate > 1 && !times().mayHurry(path().second(clock.phase(), clock.ticks()))) {
+                rate = 1;
+                tell();
+            }
         }
         for (int i = 0; i < rate; i++) {
             if (clock.tick(times(), ready)) {
@@ -365,7 +384,7 @@ public final class RocketEntity extends Entity {
         if (clock.ticks() >= times().of(clock.phase())) {
             waited++;
         }
-        setPos(baseX, baseY + path().climb(clock.phase(), clock.ticks()), baseZ);
+        place();
         if (clock.over(times())) {
             arrive();
         } else if (tickCount % 20 == 0) {
@@ -392,7 +411,7 @@ public final class RocketEntity extends Entity {
                 space.getChunkSource().addTicketWithRadius(Flights.LANDING_TICKET, new ChunkPos(Mth.floor(slot.x) >> 4, Mth.floor(slot.z) >> 4), 3);
             }
         }
-        if (phase != FlightPhase.CRUISE && phase != FlightPhase.APPROACH) {
+        if (phase != FlightPhase.APPROACH) { // in orbit around the other body there is time to wait
             return true;
         }
         for (int x = -LANDING_CHUNKS; x <= LANDING_CHUNKS; x++) {
@@ -509,7 +528,7 @@ public final class RocketEntity extends Entity {
 
     private boolean moveTo(ServerLevel to, double x, double y, double z) {
         setBase(x, y, z);
-        Vec3 at = new Vec3(x, y + path().climb(clock.phase(), clock.ticks()), z);
+        Vec3 at = new Vec3(x + path().beside(clock.phase(), clock.ticks()), y + path().climb(clock.phase(), clock.ticks()), z);
         Entity moved = teleport(new TeleportTransition(to, at, Vec3.ZERO, 0, 0, Relative.ROTATION, TeleportTransition.DO_NOTHING));
         if (moved instanceof RocketEntity ship) {
             ship.tell();
@@ -555,8 +574,11 @@ public final class RocketEntity extends Entity {
             return;
         }
         FlightPath path = path();
+        if (clock.phase().ordinal() < FlightPhase.APPROACH.ordinal() && clock.phase() != FlightPhase.BOARDING && level() instanceof ServerLevel here && destination(here) instanceof ServerLevel there) {
+            arrivalSun = there.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE); // it moves on while one flies
+        }
         ServerPlayNetworking.send(p, new FlightPayloads.State(getId(), path.from().id(), path.to().id(), clock.phase().ordinal(), clock.ticks(), rate,
-                entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited > 5, to().station() && lacksKit(p)));
+                entityData.get(PACE), baseX, baseY, baseZ, fuel, check().ordinal(), arrivalSun, waited, landingReady, to().station() && lacksKit(p)));
     }
 
     public boolean isCrew(UUID player) {
@@ -674,7 +696,7 @@ public final class RocketEntity extends Entity {
             case DESTINATION -> path.to();
         };
         if (right) {
-            setPos(baseX, baseY + path.climb(phase, now.ticks()), baseZ);
+            setPos(baseX + path.beside(phase, now.ticks()), baseY + path.climb(phase, now.ticks()), baseZ);
         }
     }
 

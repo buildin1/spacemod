@@ -97,3 +97,6 @@ CHAPTERS = [
          ("回家吧。很久以来，你是第一个回来的。", "回程也要燃料。没有的话，就用求救信标。")),
     ]),
 ]
+
+# Not in the game for now, see content.py
+CHAPTERS = [c for c in CHAPTERS if c[0] != "first_home"]

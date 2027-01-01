@@ -40,10 +40,11 @@ public final class FlightPayloads {
      * @param verdict  ordinal of the answer of the check before launch
      * @param sun      where the Sun will stand on arrival, in degrees
      * @param needsKit there is no station yet, and nothing on board to make one of
-     * @param waiting  the landing place is not ready yet, so the ship is circling
+     * @param waited   ticks that the ship has circled because the landing place was not ready
+     * @param ready    the landing place is ready
      */
     public record State(int ship, String origin, String destination, int phase, int ticks, int rate, int pace, double x, double y, double z,
-                        float fuel, int verdict, float sun, boolean waiting, boolean needsKit) implements CustomPacketPayload {
+                        float fuel, int verdict, float sun, int waited, boolean ready, boolean needsKit) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(StellarIndustries.id("flight_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of(State::write, State::read);
 
@@ -61,13 +62,14 @@ public final class FlightPayloads {
             b.writeFloat(s.fuel);
             b.writeByte(s.verdict);
             b.writeFloat(s.sun);
-            b.writeBoolean(s.waiting);
+            b.writeVarInt(s.waited);
+            b.writeBoolean(s.ready);
             b.writeBoolean(s.needsKit);
         }
 
         private static State read(RegistryFriendlyByteBuf b) {
             return new State(b.readVarInt(), b.readUtf(64), b.readUtf(64), b.readByte(), b.readVarInt(), b.readByte(), b.readByte(),
-                    b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readByte(), b.readFloat(), b.readBoolean(), b.readBoolean());
+                    b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readByte(), b.readFloat(), b.readVarInt(), b.readBoolean(), b.readBoolean());
         }
 
         @Override

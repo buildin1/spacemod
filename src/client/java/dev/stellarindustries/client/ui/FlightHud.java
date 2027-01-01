@@ -4,9 +4,12 @@ import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.Cues;
 import dev.stellarindustries.client.flight.Checklist;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.ShipCamera;
+import dev.stellarindustries.client.render.Clouds;
 import dev.stellarindustries.core.anim.Playhead;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.RocketSpec;
 import dev.stellarindustries.core.math.Ease;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -43,6 +46,12 @@ public final class FlightHud implements HudElement {
         }
         strip.advance(delta.getRealtimeDeltaTicks(), cue -> Cues.play(cue, game.player));
         float partial = delta.getGameTimeDeltaPartialTick(false);
+        double white = ShipCamera.shot() != null && flight.phase().flying() ? Clouds.veil(flight.now(partial), ShipCamera.shot().at()) : 0;
+        if (white > 0.005) { // in the middle of a cloud
+            double[] edge = flight.now(partial).light().skyEdge;
+            int c = (int) Math.round(255 * (0.45 * edge[0] + 0.55 * flight.now(partial).light().day)) << 16 | (int) Math.round(255 * (0.45 * edge[1] + 0.55 * flight.now(partial).light().day)) << 8 | (int) Math.round(255 * (0.45 * edge[2] + 0.55 * flight.now(partial).light().day));
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), Pixels.alpha(c, white));
+        }
         if (RouteMap.covers()) {
             RouteMap.draw(g, flight, partial);
         }
@@ -75,23 +84,24 @@ public final class FlightHud implements HudElement {
         int a = left + 12, b = right - 12, at = (int) Math.round(a + (b - a) * progress);
         g.fill(a, line, b, line + 1, Pixels.alpha(QUIET, 0.4 * in));
         g.fill(a, line, at, line + 1, Pixels.alpha(EDGE, 0.95 * in));
-        double sum = 0, all = 0;
-        for (int i = FlightPhase.IGNITION.ordinal(); i <= FlightPhase.LANDING.ordinal(); i++) {
-            all += path.times().of(FlightPhase.values()[i]);
-        }
-        for (int i = FlightPhase.IGNITION.ordinal(); i < FlightPhase.LANDING.ordinal(); i++) { // a notch where a phase ends
-            sum += path.times().of(FlightPhase.values()[i]);
-            int nx = (int) Math.round(a + (b - a) * sum / all);
-            g.fill(nx, line - 2, nx + 1, line + 3, Pixels.alpha(nx <= at ? EDGE : QUIET, 0.7 * in));
+        double length = path.script().length;
+        for (FlightScript.Scene scene : path.script().scenes()) { // a notch where a scene ends
+            int nx = (int) Math.round(a + (b - a) * path.progress(scene.end()));
+            if (scene.end() < length && nx < b) {
+                g.fill(nx, line - 2, nx + 1, line + 3, Pixels.alpha(nx <= at ? EDGE : QUIET, 0.7 * in));
+            }
         }
         Pixels.ship(g, at, line, 0, 1, flight.thrust(partial), in);
 
         int row = y + 25;
-        Component name = Component.translatable(KEY + "phase." + phase.id());
-        g.text(font, phase == FlightPhase.LANDING && path.to().station() ? Component.translatable(KEY + "phase.docking") : name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
-        boolean far = phase.where() == FlightPhase.Where.SPACE || phase == FlightPhase.APPROACH, near = path.docking(phase) && phase != FlightPhase.APPROACH;
-        double number = far ? path.remaining(phase, n) : near ? path.climb(phase, n) : FlightPath.kilometres(path.climb(phase, n)) * 1000;
-        Component before = Component.translatable(KEY + (far ? "left" : near ? "distance" : "height")), unit = Component.translatable(KEY + (far ? "km" : "m"), "");
+        FlightScript.Moment m = flight.now(partial).moment();
+        boolean under = phase != FlightPhase.BOARDING;
+        Component name = Component.translatable(under ? KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id() : KEY + "phase.boarding");
+        g.text(font, name, x + 8, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in), false);
+        // near a body its height counts, and on the long way between them how far it still is
+        boolean far = m.height > 3e6, high = m.height >= 10000;
+        double number = far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
+        Component before = Component.translatable(KEY + (far ? "left" : "height")), unit = Component.translatable(KEY + (high ? "km" : "m"), "");
         int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + (w - all3) / 2;
         g.text(font, before, mx, row, Pixels.alpha(QUIET, in), false);
         Pixels.rolling(g, font, number, mx + font.width(before) + 4, row, TEXT, in);
@@ -168,7 +178,7 @@ public final class FlightHud implements HudElement {
                 }
             }
             case IGNITION -> {
-                double left = (flight.path().times().ignition() - n) / 20, part = left - Math.floor(left);
+                double left = (flight.path().times().of(FlightPhase.IGNITION) - n) / 20, part = left - Math.floor(left);
                 int number = (int) Math.floor(left) + 1;
                 large(g, game.font, Component.literal(String.valueOf(number)), cx, g.guiHeight() / 2 - 40, 4 + 1.6 * Math.pow(part, 6), WARM, Math.min(1, 1.6 * (part + 0.15)));
                 hint(g, game.font, Component.translatable(KEY + "hint.abort", game.options.keyShift.getTranslatedKeyMessage()), cx, low, QUIET, 1);
@@ -177,8 +187,8 @@ public final class FlightHud implements HudElement {
             case CRUISE -> {
                 if (flight.rate() > 1) {
                     hint(g, game.font, Component.literal("▶▶ ×" + flight.rate()), cx, low, WARM, 1);
-                } else {
-                    double fade = 1 - Ease.ramp(120, 160, n);
+                } else if (flight.mayHurry()) {
+                    double t = flight.now(partial).t(), fade = flight.path().script().out ? 1 - Ease.ramp(66, 68, t) : 1 - Ease.ramp(48, 50, t);
                     hint(g, game.font, Component.translatable(KEY + "hint.hurry", game.options.keyJump.getTranslatedKeyMessage()), cx, low, QUIET, fade);
                 }
             }
@@ -190,7 +200,7 @@ public final class FlightHud implements HudElement {
                 }
             }
             case ARRIVAL -> {
-                double t = n / flight.path().times().arrival();
+                double t = n / flight.path().times().of(FlightPhase.ARRIVAL);
                 large(g, game.font, Component.translatable(KEY + "landed", Component.translatable(KEY + flight.path().destination().id())), cx, g.guiHeight() / 2 - 46, 2.2 + 0.25 * (1 - Ease.smooth(Ease.ramp(0, 0.4, t))), TEXT, Ease.ramp(0, 0.25, t));
             }
             default -> {

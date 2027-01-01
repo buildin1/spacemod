@@ -1,7 +1,7 @@
 name: test
 # Every push outside main is only tested. Nothing here ever touches main.
 # Tags in the commit message: [client] also drives a real client on both graphics backends and keeps pictures,
-# [machines] does the same but skips the flight, [api] prints game sources for the developer, [release] publishes a pre-release if every test passed.
+# [machines] does the same but skips the flight, [release] publishes a pre-release if every test passed.
 on:
   push:
     branches-ignore: [main]
@@ -70,17 +70,3 @@ jobs:
           awk -v v="## $version" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
           test -s notes.md
           gh release create "v$version" dist/*.jar --prerelease --target "$GITHUB_SHA" --title "Stellar Industries $version" --notes-file notes.md
-
-  api:
-    if: contains(github.event.head_commit.message, '[api]') || contains(github.event.head_commit.message, '[libs]')
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: '25' }
-      - uses: gradle/actions/setup-gradle@v6
-      - if: contains(github.event.head_commit.message, '[api]')
-        run: bash tools/ci/sources.sh
-      - if: contains(github.event.head_commit.message, '[libs]')
-        run: bash tools/ci/libs.sh

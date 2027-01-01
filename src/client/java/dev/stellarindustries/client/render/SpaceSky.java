@@ -13,9 +13,13 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.flight.ShipCamera;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.core.flight.Body;
-import dev.stellarindustries.core.flight.FlightPath;
+import dev.stellarindustries.core.flight.Film;
+import dev.stellarindustries.core.flight.FlightScript;
+import dev.stellarindustries.core.flight.Light;
+import dev.stellarindustries.core.flight.Sky;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.core.math.Vec;
@@ -28,9 +32,13 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
@@ -39,31 +47,30 @@ import org.jspecify.annotations.Nullable;
  * so the same code and the same shader run on Vulkan and on OpenGL.
  */
 public final class SpaceSky {
-    private static final BindGroupLayout LAYOUT = BindGroupLayout.builder().withUniform("SpaceSky", UniformType.UNIFORM_BUFFER).build();
+    private static final BindGroupLayout LAYOUT = BindGroupLayout.builder().withUniform("SpaceSky", UniformType.UNIFORM_BUFFER)
+            .withUniform("EarthMap", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("MoonMap", UniformType.COMBINED_IMAGE_SAMPLER).build();
+    private static final Identifier EARTH_MAP = StellarIndustries.id("textures/environment/earth_map.png"), MOON_MAP = StellarIndustries.id("textures/environment/moon_map.png");
     private static final RenderPipeline FULL = pipeline("space_sky", false);
     private static final RenderPipeline LITE = pipeline("space_sky_lite", true);
-    private static final int VECTORS = 11;
-    private static final float SUN_SIZE = 0.05f;
-    /** Blocks above the ground between which clouds or dust close over the ground, and open again below the ship. */
-    private static final double CLOSED = 440, OPEN = 760;
-
-    /** Which side of a body lies under the pad: on Earth a coast, on the Moon the edge of a dark sea. */
-    private static final Quaternionf EARTH_FACE = new Quaternionf(0.2f, -0.19f, -0.76f, -0.59f).normalize(), MOON_FACE = new Quaternionf(0.78f, 0, 0.1f, 0.62f).normalize();
+    /** Blocks above the ground over which the real ground is not drawn any more: on Earth in the clouds, on the Moon where it is small. */
+    private static final double CLOUDS = Clouds.DECK, DUST = 700;
+    /** The Moon's dust as the game shows it in the middle of the day, and the same for fields and woods until one has seen where the pad stands. */
+    private static final double[] MOON_GROUND = {0.54, 0.54, 0.533};
 
     private static @Nullable MappableRingBuffer buffer;
     private static boolean lite;
     private static boolean rehearsing;
     private static int rehearsals;
-    private static final Vector4f[] values = new Vector4f[VECTORS];
+    private static final Sky sky = new Sky();
     private static float opacity;
     private static double seenHeight;
     private static int frames;
-
-    static {
-        for (int i = 0; i < VECTORS; i++) {
-            values[i] = new Vector4f();
-        }
-    }
+    /** Where the last ship of this player stood on the Moon. The grid on the far ground begins there. */
+    private static Vec3 moonSite = Vec3.ZERO;
+    private static final double[] land = {.44, .575, .255, 1};
+    private static @Nullable Vec3 landOf;
+    /** The colours of the game's own sky when it was last seen. */
+    private static final double[] ownSky = {.47, .65, 1}, ownHaze = {.75, .85, 1};
 
     private SpaceSky() {
     }
@@ -87,7 +94,8 @@ public final class SpaceSky {
     static double height(ClientLevel level, Vec3 camera) {
         ClientFlight flight = ClientFlight.flying();
         if (flight != null) {
-            return flight.height(partial()) + (flight.placed() ? camera.y - flight.position(partial()).y : 0);
+            double h = flight.height(partial());
+            return h > 1e5 ? h : h + Film.Frame.MIDDLE + camera.y - flight.now(partial()).middle().y;
         }
         if (level.dimension().equals(Places.SPACE)) {
             return 1e6;
@@ -96,37 +104,42 @@ public final class SpaceSky {
     }
 
     private static float partial() {
-        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
     }
 
-    /** Above this height the ground is hidden, so nothing of it has to be drawn. Returns how far the camera has to see, or the given distance. */
+    private static boolean onMoon(ClientLevel level) {
+        return level.dimension().equals(Places.MOON);
+    }
+
+    /** Above a certain height the ground is hidden, so nothing of it has to be drawn. Returns how far the camera has to see, or the given distance. */
     public static float farPlane(float usual) {
         Minecraft game = Minecraft.getInstance();
         ClientFlight flight = ClientFlight.flying();
-        if (flight == null || game.level == null) {
+        if (flight == null || game.level == null || ShipCamera.shot() == null) {
             return usual;
         }
-        double h = flight.height(partial());
-        return h > CLOSED + 20 ? Math.min(usual, (float) CLOSED - 40) : usual;
+        double h = height(game.level, ShipCamera.shot().at());
+        return h > (onMoon(game.level) ? DUST : CLOUDS) ? Math.min(usual, 400) : usual;
     }
 
-    /** Clouds over Earth, dust over the Moon: up to where it closes, the ground sinks into the colour of the horizon. */
+    /** Up to the clouds over Earth, and up to where the real ground of the Moon is exchanged for its picture, the ground sinks into haze. */
     public static void fog(FogData fog, ClientLevel level, Vec3 camera) {
         double h = height(level, camera);
         if (h < 0) {
             return;
         }
-        if (h > 1e5) {
+        boolean moon = onMoon(level);
+        double gone = moon ? DUST : CLOUDS;
+        if (h > gone + 10) {
             fog.environmentalStart = 1e5f;
             fog.environmentalEnd = 2e5f;
-            fog.color.set(0, 0, 0, 1);
+            fog.skyEnd = fog.cloudEnd = 0;
             return;
         }
-        boolean moon = level.dimension().equals(Places.MOON);
+        double t = Ease.smooth(Ease.ramp(moon ? 420 : 300, gone - 30, h));
         float usual = Math.min(fog.renderDistanceEnd, 512);
-        double t = Ease.smooth(Ease.ramp(moon ? 60 : 20, CLOSED - 40, h));
-        fog.environmentalStart = (float) Ease.lerp(Math.min(fog.environmentalStart, moon ? 600 : usual), 60, t);
-        fog.environmentalEnd = (float) Ease.lerp(Math.min(fog.environmentalEnd, moon ? 1200 : Math.max(usual, 500)), CLOSED - 45, t);
+        fog.environmentalStart = (float) Ease.lerp(Math.min(fog.environmentalStart, moon ? 1200 : usual), 60, t);
+        fog.environmentalEnd = (float) Ease.lerp(Math.min(fog.environmentalEnd, moon ? 2400 : Math.max(usual, 620)), gone - 60, t);
         fog.skyEnd = Math.min(fog.skyEnd, Math.max(usual, 200));
         fog.cloudEnd = (float) Ease.lerp(fog.cloudEnd, 40, Ease.ramp(170, 330, h));
     }
@@ -148,7 +161,6 @@ public final class SpaceSky {
         if (h < 0) {
             return;
         }
-        ClientFlight flight = ClientFlight.flying();
         boolean earthBelow = game.level.dimension().equals(Level.OVERWORLD);
         opacity = earthBelow && h < 1e5 ? (float) Ease.smooth(Ease.ramp(150, 320, h)) : 1;
         // Drawn unseen a few times while one still sits on the pad, so that the graphics driver has it ready before the climb.
@@ -165,23 +177,23 @@ public final class SpaceSky {
             haze[2] = c.z;
         }
         lite = game.options.graphicsPreset().get() == GraphicsPreset.FAST;
-        fill(state, flight, game.level, h, haze);
-        values[10].set(opacity, (float) ((game.level.getGameTime() % 240000 + partial()) / 20.0), pixel(game), SUN_SIZE);
+        fill(state, game.level, camera, h, haze);
+        sky.screen(opacity, (game.level.getGameTime() % 240000 + partial()) / 20.0, pixel(game));
         if (buffer == null) {
             buffer = new MappableRingBuffer(() -> "Stellar Industries sky", 130, size());
         }
         buffer.rotate();
         try (GpuBufferSlice.MappedView view = buffer.currentBuffer().map(false, true)) {
             Std140Builder out = Std140Builder.intoBuffer(view.data());
-            for (Vector4f v : values) {
-                out.putVec4(v);
+            for (int i = 0; i < Sky.VECTORS; i++) {
+                out.putVec4(sky.values[i * 4], sky.values[i * 4 + 1], sky.values[i * 4 + 2], sky.values[i * 4 + 3]);
             }
         }
     }
 
     private static int size() {
         Std140SizeCalculator size = new Std140SizeCalculator();
-        for (int i = 0; i < VECTORS; i++) {
+        for (int i = 0; i < Sky.VECTORS; i++) {
             size.putVec4();
         }
         return size.get();
@@ -191,66 +203,102 @@ public final class SpaceSky {
         return (float) (2 * Math.tan(Math.toRadians(game.gameRenderer.mainCamera().getFov()) / 2) / Math.max(1, game.getWindow().getHeight()));
     }
 
-    private static void fill(SkyRenderState state, @Nullable ClientFlight flight, ClientLevel level, double h, float[] haze) {
-        Body near, far;
-        Vec nearDir, farDir;
-        double nearKm, farKm, stars, sun;
-        if (flight != null) {
-            FlightPath path = flight.path();
-            FlightPath.Sky sky = flight.sky(partial());
-            // what counts is which one looks larger
-            boolean originFirst = path.origin().seen(sky.toOrigin())[0] >= path.other().seen(sky.toDestination())[0];
-            near = originFirst ? path.origin() : path.other();
-            far = originFirst ? path.other() : path.origin();
-            nearDir = originFirst ? sky.originDir() : sky.destinationDir();
-            farDir = originFirst ? sky.destinationDir() : sky.originDir();
-            nearKm = originFirst ? sky.toOrigin() : sky.toDestination();
-            farKm = originFirst ? sky.toDestination() : sky.toOrigin();
-            stars = Math.PI * sky.flip() + home(path.origin());
-            sun = flight.sun(partial());
-        } else {
-            boolean ground = level.dimension().equals(Places.MOON), moon = ground || Places.stop(level.dimension(), Minecraft.getInstance().gameRenderer.mainCamera().position().z) == Stop.MOON_STATION;
-            near = moon ? Body.MOON : Body.EARTH;
-            far = moon ? Body.EARTH : Body.MOON;
-            nearDir = Vec.DOWN;
-            farDir = near.otherInSky();
-            nearKm = ground ? h / 1000 : near.orbit();
-            farKm = Body.EARTH_MOON - near.radius() - far.radius();
-            stars = home(near);
-            sun = ClientFlight.sunIn(level);
+    private static void fill(SkyRenderState state, ClientLevel level, Vec3 camera, double h, float[] haze) {
+        ClientFlight flight = ClientFlight.get();
+        boolean flies = flight != null && flight.path() != null && ShipCamera.shot() != null;
+        Film.Frame f;
+        Light light;
+        Vec eye;
+        double larger;
+        if (flies) {
+            ClientFlight.Now now = flight.now(partial());
+            f = now.frame();
+            light = now.light();
+            eye = new Vec(camera.x - now.middle().x, camera.y - now.middle().y, camera.z - now.middle().z);
+            larger = f.script.earthLarger(now.t());
+            if (flight.placed() && (onMoon(level) || flight.height(partial()) < 500)) {
+                sample(level, flight.base());
+            }
+        } else { // somebody stands on the ground, or floats beside a station
+            boolean ground = onMoon(level), moon = ground || Places.stop(level.dimension(), camera.z) == Stop.MOON_STATION;
+            FlightScript s = FlightScript.OUT;
+            FlightScript.Moment m = s.sample(moon ? s.length : 0);
+            m.height = ground ? h - Film.Frame.MIDDLE : (moon ? Body.MOON : Body.EARTH).orbit() * 1000;
+            m.along = ground ? camera.x - moonSite.x : 0;
+            f = new Film.Frame(s, m);
+            light = new Light(f, (moon ? s.moonSite : s.earthSite) - Math.toRadians(ClientFlight.sunIn(level)), m.height + 5, 0);
+            eye = new Vec(0, 0, ground ? camera.z - moonSite.z : 0);
+            larger = Body.EARTH_OVER_MOON;
         }
-        body(0, near, nearDir, nearKm, stars - home(near));
-        body(3, far, farDir, farKm, stars - home(far));
-        double ground = h > CLOSED + 20 ? 0 : Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 / 1000.0;
-        values[4].w = (float) ground;
-        double a = Math.toRadians(sun);
-        values[6].set((float) -Math.sin(a), (float) Math.cos(a), 0, 1);
-        Quaternionf q = turned(stars);
-        values[7].set(q.x, q.y, q.z, q.w);
-        double density = near == Body.EARTH ? Math.exp(-nearKm / 9) : 0;
-        values[8].set(state.skyColor.x(), state.skyColor.y(), state.skyColor.z(), (float) (level.dimension().equals(Level.OVERWORLD) ? density : 0));
-        double cover = h > 1e5 ? 0 : 1 - Ease.smooth(Ease.ramp(CLOSED + 20, OPEN, h));
-        values[9].set(haze[0], haze[1], haze[2], (float) cover);
+        sky.look(f, light, eye, larger);
+        FlightScript.Moment m = f.now;
+        if (m.nearEarth) {
+            sky.land(land[0], land[1], land[2], land[3]);
+        } else {
+            sky.land(MOON_GROUND[0], MOON_GROUND[1], MOON_GROUND[2], 0);
+        }
+        if (m.nearEarth && level.dimension().equals(Level.OVERWORLD) && h < 1e5) {
+            ownSky[0] = state.skyColor.x();
+            ownSky[1] = state.skyColor.y();
+            ownSky[2] = state.skyColor.z();
+            for (int i = 0; i < 3; i++) {
+                ownHaze[i] = haze[i];
+            }
+        }
+        if (flies && m.nearEarth && m.height < 1400) { // the game's own colours near the ground, and those of the flight higher up, also in the next world
+            sky.air(ownSky, ownHaze, 1 - Ease.smooth(Ease.ramp(CLOUDS, 1400, m.height)));
+        }
+        if (h > 1e5 || !m.nearEarth && !onMoon(level) || m.nearEarth && !level.dimension().equals(Level.OVERWORLD)) {
+            return;
+        }
+        double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
+        if (m.nearEarth) {
+            if (h < CLOUDS) {
+                sky.cover(haze[0], haze[1], haze[2], 1, 1e9);
+            }
+        } else {
+            sky.cover(haze[0], haze[1], haze[2], 1 - Ease.smooth(Ease.ramp(DUST - 60, DUST + 260, h)), reach);
+        }
     }
 
-    /** The sky over the Moon is the sky over Earth turned upside down, as it is at the end of a flight. */
-    private static double home(Body body) {
-        return body == Body.MOON ? Math.PI : 0;
-    }
-
-    private static void body(int at, Body body, Vec dir, double km, double turned) {
-        double[] seen = body.seen(km);
-        values[at].set((float) dir.x(), (float) dir.y(), (float) dir.z(), (float) seen[0]);
-        values[at + 1].set((float) seen[1], (float) body.atmosphere(), body == Body.MOON ? 1 : 0, (float) km);
-        Quaternionf q = turned(turned);
-        (body == Body.MOON ? MOON_FACE : EARTH_FACE).mul(q, q);
-        values[at + 2].set(q.x, q.y, q.z, q.w);
-    }
-
-    /** The rotation from the world back to something that has been turned around the axis of the flip. */
-    private static Quaternionf turned(double angle) {
-        Vec axis = FlightPath.flipAxis();
-        return new Quaternionf().rotationAxis((float) -angle, (float) axis.x(), (float) axis.y(), (float) axis.z());
+    /** What the land around the pad looks like from above: the colours of the map, one block in every sixteen. */
+    private static void sample(ClientLevel level, Vec3 base) {
+        if (base.equals(landOf)) {
+            return;
+        }
+        if (onMoon(level)) {
+            moonSite = landOf = base;
+            return;
+        }
+        double r = 0, g = 0, b = 0, green = 0;
+        int n = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = -96; x <= 96; x += 12) {
+            for (int z = -96; z <= 96; z += 12) {
+                int px = (int) base.x + x, pz = (int) base.z + z;
+                if (!level.getChunkSource().hasChunk(px >> 4, pz >> 4)) {
+                    return; // ask again when all of it is there
+                }
+                int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz) - 1;
+                int c = level.getBlockState(p.set(px, y, pz)).getMapColor(level, p).col;
+                double cr = (c >> 16 & 255) / 255.0, cg = (c >> 8 & 255) / 255.0, cb = (c & 255) / 255.0;
+                if (cb > cr && cb > cg) {
+                    continue; // water has its own colour in the picture
+                }
+                r += cr;
+                g += cg;
+                b += cb;
+                green += cg > cr && cg > cb ? 1 : 0;
+                n++;
+            }
+        }
+        landOf = base;
+        if (n > 20) {
+            land[0] = r / n * 0.86;
+            land[1] = g / n * 0.86;
+            land[2] = b / n * 0.86;
+            land[3] = green / n;
+        }
     }
 
     /** True when the game's own sky cannot be seen any more, so that it need not be drawn. */
@@ -268,6 +316,10 @@ public final class SpaceSky {
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("SpaceSky", buffer.currentBuffer());
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        TextureHandle earth = textures.getTexture(EARTH_MAP), moon = textures.getTexture(MOON_MAP);
+        pass.setUniform("EarthMap", earth.textureView(), earth.sampler());
+        pass.setUniform("MoonMap", moon.textureView(), moon.sampler());
         pass.draw(3, 1, 0, 0);
         pass.popDebugGroup();
     }

@@ -3,8 +3,11 @@ package dev.stellarindustries.client.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.core.flight.FlightScript;
+import dev.stellarindustries.core.math.Ease;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,39 +60,56 @@ public final class RouteMap {
             g.fill(x, y, x + 1, y + 1, Pixels.alpha(0xCFE4FF, twinkle));
         }
         FlightPath path = flight.path();
-        int unit = Math.max(1, h / 130), cy = h / 2 + 12;
-        int ax = w / 7, bx = w - w / 7;
-        Pixels.planet(g, ax, cy + 14, 15, unit, path.origin(), 1);
-        Pixels.planet(g, bx, cy - 14, 15, unit, path.destination(), 1);
-        if (path.from().station()) {
-            Pixels.station(g, ax, cy + 14 - 8 * unit, flight.age() + partial, 1);
+        FlightScript script = path.script();
+        Chart chart = new Chart(script, w, h);
+        int unit = Math.max(1, h / 130), cells = Math.max(8, (int) Math.round(chart.earthSize / unit)), small = Math.max(5, (int) Math.round(chart.moonSize / unit));
+        Pixels.planet(g, chart.earthX, chart.middle, cells, unit, Body.EARTH, 1);
+        Pixels.planet(g, chart.moonX, chart.middle, small, unit, Body.MOON, 1);
+        FlightScript.Moment now = flight.now(partial).moment();
+        double[] last = null;
+        for (double t = 0; t <= script.length; t += 0.25) { // the true way, only that distances are drawn by their size and not by their length
+            double[] p = chart.at(script.x(t), script.y(t));
+            if (last == null || Math.hypot(p[0] - last[0], p[1] - last[1]) >= unit + 0.5) {
+                int x = (int) Math.round(p[0]), y = (int) Math.round(p[1]);
+                boolean flown = t <= now.t;
+                g.fill(x, y, x + unit, y + unit, flown && script.thrust(t) > 0.05 ? 0xFFFF9A3C : flown ? 0xFF4FC3E8 : 0x808FA3B3);
+                last = p;
+            }
         }
-        if (path.to().station()) {
-            Pixels.station(g, bx, cy - 14 - 8 * unit, flight.age() + partial, 1);
-        }
-        double x0 = ax + 17 * unit, y0 = cy + 4, x1 = w / 2.0, y1 = cy - h * 0.34, x2 = bx - 17 * unit, y2 = cy - 4;
-        double n = flight.ticks(partial), t = span(path, flight.phase(), n);
-        for (int i = 0; i <= 60; i++) {
-            double u = i / 60.0;
-            int x = (int) Math.round(bend(x0, x1, x2, u)), y = (int) Math.round(bend(y0, y1, y2, u));
-            g.fill(x, y, x + 1, y + 1, u <= t ? 0xFF4FC3E8 : 0x708FA3B3);
-        }
-        double x = bend(x0, x1, x2, t), y = bend(y0, y1, y2, t);
-        double ahead = Math.atan2(bend(y0, y1, y2, t + 0.01) - y, bend(x0, x1, x2, t + 0.01) - x);
-        double flip = path.sky(flight.phase(), n).flip(); // engines first on the way down
-        Pixels.ship(g, x, y, ahead + Math.PI * flip, Math.max(1, unit), flight.thrust(partial), 1);
+        double near = Math.min(Math.hypot(now.x - script.earthX, now.y - script.earthY), Math.hypot(now.x - script.moonX, now.y - script.moonY)) * 0.01;
+        double[] p = chart.at(now.x, now.y), e = chart.at(now.x + Math.cos(now.nose) * near, now.y + Math.sin(now.nose) * near);
+        Pixels.ship(g, p[0], p[1], Math.atan2(e[1] - p[1], e[0] - p[0]), Math.max(1, unit), now.thrust, 1);
         var font = Minecraft.getInstance().font;
-        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.from().id()), ax, cy + 20 + 15 * unit, 0xFFE6EEF4);
-        g.centeredText(font, Component.translatable("flight.stellar_industries." + path.to().id()), bx, cy - 8 + 15 * unit, 0xFFE6EEF4);
+        g.centeredText(font, Component.translatable("flight.stellar_industries.earth"), chart.earthX, chart.middle + cells * unit + 6, 0xFFE6EEF4);
+        g.centeredText(font, Component.translatable("flight.stellar_industries.moon"), chart.moonX, chart.middle + small * unit + 6, 0xFFE6EEF4);
     }
 
-    /** 0..1 along the arc between the two bodies. */
-    private static double span(FlightPath path, FlightPhase phase, double ticks) {
-        double from = path.progress(FlightPhase.ORBIT, 0), to = path.progress(FlightPhase.LANDING, 0);
-        return Math.clamp((path.progress(phase, ticks) - from) / (to - from), 0, 1);
-    }
+    /** Puts the way on the flat picture. Around each body the logarithm of the distance counts, so that orbit and long way both have room. */
+    private static final class Chart {
+        final int earthX, moonX, middle;
+        final double earthSize, moonSize, half;
+        private final FlightScript s;
 
-    private static double bend(double a, double b, double c, double t) {
-        return (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
+        Chart(FlightScript s, int w, int h) {
+            this.s = s;
+            earthSize = h * 0.15;
+            moonSize = h * 0.09;
+            earthX = (int) Math.round(w * 0.2);
+            moonX = (int) Math.round(w * 0.82);
+            middle = h / 2 + 8;
+            half = w * 0.52;
+        }
+
+        private double[] around(double dx, double dy, double d, double radius, double x, double base, double reach) {
+            double q = base + (reach - base) * Math.log(Math.max(d / radius, 1)) / Math.log(192_000 / radius);
+            return new double[]{x + dx / d * q, middle - dy / d * q};
+        }
+
+        double[] at(double x, double y) {
+            double ax = x - s.earthX, ay = y - s.earthY, bx = x - s.moonX, by = y - s.moonY, da = Math.hypot(ax, ay), db = Math.hypot(bx, by);
+            double[] p = around(ax, ay, da, Body.EARTH.radius(), earthX, earthSize, half - earthX), q = around(bx, by, db, Body.MOON.radius(), moonX, moonSize, moonX - half);
+            double k = Ease.smooth(Ease.ramp(-0.9, 0.9, Math.log(da / db)));
+            return new double[]{Ease.lerp(p[0], q[0], k), Ease.lerp(p[1], q[1], k)};
+        }
     }
 }

@@ -1,12 +1,16 @@
 package dev.stellarindustries.client.flight;
 
 import dev.stellarindustries.client.anim.Seen;
+import dev.stellarindustries.core.flight.Film;
 import dev.stellarindustries.core.flight.FlightClock;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
+import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.FlightTimes;
+import dev.stellarindustries.core.flight.Light;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
+import dev.stellarindustries.core.math.Vec;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.world.Places;
@@ -36,6 +40,8 @@ public final class ClientFlight {
     private FlightPhase.@Nullable Where placedFor;
     private boolean left, right;
     private boolean waiting;
+    /** Ticks that the ship has gone around in orbit because the landing place was not ready. */
+    private int circled;
     private Vec3 base = Vec3.ZERO;
     /** The base belongs to the world the player is in now. */
     private boolean placed;
@@ -89,10 +95,14 @@ public final class ClientFlight {
 
     private void take(FlightPayloads.State s) {
         Minecraft game = Minecraft.getInstance();
-        boolean fresh = path == null;
+        boolean fresh = path == null, aboard = game.player != null && game.player.getVehicle() instanceof RocketEntity;
+        FlightPhase was = clock.phase();
         ship = s.ship();
+        if (!fresh && was == FlightPhase.ARRIVAL && s.phase() == FlightPhase.BOARDING.ordinal() && aboard) {
+            ShipCamera.end(game, now(1).frame);
+        }
         if (path == null || !path.from().id().equals(s.origin()) || !path.to().id().equals(s.destination()) || pace != s.pace()) {
-            path = new FlightPath(Stop.byId(s.origin()), Stop.byId(s.destination()), FlightTimes.pace(s.pace()));
+            path = new FlightPath(Stop.byId(s.origin()), Stop.byId(s.destination()), s.pace());
             pace = s.pace();
         }
         FlightTimes times = path.times();
@@ -113,10 +123,14 @@ public final class ClientFlight {
         rate = s.rate();
         fuel = s.fuel();
         verdict = s.verdict();
-        waiting = s.waiting();
+        waiting = phase == FlightPhase.APPROACH && !s.ready();
+        if (phase == FlightPhase.APPROACH && s.waited() > 0 && Math.abs(circled - s.waited()) > 10) {
+            circled = s.waited();
+        }
         wantedArrivalSun = s.sun();
         if (fresh || phase.ordinal() <= FlightPhase.ASCENT.ordinal()) {
             arrivalSun = wantedArrivalSun;
+            circled = 0;
         }
         Vec3 at = new Vec3(s.x(), s.y(), s.z());
         level = game.level;
@@ -129,6 +143,8 @@ public final class ClientFlight {
             sawGround = false;
         }
         alone = 0;
+        now = null;
+        ShipCamera.phase(was, clock.phase(), aboard);
     }
 
     private boolean belongs(FlightPhase phase, ClientLevel level) {
@@ -162,17 +178,24 @@ public final class ClientFlight {
         } else if (++alone > (clock.phase().flying() ? 100 : 2)) {
             return false;
         }
+        FlightPhase was = clock.phase();
         for (int i = 0; i < rate; i++) {
-            // The next world follows by itself after the climb. Before the last leg the ship waits for the server.
-            if (clock.phase() != FlightPhase.BOARDING && clock.tick(path.times(), clock.phase() != FlightPhase.CRUISE && clock.phase() != FlightPhase.APPROACH)) {
+            // One phase follows the other by itself. Only before the last leg the ship waits for the server, and goes around until then.
+            if (clock.phase() != FlightPhase.BOARDING && clock.tick(path.times(), clock.phase() != FlightPhase.APPROACH)) {
                 break;
             }
         }
+        if (clock.phase() == FlightPhase.APPROACH && clock.ticks() >= path.times().of(FlightPhase.APPROACH)) {
+            circled++;
+        }
+        ShipCamera.phase(was, clock.phase(), aboard);
         if (placed && (!belongs(clock.phase(), level) || clock.phase().where() != placedFor)) {
             placed = false;
         }
         if (placed) {
-            frozen = position(1);
+            now = null;
+            frozen = now(1).middle;
+            now = null;
         }
         float turn = net.minecraft.util.Mth.wrapDegrees(wantedArrivalSun - arrivalSun);
         arrivalSun += turn * 0.05f;
@@ -239,7 +262,7 @@ public final class ClientFlight {
             send(FlightPayloads.Act.ABORT);
         }
         sneaking = sneak;
-        boolean hurry = phase == FlightPhase.CRUISE && jump;
+        boolean hurry = phase == FlightPhase.CRUISE && jump && path.times().mayHurry(path.second(phase, clock.ticks()));
         if (hurry != hurrying) {
             hurrying = hurry;
             send(hurry ? FlightPayloads.Act.HURRY : FlightPayloads.Act.NO_HURRY);
@@ -273,21 +296,72 @@ public final class ClientFlight {
         return path;
     }
 
-    public FlightPath.Sky sky(float partial) {
-        return path.sky(clock.phase(), ticks(partial));
+    /**
+     * One moment of the flight as it is drawn.
+     *
+     * @param t      the second of the script
+     * @param middle where the middle of the ship is in the world that is being drawn
+     */
+    public record Now(double t, Film.Frame frame, Light light, Vec3 middle) {
+        public FlightScript.Moment moment() {
+            return frame.now;
+        }
+
+        /** Where the landing place is, seen from the middle of the ship. */
+        public Vec ground() {
+            return frame.game(frame.ground);
+        }
     }
 
-    /** Where the ship is in the world that is being drawn. Between two worlds it stays where it was. */
-    public Vec3 position(float partial) {
-        return placed ? base.add(0, path.climb(clock.phase(), ticks(partial)), 0) : frozen;
+    private @Nullable Now now;
+    private int nowAge = -1;
+    private float nowPartial;
+
+    /** Worked out once for each picture, so that ship, sky and camera cannot disagree. */
+    public Now now(float partial) {
+        if (now == null || nowAge != age || nowPartial != partial) {
+            double t = path.second(clock.phase(), ticks(partial));
+            Film.Frame f = new Film.Frame(path.script(), path.script().sample(t, circling(partial)));
+            Vec3 middle = !placed ? frozen : clock.phase().where() == FlightPhase.Where.SPACE ? base.add(0, Film.Frame.MIDDLE, 0) : drawn(f, base);
+            double eye = f.now.height + Film.Frame.MIDDLE;
+            now = new Now(t, f, new Light(f, sunAngle(t), eye, (age + partial) / 20.0), middle);
+            nowAge = age;
+            nowPartial = partial;
+        }
+        return now;
+    }
+
+    /** Near the ground the ship is where it is. High up only the sky shows how high, and the world stays where it is. */
+    public static Vec3 drawn(Film.Frame f, Vec3 base) {
+        return base.add(Math.clamp(f.now.along, -240, 240), Math.min(f.now.height, FlightPath.TOP) + Film.Frame.MIDDLE, 0);
+    }
+
+    /** How far it has gone around while it waited. What is left of a round when the landing begins is flown a little faster or slower. */
+    private double circling(float partial) {
+        if (circled == 0) {
+            return 0;
+        }
+        double turn = (circled + (clock.phase() == FlightPhase.APPROACH ? partial : 0)) * path.times().circling();
+        if (clock.phase() == FlightPhase.APPROACH) {
+            return turn;
+        }
+        turn -= 2 * Math.PI * Math.round(turn / (2 * Math.PI));
+        return clock.phase() == FlightPhase.LANDING ? turn * (1 - Ease.smoother(Ease.ramp(0, 60, ticks(partial)))) : 0;
+    }
+
+    /** The direction to the Sun in the plane of the flight. On the way it moves from where it stood at the start to where it stands at the other end. */
+    private double sunAngle(double t) {
+        FlightScript s = path.script();
+        double from = (s.out ? s.earthSite : s.moonSite) - Math.toRadians(departureSun);
+        boolean there = clock.phase().where() == FlightPhase.Where.DESTINATION && placed && level != null;
+        double to = (s.out ? s.moonSite : s.earthSite) - Math.toRadians(there ? sunIn(level) : arrivalSun), turn = to - from;
+        turn -= 2 * Math.PI * Math.round(turn / (2 * Math.PI));
+        return from + turn * Ease.smoother(Ease.ramp(s.out ? 58 : 41, s.out ? 88 : 62, t));
     }
 
     /** Blocks above the ground, or a very large number when no ground can be drawn. */
     public double height(float partial) {
-        if (clock.phase().where() == FlightPhase.Where.SPACE || !placed || path.docking(clock.phase())) {
-            return 1e6;
-        }
-        return path.climb(clock.phase(), ticks(partial));
+        return clock.phase().where() == FlightPhase.Where.SPACE || !placed ? 1e6 : now(partial).moment().height;
     }
 
     public ShipMotion motion() {
@@ -331,6 +405,10 @@ public final class ClientFlight {
         return rate;
     }
 
+    public boolean mayHurry() {
+        return clock.phase() == FlightPhase.CRUISE && path.times().mayHurry(path.second(clock.phase(), clock.ticks()));
+    }
+
     /** Something is missing, and they still have to say that they want to go. */
     public boolean warned() {
         return warned;
@@ -349,54 +427,14 @@ public final class ClientFlight {
         return level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE);
     }
 
-    /** Angle of the Sun, in degrees, turning from the sky of the origin to that of the destination during the cruise. */
-    public float sun(float partial) {
-        FlightPath.Sky sky = sky(partial);
-        double t = clock.phase() == FlightPhase.CRUISE ? Ease.smoother(Ease.ramp(0.1, 0.9, sky.way())) : clock.phase().ordinal() < FlightPhase.CRUISE.ordinal() ? 0 : 1;
-        float to = clock.phase().where() == FlightPhase.Where.DESTINATION && placed && level != null ? sunIn(level) : arrivalSun;
-        return departureSun + net.minecraft.util.Mth.wrapDegrees(to - departureSun) * (float) t;
-    }
-
     /** 0..1, how hard the engine burns. */
     public double thrust(float partial) {
-        double n = ticks(partial), t = n / path.times().of(clock.phase());
-        return switch (clock.phase()) {
-            case IGNITION -> path.from().station() ? 0.1 * Ease.smooth(Ease.ramp(0.5, 1, t)) : 0.85 * Ease.smooth(Ease.ramp(0.45, 1, t));
-            case ASCENT -> path.from().station() ? 0.1 * Ease.ramp(0, 0.1, t) + 0.75 * Ease.smooth(Ease.ramp(0.75, 1, t)) : 0.85 + 0.15 * Ease.ramp(0, 0.2, t);
-            case ORBIT -> 1 - Ease.smooth(Ease.ramp(0, 0.35, t));
-            case CRUISE -> 0.7 * (Ease.smooth(Ease.ramp(0.02, 0.05, t)) * (1 - Ease.smooth(Ease.ramp(0.16, 0.2, t))) + Ease.smooth(Ease.ramp(0.8, 0.84, t)) * (1 - Ease.smooth(Ease.ramp(0.93, 0.97, t))));
-            case LANDING -> path.to().station() ? 0.45 * (1 - Ease.smooth(Ease.ramp(0, 0.5, t))) + 0.18 * Math.max(0, Math.sin(n * 0.35)) * (1 - Ease.ramp(0.9, 1, t)) : 0.25 * Ease.smooth(Ease.ramp(0.02, 0.1, t)) + 0.55 * Ease.smooth(Ease.ramp(0.3, 0.6, t)) - 0.25 * Ease.smooth(Ease.ramp(0.8, 0.95, t));
-            case ARRIVAL -> path.to().station() ? 0 : 0.5 * (1 - Ease.smooth(Ease.ramp(0, 0.2, t)));
-            default -> 0;
-        };
-    }
-
-    /** 0 with the legs folded, 1 with the legs out. */
-    public double legs(float partial) {
-        double t = ticks(partial) / path.times().of(clock.phase());
-        return switch (clock.phase()) {
-            case BOARDING, IGNITION, ARRIVAL -> 1;
-            case ASCENT -> 1 - Ease.smoother(Ease.ramp(0.12, 0.32, t));
-            case LANDING -> Ease.smoother(Ease.ramp(0.45, 0.68, t));
-            default -> 0;
-        };
-    }
-
-    /** How far the shock absorbers are pressed in, 0..1, with a small bounce after touching down. */
-    public double squat(float partial) {
-        double n = ticks(partial);
-        return clock.phase() == FlightPhase.ARRIVAL ? Math.exp(-n / 9) * Math.max(0, Math.cos(n * 0.32)) * Ease.ramp(0, 3, n) : 0;
+        return now(partial).moment().thrust;
     }
 
     private double shakeNow() {
-        double thrust = thrust(0);
-        return switch (clock.phase()) {
-            case IGNITION -> thrust;
-            case ASCENT -> thrust * (1 - 0.8 * Ease.ramp(200, 700, path.climb(clock.phase(), clock.ticks())));
-            case LANDING -> thrust * (0.15 + 0.6 * (1 - Ease.ramp(0, 120, path.climb(clock.phase(), clock.ticks()))));
-            case ARRIVAL -> squat(0) * 1.6;
-            default -> 0;
-        };
+        FlightScript.Moment m = now(0).moment();
+        return m.thrust * (m.nearEarth ? 0.9 : 0.35) * (m.height < 90000 ? 1 : 0.35) + m.fire * 1.2 + (clock.phase() == FlightPhase.ARRIVAL ? m.squat : 0);
     }
 
     public float shake(float partial) {
