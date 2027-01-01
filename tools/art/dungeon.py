@@ -180,4 +180,5 @@ for y, row in enumerate(ROWS):
         if c != ".":
             card.putpixel((x, y), (*rgb(INK[c])[:3], 255))
 card.save(OUT.parent / "item/gate_card.png", optimize=True)
+card.save(OUT / "gate_card.png", optimize=True)  # blocks can only use pictures of blocks
 print(n, "blocks")

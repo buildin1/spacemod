@@ -57,7 +57,7 @@ for b in BASE_CUBES + list(BASE_TOPS) + ["base_beam", "base_gate", "base_seal"]:
 for name, used in (("base_valve", False), ("base_valve_open", True)):
     write(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + "block/" + ("base_valve_open" if used else "base_valve")}})
 write(ASSETS / "blockstates/base_valve.json", {"variants": {"open=false": {"model": NS + "block/base_valve"}, "open=true": {"model": NS + "block/base_valve_open"}}})
-write(ASSETS / "models/block/card_desk.json", {"parent": "minecraft:block/block", "textures": {"particle": NS + "block/base_console", "side": NS + "block/base_console", "top": NS + "block/base_console_top", "bottom": NS + "block/base_plating", "card": NS + "item/gate_card"}, "elements": [
+write(ASSETS / "models/block/card_desk.json", {"parent": "minecraft:block/block", "textures": {"particle": NS + "block/base_console", "side": NS + "block/base_console", "top": NS + "block/base_console_top", "bottom": NS + "block/base_plating", "card": NS + "block/gate_card"}, "elements": [
     {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#top"}, "down": {"texture": "#bottom", "cullface": "down"}, **{d: {"texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")}}},
     {"from": [4, 20, 7.5], "to": [12, 28, 8.5], "rotation": {"origin": [8, 24, 8], "axis": "y", "angle": 22.5}, "shade": False, "faces": {"north": {"texture": "#card", "uv": [16, 0, 0, 16]}, "south": {"texture": "#card", "uv": [0, 0, 16, 16]}}}]})
 write(ASSETS / "blockstates/card_desk.json", {"variants": {"": {"model": NS + "block/card_desk"}}})

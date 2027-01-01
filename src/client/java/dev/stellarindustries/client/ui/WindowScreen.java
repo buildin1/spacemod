@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /** The look all our windows share: how they unfold, their frame and their slots. */
 public abstract class WindowScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    /** Colours for what is drawn on something dark, as the scenes in the machines are. On the panel itself those of {@link Kit}. */
     public static final int PANEL = 0x0C131C, INSET = 0x141F2B, EDGE = 0x4FC3E8, TEXT = 0xE6EEF4, QUIET = 0x8FA3B3, WARM = 0xFFB347, BAD = 0xFF6B57, GOOD = 0x7CE0A0;
 
     private final Playhead open = new Playhead(ClipFile.get("ui/machine_window"));
@@ -52,11 +53,6 @@ public abstract class WindowScreen<M extends AbstractContainerMenu> extends Abst
         box(g, x + w, y, 1, h, rgb, a);
     }
 
-    protected static void slot(GuiGraphicsExtractor g, int x, int y, int rgb, double a) {
-        box(g, x, y, 16, 16, INSET, 1);
-        frame(g, x, y, 16, 16, rgb, a);
-    }
-
     @Override
     public final void extractBackground(GuiGraphicsExtractor g) {
         super.extractBackground(g);
@@ -68,17 +64,8 @@ public abstract class WindowScreen<M extends AbstractContainerMenu> extends Abst
         });
         advance(ticks);
         int w = Math.round(imageWidth * part("wide")), h = Math.round(imageHeight * part("tall")), x = leftPos + (imageWidth - w) / 2, y = topPos + (imageHeight - h) / 2;
-        box(g, x, y, w, h, PANEL, 0.94);
-        box(g, x, y, w, 1, EDGE, 0.8);
-        box(g, x, y + h - 1, w, 1, EDGE, 0.8);
-        float c = part("corners");
-        int len = Math.round(9 * c);
-        for (int side = 0; side < 2; side++) { // brackets that grow at the four corners
-            int cx = side == 0 ? x - 1 : x + w - 1;
-            box(g, cx, y - 1, 2, len, WARM, c);
-            box(g, cx, y + h + 1 - len, 2, len, WARM, c);
-            box(g, side == 0 ? x - 1 : x + w + 1 - len, y - 1, len, 2, WARM, c);
-            box(g, side == 0 ? x - 1 : x + w + 1 - len, y + h - 1, len, 2, WARM, c);
+        if (w > 8 && h > 8) {
+            Kit.panel(g, x, y, w, h);
         }
     }
 

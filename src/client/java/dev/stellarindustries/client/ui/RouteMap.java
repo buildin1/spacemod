@@ -3,6 +3,7 @@ package dev.stellarindustries.client.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.map.StarMapScreen;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
@@ -24,7 +25,12 @@ public final class RouteMap {
 
     public static void tick() {
         while (KEY.consumeClick()) {
-            on = !on;
+            Minecraft game = Minecraft.getInstance();
+            if (ClientFlight.underway()) {
+                on = !on;
+            } else if (game.player != null && game.gui.screen() == null) {
+                game.gui.setScreen(new StarMapScreen());
+            }
         }
     }
 

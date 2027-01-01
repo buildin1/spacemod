@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -58,6 +59,10 @@ public final class SIFluids {
         Registry.register(BuiltInRegistries.FLUID, StellarIndustries.id(name), fluid);
         COLOURS.put(fluid, colour);
         return fluid;
+    }
+
+    public static ItemStack bucket(String name) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(bucketKey(name)));
     }
 
     public static Block block(String name) {

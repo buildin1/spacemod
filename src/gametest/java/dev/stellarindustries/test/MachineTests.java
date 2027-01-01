@@ -307,6 +307,7 @@ public final class MachineTests {
         });
         for (String found : List.of("crumbling_rock", "hot_groove", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves", "lunar_mech_crab_king_spawn_egg", "raw_aluminum", "raw_tin", "raw_lead", "silica", "bauxite_ore", "deepslate_bauxite_ore", "cassiterite_ore", "deepslate_cassiterite_ore", "galena_ore", "deepslate_galena_ore", "silica_sand", "crude_oil_bucket",
                 "ilmenite", "lunar_ice", "rare_earth", "helium3_dust", "ilmenite_ore", "lunar_ice_ore", "rare_earth_ore", "helium3_regolith", "moon_dust", "moon_soil", "moon_rock", "moon_basalt", "moon_fluff", "crab_glass", "suit_scrap", // from the Moon
+                "base_beam", "base_cable", "base_console", "base_floor", "base_grate", "base_lamp", "base_plating", "base_rib", "base_screen", "base_stripes", "base_tank", "base_valve", "cracked_base_plating", "dead_base_lamp", "gate_card", "green_base_lamp", "red_base_lamp", "supply_crate", "supply_shelf", // out of the halls under the old base
                 "rocket_fuel_bucket", "liquid_oxygen_bucket")) { // out of machines
             have.add(item(found));
         }

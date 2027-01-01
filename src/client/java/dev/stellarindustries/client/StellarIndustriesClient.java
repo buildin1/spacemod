@@ -11,7 +11,6 @@ import dev.stellarindustries.relic.RelicMenu;
 import dev.stellarindustries.client.life.RelicScreen;
 import dev.stellarindustries.client.journal.JournalHud;
 import dev.stellarindustries.client.journal.JournalScreen;
-import dev.stellarindustries.client.life.GearScreen;
 import dev.stellarindustries.client.life.LifeHud;
 import dev.stellarindustries.client.life.Quiet;
 import dev.stellarindustries.client.life.Suits;
@@ -32,7 +31,6 @@ import dev.stellarindustries.client.ui.FlightHud;
 import dev.stellarindustries.client.ui.RouteMap;
 import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RocketEntity;
-import dev.stellarindustries.life.GearMenu;
 import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.network.FlightPayloads;
 import dev.stellarindustries.registry.SIEntities;
@@ -76,7 +74,6 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, SIMachines.ENTITY, MachineRenderer::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, SIMachines.MENU, MachineScreen::new);
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Airlock.ENTITY, AirlockRenderer::new);
-        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, GearMenu.TYPE, GearScreen::new);
         MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, RelicMenu.TYPE, RelicScreen::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, SIEntities.CARRIER, CarrierRenderer::new);
         dev.stellarindustries.client.creature.Creatures.init();
@@ -108,13 +105,12 @@ public final class StellarIndustriesClient implements ClientModInitializer {
         for (Identifier part : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.CROSSHAIR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP)) {
             HudElementRegistry.replaceElement(part, usual -> g -> { // nothing between the eyes and space
-                if (!ClientFlight.underway() && !DeathScene.playing()) {
+                if (!ClientFlight.underway() && !DeathScene.playing() && !(part.equals(VanillaHudElements.INFO_BAR) && LifeHud.guides(net.minecraft.client.Minecraft.getInstance().player))) {
                     usual.extractRenderState(g);
                 }
             });
         }
         KeyMappingHelper.registerKeyMapping(RouteMap.KEY);
-        KeyMappingHelper.registerKeyMapping(GearScreen.KEY);
         KeyMappingHelper.registerKeyMapping(JournalScreen.KEY);
         HudElementRegistry.addLast(StellarIndustries.id("journal"), new JournalHud());
         RocketEntity.clientClock = ClientFlight::clockOf;
@@ -126,11 +122,6 @@ public final class StellarIndustriesClient implements ClientModInitializer {
             Motes.tick(game);
             Suits.tick(game);
             Quiet.tick(game);
-            while (GearScreen.KEY.consumeClick()) {
-                if (ClientFlight.flying() == null && ClientPlayNetworking.canSend(FlightPayloads.Act.TYPE)) {
-                    ClientPlayNetworking.send(new FlightPayloads.Act(FlightPayloads.Act.GEAR));
-                }
-            }
             JournalHud.tick(game);
             ClientFlight.tick(game);
             if (game.level != null && !game.isPaused()) {

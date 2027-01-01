@@ -2,7 +2,6 @@ package dev.stellarindustries.network;
 
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.flight.RocketEntity;
-import dev.stellarindustries.life.GearMenu;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,9 +17,7 @@ public final class FlightPayloads {
         PayloadTypeRegistry.clientboundPlay().register(State.TYPE, State.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (payload, context) -> {
-            if (payload.what() == Act.GEAR) {
-                GearMenu.open(context.player());
-            } else if (context.player().getVehicle() instanceof RocketEntity rocket) {
+            if (context.player().getVehicle() instanceof RocketEntity rocket) {
                 rocket.act(context.player(), payload.what());
             }
         });
@@ -87,10 +84,10 @@ public final class FlightPayloads {
         public static final int NO_HURRY = 4;
         /** Like LAUNCH, but the whole flight, please, even if one has seen it before. */
         public static final int LAUNCH_IN_FULL = 5;
-        /** Not about a flight: open the window for the suit. */
-        public static final int GEAR = 6;
         /** Where to go, while the ship still stands. */
         public static final int NEXT_STOP = 7, LAST_STOP = 8;
+        /** This and the number of a {@link dev.stellarindustries.core.flight.Stop}: there, chosen on the star map. */
+        public static final int CHOOSE = 32;
         public static final Type<Act> TYPE = new Type<>(StellarIndustries.id("flight_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.of((b, a) -> b.writeByte(a.what), b -> new Act(b.readByte()));
 

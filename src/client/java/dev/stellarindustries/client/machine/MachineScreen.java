@@ -1,5 +1,6 @@
 package dev.stellarindustries.client.machine;
 
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
 import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.math.Ease;
@@ -10,7 +11,6 @@ import dev.stellarindustries.machine.MachineType;
 import dev.stellarindustries.machine.MachineType.Box;
 import dev.stellarindustries.machine.MachineType.Role;
 import dev.stellarindustries.machine.Machines;
-import dev.stellarindustries.machine.Tank;
 import dev.stellarindustries.registry.SIMachines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -26,6 +26,7 @@ import java.util.Locale;
 /** The window of every machine: what goes in on the left, what comes out on the right, and between them a look inside. */
 public final class MachineScreen extends WindowScreen<MachineMenu> {
     private static final String GUI = "gui.stellar_industries.";
+    private static final int[] POWER = {0x8A6A00, 0xFFC61A, 0xFFF0A0, 0x2A2A2A};
 
     /** Something finished on its way into its slot. */
     private static final class Hop {
@@ -92,24 +93,24 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
         if (a < 0.04) {
             return;
         }
-        g.text(font, title, 10, 7, Pixels.alpha(TEXT, a), false);
+        g.text(font, title, 10, 7, Pixels.alpha(Kit.INK, a), false);
         if (menu.type.capacity > 0 && rate > 0.4) {
-            Component words = Component.translatable(GUI + (menu.type.powerOut > 0 && menu.type.powerIn == 0 ? "makes" : "uses"), Math.round(rate));
-            g.text(font, words, imageWidth - 10 - font.width(words), 7, Pixels.alpha(menu.type.powerOut > 0 ? GOOD : WARM, a), false);
+            boolean makes = menu.type.powerOut > 0 && menu.type.powerIn == 0;
+            Kit.right(g, font, Component.literal((makes ? "+" : "-") + Math.round(rate) + " E/t"), imageWidth - 10, 7, makes ? Kit.FINE : Kit.HEED, a, false);
         }
-        int colour = colour(menu.state());
         boolean alarm = menu.state() != State.RUNNING && menu.state() != State.IDLE;
         double blink = alarm ? 0.55 + 0.45 * Math.cos(since * 0.3) : menu.state() == State.RUNNING ? 0.8 + 0.2 * Math.sin(since * 0.12) : 0.7;
-        box(g, 10, 87, 6, 6, colour, a * blink);
-        box(g, 9, 86, 8, 8, colour, a * blink * 0.25);
+        box(g, 10, 87, 7, 7, 0x373737, a);
+        box(g, 11, 88, 5, 5, colour(menu.state()), a * blink);
         Component say = menu.note() > 0 ? Component.translatable("note.stellar_industries." + menu.note()) : Component.translatable("state.stellar_industries." + menu.state().name().toLowerCase(Locale.ROOT));
         double in = Ease.out(Ease.clamp01(since / 6)); // new words slide in
         g.enableScissor(20, 84, imageWidth - 10, 96);
-        g.text(font, say, 20, (int) Math.round(86 + 10 * (1 - in)), Pixels.alpha(alarm ? colour : TEXT, a * in), false);
+        g.text(font, say, 21, (int) Math.round(87 + 10 * (1 - in)), Pixels.alpha(menu.state() == State.TROUBLE ? Kit.WRONG : alarm ? Kit.HEED : menu.state() == State.RUNNING ? Kit.FINE : Kit.FAINT, a * in), false);
         g.disableScissor();
         Component more = details();
-        if (more != null) {
-            g.text(font, more, 20, 96, Pixels.alpha(QUIET, a), false);
+        if (more != null) { // on the same line when there is room for both
+            boolean beside = 30 + font.width(say) + font.width(more) < imageWidth - 10;
+            Kit.right(g, font, more, imageWidth - 10, beside ? 87 : 97, Kit.FAINT, a, false);
         }
     }
 
@@ -157,20 +158,7 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
         double t = scene.time();
         int top = MachineType.TOP, height = MachineType.BOTTOM - top;
         if (menu.type.capacity > 0) {
-            box(g, 10, top, 8, height, INSET, 1);
-            int lit = (int) Math.round(power * (height - 2));
-            for (int i = 0; i < height - 2; i++) { // small bars, and a glint that runs through them while power flows
-                if (i % 4 == 3) {
-                    continue;
-                }
-                boolean on = i < lit;
-                double glint = on && rate > 0.4 ? Math.pow(Math.max(0, Math.sin(i * 0.12 - t * 0.25 * (menu.type.powerIn == 0 ? 1 : -1))), 8) : 0;
-                box(g, 11, top + height - 2 - i, 6, 1, on ? power < 0.12 ? BAD : EDGE : QUIET, on ? 0.7 + 0.3 * glint : 0.12);
-                if (glint > 0.3) {
-                    box(g, 11, top + height - 2 - i, 6, 1, 0xFFFFFF, 0.35 * glint);
-                }
-            }
-            frame(g, 10, top, 8, height, QUIET, 0.35);
+            Kit.gauge(g, 10, top, 8, height, power, power < 0.12 ? Kit.LOW : POWER, menu.type.powerIn == 0 ? t : -t, rate);
         }
         for (int i = 0; i < menu.type.gauges.size(); i++) {
             gauge(g, i, t);
@@ -178,23 +166,25 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
         for (Slot s : menu.slots) {
             boolean own = s.index < menu.type.slots.size();
             Role role = own ? menu.type.slots.get(s.index).role() : null;
-            slot(g, s.x, s.y, role == Role.OUTPUT || role == Role.FILL ? WARM : own ? EDGE : QUIET, own ? 0.55 : 0.22);
+            if (role == Role.OUTPUT || role == Role.FILL) { // what comes out lies in a golden frame
+                box(g, s.x - 2, s.y - 2, 20, 20, 0x8A6A1E, 1);
+                box(g, s.x - 2, s.y - 2, 19, 19, 0xF3D16A, 1);
+            }
+            Kit.slot(g, s.x, s.y);
             if (own && s.getItem().isEmpty()) {
                 sign(g, role, s.x, s.y);
             }
         }
         Box b = menu.type.scene;
         if (b.w() > 20) {
-            box(g, b.x(), b.y(), b.w(), b.h(), 0x080D14, 1);
+            Kit.sunk(g, b.x(), b.y(), b.w(), b.h(), 0x16171C);
             g.enableScissor(b.x(), b.y(), b.x() + b.w(), b.y() + b.h());
             g.pose().pushMatrix();
             g.pose().translate(b.x(), b.y());
             scene.draw(g, font, b.w(), b.h());
             g.pose().popMatrix();
             g.disableScissor();
-            frame(g, b.x(), b.y(), b.w(), b.h(), menu.state() == State.TROUBLE ? BAD : EDGE, 0.35);
         }
-        box(g, 10, 105, imageWidth - 20, 1, QUIET, 0.15);
     }
 
     /** What an empty slot is waiting for. */
@@ -203,15 +193,15 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
             case FUEL -> {
                 int[] wide = {1, 1, 2, 3, 3, 4, 4, 3};
                 for (int i = 0; i < 8; i++) {
-                    box(g, x + 8 - wide[i], y + 4 + i, wide[i] * 2, 1, WARM, 0.25);
+                    box(g, x + 8 - wide[i], y + 4 + i, wide[i] * 2, 1, 0x6F6F6F, 1);
                 }
             }
             case DRAIN, FILL -> { // a bucket with an arrow into or out of it
                 for (int i = 0; i < 5; i++) {
-                    box(g, x + 4 + i / 2, y + 9 + i, 8 - i / 2 * 2, 1, QUIET, 0.3);
+                    box(g, x + 4 + i / 2, y + 9 + i, 8 - i / 2 * 2, 1, 0x6F6F6F, 1);
                 }
                 for (int i = 0; i < 3; i++) {
-                    box(g, x + 7 - (role == Role.DRAIN ? 2 - i : i), y + 3 + i, 2 + 2 * (role == Role.DRAIN ? 2 - i : i), 1, role == Role.DRAIN ? EDGE : WARM, 0.45);
+                    box(g, x + 7 - (role == Role.DRAIN ? 2 - i : i), y + 3 + i, 2 + 2 * (role == Role.DRAIN ? 2 - i : i), 1, 0x5F5F5F, 1);
                 }
             }
             default -> {
@@ -221,7 +211,7 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
 
     private void gauge(GuiGraphicsExtractor g, int i, double t) {
         Box b = menu.type.gauges.get(i);
-        box(g, b.x(), b.y(), b.w(), b.h(), INSET, 1);
+        Kit.sunk(g, b.x(), b.y(), b.w(), b.h(), 0x2A2A2A);
         int rgb = MachineRenderer.colour(menu.fluid(i)), light = mix(rgb, 0xFFFFFF, 0.35);
         double high = levels[i] * b.h();
         if (high > 0.2) {
@@ -239,10 +229,8 @@ public final class MachineScreen extends WindowScreen<MachineMenu> {
             }
         }
         for (int k = 1; k < 8; k++) {
-            box(g, b.x() + b.w() - (k % 2 == 0 ? 5 : 3), b.y() + b.h() * k / 8, k % 2 == 0 ? 5 : 3, 1, TEXT, 0.35);
+            box(g, b.x() + b.w() - (k % 2 == 0 ? 5 : 3), b.y() + b.h() * k / 8, k % 2 == 0 ? 5 : 3, 1, 0xA02020, 0.8);
         }
-        box(g, b.x() + 1, b.y() + 1, 1, b.h() - 2, 0xFFFFFF, 0.16);
-        frame(g, b.x(), b.y(), b.w(), b.h(), menu.type.tanks.get(i).way() == Tank.Way.OUT ? WARM : EDGE, 0.55);
     }
 
     static int mix(int a, int b, double t) {

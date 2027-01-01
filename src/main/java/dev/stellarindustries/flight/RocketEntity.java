@@ -287,7 +287,7 @@ public final class RocketEntity extends Entity {
                     int n = Stop.OFFERED.size(), step = what == FlightPayloads.Act.NEXT_STOP ? 1 : n - 1, at = Stop.OFFERED.indexOf(to());
                     do {
                         at = (at + step) % n;
-                    } while (Stop.OFFERED.get(at).body() == from().body());
+                    } while (!Stop.leads(from(), Stop.OFFERED.get(at)));
                     route(from(), Stop.OFFERED.get(at));
                     tell();
                 }
@@ -301,6 +301,13 @@ public final class RocketEntity extends Entity {
                 }
             }
             default -> {
+                if (what >= FlightPayloads.Act.CHOOSE && what < FlightPayloads.Act.CHOOSE + Stop.ALL.size() && clock.phase() == FlightPhase.BOARDING) {
+                    Stop to = Stop.byNumber(what - FlightPayloads.Act.CHOOSE);
+                    if (Stop.OFFERED.contains(to) && Stop.leads(from(), to)) {
+                        route(from(), to);
+                        tell();
+                    }
+                }
             }
         }
     }
@@ -482,6 +489,7 @@ public final class RocketEntity extends Entity {
             case ARRIVAL -> scour(level, true);
             case ASCENT -> {
                 scour(level, false);
+                ShipMark.lose(this);
                 RocketSpec.Verdict verdict = check();
                 if (verdict.canGo()) {
                     fuel = (float) Math.max(0, fuel - spec.burn(cost(), 0));
@@ -630,6 +638,22 @@ public final class RocketEntity extends Entity {
         super.addPassenger(passenger);
         if (passenger instanceof ServerPlayer p) {
             tell(p);
+        }
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (passenger instanceof ServerPlayer p && clock.phase() == FlightPhase.BOARDING) {
+            ShipMark.leave(p, this);
+        }
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (reason.shouldDestroy() && !level().isClientSide()) {
+            ShipMark.lose(this);
         }
     }
 

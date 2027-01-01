@@ -5,7 +5,7 @@
     "side": "stellar_industries:block/base_console",
     "top": "stellar_industries:block/base_console_top",
     "bottom": "stellar_industries:block/base_plating",
-    "card": "stellar_industries:item/gate_card"
+    "card": "stellar_industries:block/gate_card"
   },
   "elements": [
     {

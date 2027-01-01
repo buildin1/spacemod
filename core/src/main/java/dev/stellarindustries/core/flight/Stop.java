@@ -19,6 +19,11 @@ public record Stop(Body body, boolean station, double effort) {
     /** Stations cannot be flown to before their own way there is as good as the one between the bodies. */
     public static final List<Stop> OFFERED = List.of(EARTH, MOON);
 
+    /** Whether there is a way from one to the other. */
+    public static boolean leads(Stop from, Stop to) {
+        return from.body != to.body;
+    }
+
     public String id() {
         return station ? body.id() + "_station" : body.id();
     }

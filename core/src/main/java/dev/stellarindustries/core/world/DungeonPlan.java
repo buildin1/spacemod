@@ -420,9 +420,9 @@ public final class DungeonPlan {
 
     private Stuff lamp(Kind kind, int x, int z) {
         return switch (kind) {
-            case CHASM, STORE, POWER -> chance(x, 50, z) < 0.5 ? Stuff.DEAD_LAMP : Stuff.LAMP;
+            case CHASM, STORE, POWER -> chance(x, 50, z) < 0.3 ? Stuff.DEAD_LAMP : Stuff.LAMP;
             case REST, VAULT, GREENHOUSE -> Stuff.LAMP;
-            default -> chance(x, 50, z) < 0.25 ? Stuff.DEAD_LAMP : Stuff.LAMP;
+            default -> chance(x, 50, z) < 0.12 ? Stuff.DEAD_LAMP : Stuff.LAMP;
         };
     }
 
@@ -447,7 +447,7 @@ public final class DungeonPlan {
         }
         return switch (kind) {
             case ENTRY -> ax == 5 && az >= 3 && h <= (z > 0 ? 2 : 1) ? Stuff.CRATE : ax == 2 && az == 2 && h <= 5 ? Stuff.BEAM : Stuff.AIR;
-            case CONTROL -> az == 4 && ax >= 2 && ax <= 4 && h == 1 ? Stuff.CONSOLE : z == -5 && h >= 2 && h <= 4 || z == 5 && h >= 2 && h <= 3 ? Stuff.SCREEN : Stuff.AIR;
+            case CONTROL -> az == 4 && ax >= 2 && ax <= 4 && h == 1 && !(z < 0 && x <= -3) /* the sealer blows there */ ? Stuff.CONSOLE : z == -5 && h >= 2 && h <= 4 || z == 5 && h >= 2 && h <= 3 ? Stuff.SCREEN : Stuff.AIR;
             case REST -> x == -5 && az >= 3 && h <= 2 ? Stuff.SHELF : Stuff.AIR;
             case QUARTERS -> ax == 2 && az == 3 && h <= 4 ? Stuff.BEAM : ax == 5 && az == 2 && h <= 2 ? Stuff.SHELF : Stuff.AIR;
             case GREENHOUSE -> ax == 5 && az == 5 ? Stuff.PIPE : h == 1 && z > -4 && !(ax == 3 && az == 3) && chance(x, 7, z) < 0.7 ? Stuff.CROP : h == 5 && az == 3 ? Stuff.PIPE : Stuff.AIR;

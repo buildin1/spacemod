@@ -1,5 +1,6 @@
 package dev.stellarindustries.client.life;
 
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
 import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.math.Ease;
@@ -81,8 +82,12 @@ public final class RelicScreen extends WindowScreen<RelicMenu> {
             boolean front = turn > 0.5;
             double wide = Math.abs(Math.cos(Math.PI * turn));
             int w = Math.max(2, (int) Math.round(W * wide)), x = left(i) + (W - w) / 2, y = 22 - (int) Math.round(4 * lift[i]);
-            box(g, x, y, w, H, front ? INSET : 0x2A2413, 1);
-            frame(g, x, y, w, H, front ? EDGE : WARM, 0.35 + 0.6 * lift[i]);
+            box(g, x - 1, y - 1, w + 2, H + 2, lift[i] > 0.3 ? 0xF3D16A : 0x373737, 1);
+            box(g, x, y, w, H, front ? 0xDCDCDC : 0x2A2413, 1);
+            if (front) {
+                box(g, x, y, w, 1, 0xFFFFFF, 1);
+                box(g, x, y + H - 2, w, 2, 0x9A9A9A, 1);
+            }
             if (!front) { // stripes on its back, like the machine it came from
                 for (int s = 0; s < H; s += 16) {
                     box(g, x + 1, y + s, w - 2, 8, WARM, 0.25);
@@ -92,11 +97,11 @@ public final class RelicScreen extends WindowScreen<RelicMenu> {
             if (wide < 0.95) {
                 continue;
             }
-            double glow = 0.10 + 0.08 * Math.sin(time * 0.12 + i * 2) + 0.12 * lift[i];
-            box(g, x + 18, y + 10, W - 36, 52, EDGE, glow);
+            Kit.sunk(g, x + 18, y + 10, W - 36, 50, 0x16171C);
+            box(g, x + 18, y + 10, W - 36, 50, EDGE, 0.10 + 0.08 * Math.sin(time * 0.12 + i * 2) + 0.12 * lift[i]);
             if (i == down && held > 0) {
                 int fill = (int) Math.round(H * Math.min(1, held / HOLD));
-                box(g, x, y + H - fill, W, fill, WARM, 0.28);
+                box(g, x, y + H - fill, W, fill, 0xD97A1E, 0.45);
             }
         }
     }
@@ -116,13 +121,13 @@ public final class RelicScreen extends WindowScreen<RelicMenu> {
             g.item(stack, -8, -8);
             g.pose().popMatrix();
             Component name = stack.getHoverName();
-            g.text(font, name, x + (W - font.width(name)) / 2, y + 66, Pixels.alpha(TEXT, 1), false);
+            g.text(font, name, x + (W - font.width(name)) / 2, y + 66, Pixels.alpha(Kit.INK, 1), false);
             int line = y + 79;
             for (FormattedCharSequence s : font.split(Component.translatable("hint." + BuiltInRegistries.ITEM.getKey(choices.get(i)).toLanguageKey()), W - 10)) {
                 if (line > y + H - 9) {
                     break;
                 }
-                g.text(font, s, x + 5, line, Pixels.alpha(QUIET, 1), false);
+                g.text(font, s, x + 5, line, Pixels.alpha(Kit.FAINT, 1), false);
                 line += 9;
             }
         }
@@ -132,9 +137,9 @@ public final class RelicScreen extends WindowScreen<RelicMenu> {
     protected void extractLabels(GuiGraphicsExtractor g) {
         float a = part("text");
         if (a > 0.04) {
-            g.text(font, title, GAP, 8, Pixels.alpha(TEXT, a), false);
+            g.text(font, title, GAP, 8, Pixels.alpha(Kit.INK, a), false);
             Component hold = Component.translatable("gui.stellar_industries.relic.hold");
-            g.text(font, hold, imageWidth - GAP - font.width(hold), 8, Pixels.alpha(QUIET, a), false);
+            g.text(font, hold, imageWidth - GAP - font.width(hold), 8, Pixels.alpha(Kit.FAINT, a), false);
         }
     }
 

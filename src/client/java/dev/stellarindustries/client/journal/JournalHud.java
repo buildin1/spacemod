@@ -3,8 +3,8 @@ package dev.stellarindustries.client.journal;
 import dev.stellarindustries.client.Options;
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
-import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.journal.Chapter;
 import dev.stellarindustries.journal.Journal;
@@ -14,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayDeque;
@@ -25,7 +24,7 @@ import java.util.Set;
 
 /** At the edge of the screen: what one has just done, and what comes next. */
 public final class JournalHud implements HudElement {
-    private static final int STUCK = 20 * 60 * 12, STAY = 130, W = 168, READ = 20 * 14;
+    private static final int STUCK = 20 * 60 * 12, STAY = 130, READ = 20 * 14;
     private static final Deque<Chapter.Step> NEWS = new ArrayDeque<>();
     private static Set<String> known;
     private static Chapter.Step showing, next;
@@ -105,39 +104,36 @@ public final class JournalHud implements HudElement {
         }
     }
 
+    /** A picture and a name, as the game's own notes have them. What there is to say about it is in the log. */
     private static void card(GuiGraphicsExtractor g, Minecraft game, Chapter.Step s, double in, boolean done) {
-        Component text = !done && idle > STUCK && idle % 1200 < 300 ? Component.translatable("gui.stellar_industries.journal.stuck") : Component.translatable(s.text());
-        List<FormattedCharSequence> lines = game.font.split(text, W - 38);
-        double small = done || idle > STUCK && idle % 1200 < 300 ? 0 : Ease.smooth(Ease.clamp01((read - READ) / 10.0)); // once read, only the name of the thing stays
-        int rows = Math.min(done ? 1 : 4, lines.size()), h = done ? 26 : (int) Math.round(Ease.lerp(19 + rows * 9, 20, small)), x = (int) Math.round(-W + (W + 4) * in), y = 24;
-        g.fill(x, y, x + W, y + h, Pixels.alpha(WindowScreen.PANEL, 0.72));
-        g.fill(x, y, x + 2, y + h, Pixels.alpha(done ? WindowScreen.GOOD : WindowScreen.EDGE, 1));
-        if (done) { // a light runs along it once
-            double run = Ease.clamp01(since / 26.0);
-            g.fill(x, y + h - 1, x + (int) (W * run), y + h, Pixels.alpha(WindowScreen.GOOD, 1));
+        Component name = new ItemStack(s.icon()).getHoverName(), top = done ? Component.translatable("gui.stellar_industries.journal.done") : null;
+        boolean stuck = !done && idle > STUCK && idle % 1200 < 300;
+        Component low = stuck || !done && read < READ ? Component.translatable("gui.stellar_industries.journal.open", JournalScreen.KEY.getTranslatedKeyMessage()) : null;
+        int wide = game.font.width(name);
+        for (Component c : new Component[]{top, low}) {
+            wide = c == null ? wide : Math.max(wide, game.font.width(c));
         }
-        g.item(new ItemStack(s.icon()), x + 9, y + 5 + (int) Math.round(Math.sin(time * 0.12) * 0.6));
+        int w = wide + 36, h = top != null || low != null ? 26 : 20, x = (int) Math.round(-w - 2 + (w + 6) * in), y = 24;
+        Kit.box(g, x - 1, y, w + 2, h, 0);
+        Kit.box(g, x, y - 1, w, h + 2, 0);
+        Kit.box(g, x, y, w, h, stuck ? 0xC9982F : 0x555555);
+        Kit.box(g, x + 1, y + 1, w - 2, h - 2, 0x212121);
+        g.item(new ItemStack(s.icon()), x + 6, y + h / 2 - 8 + (int) Math.round(Math.sin(time * 0.12) * 0.6));
         if (done) {
-            double pop = Ease.clamp01((since - 5) / 7.0);
-            if (pop > 0) { // the mark is drawn like with a pen
-                for (int i = 0; i < 8 * pop; i++) {
-                    int cx = x + 18 + i, cy = y + 16 + (i < 3 ? i : 5 - i) - 3;
-                    g.fill(cx, cy, cx + 2, cy + 2, Pixels.alpha(WindowScreen.GOOD, 1));
-                }
+            Kit.box(g, x, y + h - 1, (int) (w * Ease.clamp01(since / 26.0)), 1, Kit.YES); // a light runs along it once
+            if (since > 5) {
+                g.nextStratum();
+                Kit.mark(g, x + 17, y + 13, true, Ease.clamp01((since - 5) / 4.0));
             }
-            g.text(game.font, Component.translatable("gui.stellar_industries.journal.done"), x + 32, y + 5, Pixels.alpha(WindowScreen.GOOD, in), false);
-            g.text(game.font, new ItemStack(s.icon()).getHoverName(), x + 32, y + 15, Pixels.alpha(WindowScreen.TEXT, in), false);
-            return;
         }
-        if (small > 0) {
-            if (small > 0.9) {
-                g.text(game.font, new ItemStack(s.icon()).getHoverName(), x + 32, y + 6, Pixels.alpha(WindowScreen.TEXT, in), false);
-            }
-            return;
+        int row = y + (h == 20 ? 6 : 4);
+        if (top != null) {
+            g.text(game.font, top, x + 29, row, Pixels.alpha(0xFFFF00, in), false);
+            row += 10;
         }
-        for (int i = 0; i < rows; i++) {
-            g.text(game.font, lines.get(i), x + 32, y + 5 + 9 * i, Pixels.alpha(WindowScreen.TEXT, in), false);
+        g.text(game.font, name, x + 29, row, Pixels.alpha(Kit.WHITE, in), false);
+        if (low != null) {
+            g.text(game.font, low, x + 29, row + 10, Pixels.alpha(Kit.PALE, in), false);
         }
-        g.text(game.font, Component.translatable("gui.stellar_industries.journal.open", JournalScreen.KEY.getTranslatedKeyMessage()), x + 32, y + 7 + 9 * rows, Pixels.alpha(WindowScreen.QUIET, in), false);
     }
 }

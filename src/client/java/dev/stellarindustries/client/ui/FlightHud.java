@@ -1,5 +1,6 @@
 package dev.stellarindustries.client.ui;
 
+import com.google.common.base.Suppliers;
 import dev.stellarindustries.client.anim.ClipFile;
 import dev.stellarindustries.client.anim.Cues;
 import dev.stellarindustries.client.flight.Checklist;
@@ -11,23 +12,28 @@ import dev.stellarindustries.core.flight.FlightPath;
 import dev.stellarindustries.core.flight.FlightPhase;
 import dev.stellarindustries.core.flight.FlightScript;
 import dev.stellarindustries.core.flight.RocketSpec;
+import dev.stellarindustries.core.flight.Speed;
 import dev.stellarindustries.core.math.Ease;
+import dev.stellarindustries.registry.SIFluids;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /** The instruments of a flight: route and phase at the top, one large message in the middle when there is something to say. */
 public final class FlightHud implements HudElement {
-    private static final int PANEL = 0x0C131C, EDGE = 0x4FC3E8, TEXT = 0xE6EEF4, QUIET = 0x8FA3B3, WARM = 0xFFB347, BAD = 0xFF6B57, GOOD = 0x7CE0A0;
+    private static final int QUIET = Kit.PALE, TEXT = Kit.WHITE, WARM = Kit.AMBER;
+    private static final Supplier<ItemStack> FUEL = Suppliers.memoize(() -> SIFluids.bucket("rocket_fuel"));
     private static final String KEY = "flight.stellar_industries.";
     private @Nullable Playhead strip; // the interface is set up before there are any files to read
-    private double shown;
+    private double shown, speed, rush;
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
@@ -59,70 +65,64 @@ public final class FlightHud implements HudElement {
         middle(g, game, flight, partial);
     }
 
+    /** At the top where one is on the way, with one word and one number. */
     private void strip(GuiGraphicsExtractor g, Font font, ClientFlight flight, float partial) {
-        int most = Math.min(300, g.guiWidth() - 24), h = 38, w = Math.round(most * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(6 + part("drop", 0));
-        double panel = part("panel", 1), in = part("text", 1);
-        g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * panel));
-        g.fill(x, y + h - 1, x + w, y + h, Pixels.alpha(EDGE, 0.55 * panel));
-        corners(g, x, y, w, h, part("corners", 1));
-        if (in < 0.03) {
-            return;
-        }
+        int w = Math.round(Math.min(220, g.guiWidth() - 60) * part("open", 1)), x = (g.guiWidth() - w) / 2, y = Math.round(20 + part("drop", 0));
+        double in = part("text", 1), time = flight.age() + partial;
         FlightPath path = flight.path();
         FlightPhase phase = flight.phase();
         double n = flight.ticks(partial), progress = phase == FlightPhase.ARRIVAL ? 1 : path.progress(phase, n);
-
-        int left = x + 16, right = x + w - 16, line = y + 12;
+        if (w < 20) {
+            return;
+        }
+        Kit.bar(g, x, y, w, 5, progress, Kit.WAY, 0, time);
+        double length = path.script().length;
+        for (FlightScript.Scene scene : path.script().scenes()) { // a notch where a scene ends
+            int nx = (int) Math.round(x + w * path.progress(scene.end()));
+            if (scene.end() < length && nx < x + w) {
+                Kit.box(g, nx, y, 1, 5, 0, 0.45);
+            }
+        }
+        int left = x - 11, right = x + w + 11, line = y + 2;
         Pixels.planet(g, left, line, 7, 1, path.origin(), in);
         Pixels.planet(g, right, line, 7, 1, path.destination(), in);
         if (path.from().station()) {
-            Pixels.station(g, left, line, flight.age() + partial, in);
+            Pixels.station(g, left, line, time, in);
         }
         if (path.to().station()) {
-            Pixels.station(g, right, line, flight.age() + partial, in);
+            Pixels.station(g, right, line, time, in);
         }
-        int a = left + 12, b = right - 12, at = (int) Math.round(a + (b - a) * progress);
-        g.fill(a, line, b, line + 1, Pixels.alpha(QUIET, 0.4 * in));
-        g.fill(a, line, at, line + 1, Pixels.alpha(EDGE, 0.95 * in));
-        double length = path.script().length;
-        for (FlightScript.Scene scene : path.script().scenes()) { // a notch where a scene ends
-            int nx = (int) Math.round(a + (b - a) * path.progress(scene.end()));
-            if (scene.end() < length && nx < b) {
-                g.fill(nx, line - 2, nx + 1, line + 3, Pixels.alpha(nx <= at ? EDGE : QUIET, 0.7 * in));
-            }
+        int at = (int) Math.round(x + w * progress);
+        for (int k = 0; k < 4; k++) { // a dark rim, so that the ship stands out from the bar
+            Pixels.ship(g, at + (k == 0 ? 1 : k == 1 ? -1 : 0), line + (k == 2 ? 1 : k == 3 ? -1 : 0), 0, 1, 0, 0.35 * in);
         }
         Pixels.ship(g, at, line, 0, 1, flight.thrust(partial), in);
-
-        int row = y + 25;
         FlightScript.Moment m = flight.now(partial).moment();
-        boolean under = phase != FlightPhase.BOARDING;
-        Component name = Component.translatable(under ? KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id() : KEY + "phase.boarding");
+        if (phase == FlightPhase.BOARDING) {
+            return;
+        }
+        Kit.middle(g, font, Component.translatable(KEY + "scene." + (path.script().out ? "out." : "back.") + path.script().scene(m.t).id()), g.guiWidth() / 2, y - 14, phase == FlightPhase.IGNITION ? Kit.AMBER : Kit.WHITE, in, true);
         // near a body its height counts, and on the long way between them how far it still is
         boolean far = m.height > 3e6, high = m.height >= 10000;
         double number = far ? path.remaining(phase, n) : high ? m.height / 1000 : m.height;
-        Component before = Component.translatable(KEY + (far ? "left" : "height")), unit = Component.translatable(KEY + (high ? "km" : "m"), "");
-        int numberWidth = Pixels.rollingWidth(number), all3 = font.width(before) + 4 + numberWidth + 2 + font.width(unit), mx = x + 8;
-        g.text(font, before, mx, row, Pixels.alpha(QUIET, in), false);
-        Pixels.rolling(g, font, number, mx + font.width(before) + 4, row, TEXT, in);
-        g.text(font, unit, mx + all3 - font.width(unit), row, Pixels.alpha(TEXT, in), false);
-        Component fuel = Component.translatable(KEY + "fuel");
-        int bar = 36, fx = x + w - 8 - bar;
-        g.text(font, fuel, fx - 4 - font.width(fuel), row, Pixels.alpha(QUIET, in), false);
-        int wide = font.width(name), middle = Math.max(mx + all3 + 8 + wide / 2, Math.min(x + w / 2 + 8, fx - 12 - font.width(fuel) - wide / 2)); // between the number and the fuel, never over either
-        g.centeredText(font, name, middle, row, Pixels.alpha(phase == FlightPhase.IGNITION ? WARM : TEXT, in));
-        int c = flight.fuel() < 0.25 ? BAD : flight.fuel() < 0.5 ? WARM : GOOD, cells = 9;
-        for (int i = 0; i < cells; i++) {
-            boolean full = i < Math.round(flight.fuel() * cells);
-            g.fill(fx + i * 4, row, fx + i * 4 + 3, row + 7, Pixels.alpha(full ? c : QUIET, (full ? 0.95 : 0.25) * in));
-        }
-    }
+        Component unit = Component.translatable(KEY + (high ? "km" : "m"), "");
+        int digits = Pixels.rollingWidth(number), all = digits + 2 + font.width(unit), nx = (g.guiWidth() - all) / 2;
+        Pixels.rolling(g, font, number, nx, y + 11, 0xC8D6E0, in, true);
+        g.text(font, unit, nx + all - font.width(unit), y + 11, Pixels.alpha(0xC8D6E0, in), true);
 
-    private static void corners(GuiGraphicsExtractor g, int x, int y, int w, int h, double in) {
-        int c = Pixels.alpha(EDGE, 0.9 * in);
-        for (int k = 0; k < 4; k++) {
-            int cx = k % 2 == 0 ? x : x + w - 5, cy = k < 2 ? y : y + h - 1, vx = k % 2 == 0 ? x : x + w - 1, vy = k < 2 ? y : y + h - 5;
-            g.fill(cx, cy, cx + 5, cy + 1, c);
-            g.fill(vx, vy, vx + 1, vy + 5, c);
+        // below, as wide as the row of things one carries: fuel and speed
+        int bx = g.guiWidth() / 2 - 91, by = g.guiHeight() - 30 + (int) Math.round(34 * (1 - in));
+        Kit.box(g, bx, by, 182, 22, 0, 0.6);
+        Kit.box(g, bx + 1, by + 1, 180, 20, 0x8B8B8B, 0.33);
+        g.item(FUEL.get(), bx + 4, by + 3);
+        Kit.bar(g, bx + 25, by + 9, 64, 5, flight.fuel(), flight.fuel() < 0.25 ? Kit.LOW : Kit.FUEL, 8, time);
+        double v = Speed.at(path.script(), m);
+        speed += (v - speed) * (1 - Math.exp(-0.12 * flight.rate()));
+        Kit.right(g, font, Component.translatable(KEY + "kms", String.format(Locale.ROOT, "%.1f", speed)), bx + 176, by + 7, Kit.WHITE, in, true);
+        rush += g.deltaTracker().getRealtimeDeltaTicks() * (0.3 + speed * 0.2);
+        for (int i = 0; i < 3; i++) { // lines that rush by, the faster the more
+            int q = (int) ((rush + i * 7) % 20);
+            Kit.box(g, bx + 98 + q, by + 6 + i * 4, Math.min(5, 20 - q), 1, 0x9FE2FB, 0.25 + 0.06 * speed);
         }
     }
 
@@ -130,53 +130,17 @@ public final class FlightHud implements HudElement {
         return strip.clip().value(name, strip.time(1), otherwise);
     }
 
-    static Component kilometres(double km) {
-        return Component.translatable(KEY + "km", String.format(Locale.ROOT, "%,d", Math.round(km)));
-    }
-
-    /** Where to: the name slides to the side when one goes on to the next place. */
-    private void where(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, int cx, int y) {
-        Component name = Component.translatable(KEY + "to", Component.translatable(KEY + flight.path().to().id()));
-        int w = Math.max(110, game.font.width(name) + 44);
-        g.fill(cx - w / 2, y - 5, cx + w / 2, y + 13, Pixels.alpha(PANEL, 0.72 * shown));
-        g.fill(cx - w / 2, y + 12, cx + w / 2, y + 13, Pixels.alpha(EDGE, 0.7 * shown));
-        g.enableScissor(cx - w / 2 + 14, y - 4, cx + w / 2 - 14, y + 12);
-        g.text(game.font, name, cx - game.font.width(name) / 2 + Math.round(flight.turned() * 40), y, Pixels.alpha(TEXT, shown * (1 - 0.7 * Math.abs(flight.turned()))), false);
-        g.disableScissor();
-        for (int side = -1; side <= 1; side += 2) {
-            double push = Math.max(0, flight.turned() * side);
-            int ax = cx + side * (w / 2 - 8) + (int) Math.round(side * 3 * push);
-            for (int i = 0; i < 4; i++) {
-                int x = ax - side * i;
-                g.fill(x, y + 3 - i, x + 1, y + 4 + i, Pixels.alpha(push > 0.1 ? WARM : EDGE, shown));
-            }
-        }
-    }
-
     private void middle(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, float partial) {
         FlightPhase phase = flight.phase();
         double n = flight.ticks(partial);
-        int cx = g.guiWidth() / 2, low = g.guiHeight() - (phase == FlightPhase.BOARDING ? 74 : 30); // no hotbar is in the way during a flight
+        int cx = g.guiWidth() / 2, low = g.guiHeight() - 43; // no hotbar is in the way during a flight
         switch (phase) {
             case BOARDING -> {
-                where(g, game, flight, cx, low - 30);
-                if (flight.needsKit() && !game.player.hasInfiniteMaterials()) {
-                    hint(g, game.font, Component.translatable(KEY + "verdict.needs_kit"), cx, low, WARM, shown);
-                    return;
-                }
                 RocketSpec.Verdict verdict = RocketSpec.Verdict.values()[Math.clamp(flight.verdict(), 0, RocketSpec.Verdict.values().length - 1)];
-                if (!verdict.canGo() && !game.player.hasInfiniteMaterials()) {
-                    hint(g, game.font, Component.translatable(KEY + "verdict." + verdict.name().toLowerCase(Locale.ROOT)), cx, low, BAD, shown);
-                    return;
-                }
-                float held = flight.held(partial);
-                Checklist.draw(g, game.font, game.player, flight, false, shown);
-                hint(g, game.font, flight.warned() ? Component.translatable("gui.stellar_industries.check.again") : Component.translatable(KEY + "hint.launch", game.options.keyJump.getTranslatedKeyMessage()), cx, low, flight.warned() ? BAD : TEXT, shown);
-                int w = 120;
-                g.fill(cx - w / 2, low + 13, cx + w / 2, low + 15, Pixels.alpha(QUIET, 0.35 * shown));
-                if (held > 0) {
-                    g.fill(cx - w / 2, low + 13, (int) Math.round(cx - w / 2.0 + w * Ease.smooth(held)), low + 15, Pixels.alpha(WARM, shown));
-                }
+                boolean free = game.player.hasInfiniteMaterials(), kit = flight.needsKit() && !free, can = !kit && (verdict.canGo() || free);
+                Component say = kit ? Component.translatable(KEY + "verdict.needs_kit") : !can ? Component.translatable(KEY + "verdict." + verdict.name().toLowerCase(Locale.ROOT))
+                        : Component.translatable(KEY + (flight.warned() ? "hint.anyway" : "hint.launch"), game.options.keyJump.getTranslatedKeyMessage());
+                Checklist.board(g, game.font, game.player, flight, Component.translatable(KEY + flight.path().to().id()), say, can, Ease.smooth(flight.held(partial)), Component.translatable(KEY + "hint.stars", RouteMap.KEY.getTranslatedKeyMessage()), shown);
             }
             case IGNITION -> {
                 double left = (flight.path().times().of(FlightPhase.IGNITION) - n) / 20, part = left - Math.floor(left);
@@ -202,7 +166,7 @@ public final class FlightHud implements HudElement {
             }
             case ARRIVAL -> {
                 double t = n / flight.path().times().of(FlightPhase.ARRIVAL);
-                large(g, game.font, Component.translatable(KEY + "landed", Component.translatable(KEY + flight.path().destination().id())), cx, g.guiHeight() / 2 - 46, 2.2 + 0.25 * (1 - Ease.smooth(Ease.ramp(0, 0.4, t))), TEXT, Ease.ramp(0, 0.25, t));
+                large(g, game.font, Component.translatable(KEY + flight.path().to().id()), cx, g.guiHeight() / 2 - 46, 2.2 + 0.25 * (1 - Ease.smooth(Ease.ramp(0, 0.4, t))), TEXT, Ease.ramp(0, 0.25, t));
             }
             default -> {
             }
@@ -212,16 +176,12 @@ public final class FlightHud implements HudElement {
     /** Before one gets out: only if something is missing, otherwise nothing should cover the view. */
     private static void lacking(GuiGraphicsExtractor g, Minecraft game, ClientFlight flight, double in) {
         if (Checklist.risky(game.player, flight, true)) {
-            Checklist.draw(g, game.font, game.player, flight, true, in);
+            Checklist.missing(g, game.font, game.player, flight, in);
         }
     }
 
     private static void hint(GuiGraphicsExtractor g, Font font, Component text, int cx, int y, int rgb, double alpha) {
-        if (alpha > 0.03) {
-            int w = font.width(text) / 2 + 6;
-            g.fill(cx - w, y - 4, cx + w, y + 11, Pixels.alpha(PANEL, 0.5 * alpha));
-            g.centeredText(font, text, cx, y, Pixels.alpha(rgb, alpha));
-        }
+        Kit.middle(g, font, text, cx, y, rgb, alpha, true);
     }
 
     private static void large(GuiGraphicsExtractor g, Font font, Component text, int cx, int cy, double size, int rgb, double alpha) {
@@ -229,7 +189,7 @@ public final class FlightHud implements HudElement {
             g.pose().pushMatrix();
             g.pose().translate(cx, cy);
             g.pose().scale((float) size, (float) size);
-            g.centeredText(font, text, 0, -4, Pixels.alpha(rgb, alpha));
+            Kit.middle(g, font, text, 0, -4, rgb, alpha, true);
             g.pose().popMatrix();
         }
     }

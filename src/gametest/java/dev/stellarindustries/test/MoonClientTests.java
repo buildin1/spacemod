@@ -15,7 +15,7 @@ import dev.stellarindustries.boss.CrabKing;
 import dev.stellarindustries.boss.Boss;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Air;
-import dev.stellarindustries.client.life.GearScreen;
+import dev.stellarindustries.client.map.StarMapScreen;
 import dev.stellarindustries.core.world.BasePlan;
 import dev.stellarindustries.core.world.DungeonPlan;
 import dev.stellarindustries.core.world.MoonTerrain;
@@ -25,7 +25,7 @@ import dev.stellarindustries.creature.MoonHare;
 import dev.stellarindustries.flight.CarrierEntity;
 import dev.stellarindustries.flight.RocketEntity;
 import dev.stellarindustries.life.Gear;
-import dev.stellarindustries.life.GearMenu;
+import dev.stellarindustries.life.GearSlots;
 import dev.stellarindustries.life.Life;
 import dev.stellarindustries.machine.MachineEntity;
 import dev.stellarindustries.registry.SIBlocks;
@@ -41,6 +41,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -50,6 +52,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -220,12 +224,8 @@ public final class MoonClientTests implements FabricClientGameTest {
         context.waitTicks(80);
         Life later = life();
         check(later.seconds() < first.seconds(), "the oxygen does not go down: " + first + ", " + later);
-        server((p, level) -> GearMenu.open(p));
-        context.waitFor(c -> c.gui.screen() instanceof GearScreen, 60);
-        context.waitTicks(20);
-        shot("window_gear");
-        context.runOnClient(c -> c.player.closeContainer());
-        context.waitFor(c -> c.gui.screen() == null, 40);
+        bag();
+        stars();
         server((p, level) -> { // the cold comes close
             p.setAttached(Life.TYPE, new Life(1, 0.12f, 60, dev.stellarindustries.core.life.Vitals.Threat.COLD, -170, true, false));
         });
@@ -241,6 +241,71 @@ public final class MoonClientTests implements FabricClientGameTest {
             p.setAttached(Life.TYPE, Life.FINE);
             new Gear(new ItemStack(SIItems.ORBITAL_SUIT), SIItems.OXYGEN_TANK_LARGE.full(), SIItems.OXYGEN_TANK_LARGE.full()).on(p);
         });
+    }
+
+    /** The suit in the usual inventory: seen, taken off, put on again with a shift-click, and the same in creative mode. */
+    private void bag() {
+        server((p, level) -> p.setGameMode(GameType.SURVIVAL));
+        context.waitTicks(3);
+        context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        context.waitTicks(20);
+        shot("window_bag");
+        click(GearSlots.FIRST);
+        context.waitTicks(6);
+        check(world.getServer().computeOnServer(s -> Gear.of(s.getPlayerList().getPlayers().getFirst()).suit().isEmpty()), "the suit does not come off in the inventory");
+        int in = context.computeOnClient(c -> c.player.inventoryMenu.slots.stream().filter(q -> q.getItem().is(SIItems.ORBITAL_SUIT)).mapToInt(q -> q.index).findFirst().orElse(-1));
+        check(in >= 9, "the suit is gone, slot " + in);
+        shot("window_bag_bare");
+        click(in);
+        context.waitTicks(6);
+        check(world.getServer().computeOnServer(s -> Gear.of(s.getPlayerList().getPlayers().getFirst()).closed()), "the suit does not go on in the inventory");
+        context.runOnClient(c -> c.player.closeContainer());
+        context.waitFor(c -> c.gui.screen() == null, 40);
+        server((p, level) -> p.setGameMode(GameType.CREATIVE));
+        context.waitTicks(5);
+        context.runOnClient(c -> c.gameMode.handleCreativeModeItemAdd(SIItems.OXYGEN_TANK_MEDIUM.full(), GearSlots.LAST));
+        context.waitTicks(5);
+        check(world.getServer().computeOnServer(s -> Gear.of(s.getPlayerList().getPlayers().getFirst()).right().is(SIItems.OXYGEN_TANK_MEDIUM)), "creative mode cannot fill the slots");
+        context.setScreen(() -> {
+            var c = net.minecraft.client.Minecraft.getInstance();
+            return new CreativeModeInventoryScreen(c.player, c.player.connection.enabledFeatures(), false);
+        });
+        context.waitTicks(4);
+        context.runOnClient(c -> {
+            try {
+                var tab = CreativeModeInventoryScreen.class.getDeclaredMethod("showTab", CreativeModeTab.class);
+                tab.setAccessible(true);
+                tab.invoke(c.gui.screen(), BuiltInRegistries.CREATIVE_MODE_TAB.stream().filter(t -> t.getType() == CreativeModeTab.Type.INVENTORY).findFirst().orElseThrow());
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        context.waitTicks(4);
+        shot("window_creative");
+        context.runOnClient(c -> c.gui.setScreen(null));
+        server((p, level) -> p.setGameMode(GameType.SURVIVAL));
+        context.waitTicks(5);
+    }
+
+    private void click(int slot) {
+        context.runOnClient(c -> c.gameMode.handleContainerInput(c.player.inventoryMenu.containerId, slot, 0, ContainerInput.QUICK_MOVE, c.player));
+    }
+
+    /** The star map: all of it, the Earth and its moons, a planet with a ring, the other star. */
+    private void stars() {
+        context.setScreen(StarMapScreen::new);
+        context.waitTicks(70);
+        shot("map_all");
+        for (String id : List.of("moon", "saturn", "europa")) {
+            context.runOnClient(c -> ((StarMapScreen) c.gui.screen()).choose(id));
+            context.waitTicks(60);
+            shot("map_" + id);
+        }
+        context.runOnClient(c -> ((StarMapScreen) c.gui.screen()).travel("proxima"));
+        context.waitTicks(70);
+        shot("map_proxima");
+        context.runOnClient(c -> c.gui.setScreen(null));
+        context.waitTicks(3);
     }
 
     private <T extends Mob> void put(EntityType<T> type, double x, double z, Consumer<T> then) {
@@ -590,6 +655,8 @@ public final class MoonClientTests implements FabricClientGameTest {
         context.getInput().lookAt(0, 6);
         context.waitTicks(20);
         shot("hall_vault");
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 4.5)); // where there is room to jump
+        context.waitTicks(20);
         relics();
         clear();
         server((p, level) -> {

@@ -89,7 +89,6 @@ public record Life(float breath, float warmth, int seconds, Threat threat, int c
     public static void init() {
         rest();
         Gear.init();
-        GearMenu.init();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             for (ServerPlayer p : level.players()) {
                 if ((p.tickCount + p.getId()) % 20 == 0 && p.isAlive()) {

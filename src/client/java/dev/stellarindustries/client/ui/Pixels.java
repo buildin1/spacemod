@@ -27,24 +27,28 @@ public final class Pixels {
 
     /** A number on small wheels, like the mileage of a car: a wheel turns on while the one to its right passes nine. */
     public static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha) {
+        rolling(g, font, value, x, y, rgb, alpha, false);
+    }
+
+    public static void rolling(GuiGraphicsExtractor g, Font font, double value, int x, int y, int rgb, double alpha, boolean shadow) {
         value = Math.max(0, value);
         int width = rollingWidth(value), at = x + width, c = alpha(rgb, alpha);
         int digits = wheels(value);
-        g.enableScissor(x - 1, y - 1, x + width + 1, y + 9);
+        g.enableScissor(x - 1, y - 1, x + width + 1, y + 10);
         double place = 1;
         for (int k = 0; k < digits; k++, place *= 10) {
             if (k > 0 && k % 3 == 0) {
                 at -= 3;
-                g.text(font, ",", at + 1, y, c, false);
+                g.text(font, ",", at + 1, y, c, shadow);
             }
             at -= 6;
             double turned = value / place, part = turned - Math.floor(turned), step = k == 0 ? part : Math.max(0, part * place - place + 1);
             int digit = (int) (Math.floor(turned) % 10), up = (int) Math.round(Ease.smooth(step) * 10);
             if (k == 0 || turned >= 1) {
-                g.text(font, String.valueOf(digit), at, y - up, c, false);
+                g.text(font, String.valueOf(digit), at, y - up, c, shadow);
             }
             if (up > 0) {
-                g.text(font, String.valueOf((digit + 1) % 10), at, y + 10 - up, c, false);
+                g.text(font, String.valueOf((digit + 1) % 10), at, y + 10 - up, c, shadow);
             }
         }
         g.disableScissor();
@@ -91,7 +95,7 @@ public final class Pixels {
     }
 
     /** The rocket seen from the side, nose along one of 16 directions, 7 pixels long. */
-    static void ship(GuiGraphicsExtractor g, double x, double y, double angle, int size, double thrust, double alpha) {
+    public static void ship(GuiGraphicsExtractor g, double x, double y, double angle, int size, double thrust, double alpha) {
         double c = Math.cos(angle), s = Math.sin(angle);
         for (int i = -5; i <= 3; i++) {
             if (i < -3 && (thrust < 0.05 || i == -5 && thrust < 0.5)) {

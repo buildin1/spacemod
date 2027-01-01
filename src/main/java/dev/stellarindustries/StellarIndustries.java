@@ -49,6 +49,7 @@ public final class StellarIndustries implements ModInitializer {
         Prints.init();
         FlightPayloads.register();
         Flights.init();
+        dev.stellarindustries.flight.ShipMark.init();
         GroundChart.init();
         Boss.init();
         Life.init();

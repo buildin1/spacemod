@@ -1,0 +1,1213 @@
+{
+ "systems": {
+  "sol": {
+   "name": "太阳系",
+   "star": "sun",
+   "ring": 262,
+   "orbits": {
+    "mercury": [
+     26,
+     2.1,
+     0.9
+    ],
+    "venus": [
+     40,
+     0.6,
+     0.62
+    ],
+    "earth": [
+     57,
+     5.3,
+     0.5
+    ],
+    "mars": [
+     75,
+     3.6,
+     0.4
+    ],
+    "asteroid_belt": [
+     95,
+     4.4,
+     0.3
+    ],
+    "ceres": [
+     95,
+     1.2,
+     0.3
+    ],
+    "jupiter": [
+     122,
+     0.9,
+     0.2
+    ],
+    "saturn": [
+     154,
+     2.7,
+     0.15
+    ],
+    "uranus": [
+     184,
+     5.8,
+     0.11
+    ],
+    "neptune": [
+     209,
+     4.2,
+     0.09
+    ],
+    "pluto": [
+     228,
+     2,
+     0.07
+    ],
+    "haumea": [
+     238,
+     0.25,
+     0.06
+    ],
+    "kuiper_belt": [
+     243,
+     5.1,
+     0.05
+    ],
+    "makemake": [
+     250,
+     3.3,
+     0.05
+    ],
+    "eris": [
+     262,
+     1.3,
+     0.04
+    ]
+   },
+   "belts": [
+    [
+     88,
+     102,
+     260,
+     "8d8578"
+    ],
+    [
+     224,
+     258,
+     240,
+     "5f6b7a"
+    ]
+   ],
+   "at": [
+    0,
+    0
+   ]
+  },
+  "proxima": {
+   "name": "比邻星系",
+   "star": "proxima",
+   "ring": 128,
+   "orbits": {
+    "proxima_d": [
+     38,
+     1.1,
+     1.3
+    ],
+    "proxima_b": [
+     70,
+     3.8,
+     0.7
+    ],
+    "proxima_c": [
+     124,
+     5.5,
+     0.2
+    ]
+   },
+   "belts": [],
+   "at": [
+    150,
+    -66
+   ]
+  }
+ },
+ "bodies": {
+  "leo": {
+   "zh": "近地轨道",
+   "parent": "earth",
+   "tier": 1,
+   "cost": 25,
+   "gravity": "失重",
+   "version": "1.0",
+   "orbitOnly": false
+  },
+  "moon": {
+   "zh": "月球",
+   "parent": "earth",
+   "tier": 1,
+   "cost": 45,
+   "gravity": "0.17",
+   "version": "1.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.5,
+    "big": 32,
+    "pal": [
+     "6e6f74",
+     "8b8b8d",
+     "a5a49f",
+     "bdbab0"
+    ],
+    "crater": 15,
+    "sea": 0.5,
+    "spin": 0.06
+   }
+  },
+  "mars": {
+   "zh": "火星",
+   "parent": null,
+   "tier": 2,
+   "cost": 90,
+   "gravity": "0.38",
+   "version": "1.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 3,
+    "big": 33,
+    "pal": [
+     "7e3a22",
+     "a2492a",
+     "c2613a",
+     "d98a5c"
+    ],
+    "crater": 5,
+    "sea": 0.6,
+    "caps": "f0ece6",
+    "spin": 0.11,
+    "air": [
+     255,
+     180,
+     130
+    ]
+   }
+  },
+  "jupiter": {
+   "zh": "木星",
+   "parent": null,
+   "tier": 3,
+   "cost": 150,
+   "gravity": "1.5",
+   "version": "1.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "gas",
+    "r": 8,
+    "big": 44,
+    "pal": [
+     "8f5a3a",
+     "b67a50",
+     "d8a878",
+     "ecd2ac",
+     "f6ead2",
+     "c98f62"
+    ],
+    "bands": 9,
+    "spot": [
+     "b5452c",
+     0.62,
+     0.34
+    ],
+    "spin": 0.28,
+    "air": [
+     255,
+     220,
+     180
+    ]
+   }
+  },
+  "venus": {
+   "zh": "金星",
+   "parent": null,
+   "tier": 3,
+   "cost": 110,
+   "gravity": "0.9",
+   "version": "1.1",
+   "orbitOnly": false,
+   "look": {
+    "kind": "cloud",
+    "r": 3.7,
+    "big": 34,
+    "pal": [
+     "b98a3e",
+     "d3a552",
+     "e6c074",
+     "f3dca0"
+    ],
+    "spin": -0.05,
+    "air": [
+     255,
+     220,
+     140
+    ]
+   }
+  },
+  "mercury": {
+   "zh": "水星",
+   "parent": null,
+   "tier": 3,
+   "cost": 130,
+   "gravity": "0.38",
+   "version": "1.1",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 2.4,
+    "big": 30,
+    "pal": [
+     "6b6058",
+     "857a70",
+     "9c9187",
+     "b3a89c"
+    ],
+    "crater": 26,
+    "spin": 0.03
+   }
+  },
+  "sun": {
+   "zh": "太阳",
+   "parent": null,
+   "tier": 4,
+   "cost": 200,
+   "gravity": "1.2",
+   "version": "1.1",
+   "orbitOnly": false,
+   "look": {
+    "kind": "star",
+    "r": 12,
+    "big": 46,
+    "pal": [
+     "ff9a1f",
+     "ffb52e",
+     "ffd35a",
+     "ffe88a",
+     "fff6cf"
+    ],
+    "spin": 0.05,
+    "glow": [
+     255,
+     170,
+     60
+    ]
+   }
+  },
+  "asteroid_belt": {
+   "zh": "小行星带",
+   "parent": null,
+   "tier": 3,
+   "cost": 140,
+   "gravity": "0.03",
+   "version": "1.2",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.6,
+    "big": 26,
+    "pal": [
+     "4d4740",
+     "665e54",
+     "7f766a",
+     "988e80"
+    ],
+    "crater": 16,
+    "lump": 0.34,
+    "spin": 0.18
+   }
+  },
+  "ceres": {
+   "zh": "谷神星",
+   "parent": null,
+   "tier": 3,
+   "cost": 145,
+   "gravity": "0.05",
+   "version": "1.2",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.6,
+    "big": 27,
+    "pal": [
+     "4c4d50",
+     "5f6063",
+     "737476",
+     "88898a"
+    ],
+    "crater": 18,
+    "spots": "ffffff",
+    "spin": 0.15
+   }
+  },
+  "europa": {
+   "zh": "木卫二",
+   "parent": "jupiter",
+   "tier": 3,
+   "cost": 150,
+   "gravity": "0.13",
+   "version": "1.2",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.4,
+    "big": 28,
+    "pal": [
+     "b9c4cc",
+     "d2dade",
+     "e7ecec",
+     "f6f8f4"
+    ],
+    "crack": "9a5a3c",
+    "spin": 0.1
+   }
+  },
+  "saturn": {
+   "zh": "土星",
+   "parent": null,
+   "tier": 5,
+   "cost": 210,
+   "gravity": "光环 0.1，大气 1.1",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "gas",
+    "r": 7,
+    "big": 36,
+    "pal": [
+     "b08a55",
+     "cba76c",
+     "e2c58c",
+     "f0dcae",
+     "f7ebca"
+    ],
+    "bands": 11,
+    "ring": [
+     "c9b48a",
+     "8f7f62",
+     "e6d6ae"
+    ],
+    "spin": 0.25,
+    "air": [
+     255,
+     235,
+     190
+    ]
+   }
+  },
+  "titan": {
+   "zh": "土卫六",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 215,
+   "gravity": "0.14",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "cloud",
+    "r": 1.8,
+    "big": 29,
+    "pal": [
+     "a5641f",
+     "c47e2c",
+     "db9a42",
+     "ecb660"
+    ],
+    "spin": 0.05,
+    "air": [
+     255,
+     180,
+     90
+    ]
+   }
+  },
+  "uranus": {
+   "zh": "天王星",
+   "parent": null,
+   "tier": 5,
+   "cost": 230,
+   "gravity": "0.9",
+   "version": "1.5",
+   "orbitOnly": false,
+   "look": {
+    "kind": "gas",
+    "r": 5.4,
+    "big": 36,
+    "pal": [
+     "6fb9c4",
+     "84cbd3",
+     "9adbe0",
+     "b2e8ea"
+    ],
+    "bands": 5,
+    "ring": [
+     "5a7f88",
+     "3a545c",
+     "5a7f88"
+    ],
+    "thin": 1,
+    "tip": 1.5,
+    "spin": 0.16,
+    "air": [
+     170,
+     240,
+     250
+    ]
+   }
+  },
+  "neptune": {
+   "zh": "海王星",
+   "parent": null,
+   "tier": 5,
+   "cost": 240,
+   "gravity": "1.1",
+   "version": "1.5",
+   "orbitOnly": false,
+   "look": {
+    "kind": "gas",
+    "r": 5.2,
+    "big": 36,
+    "pal": [
+     "1f3f9a",
+     "2a55b8",
+     "3b70d2",
+     "5a93e6",
+     "8fbcf5"
+    ],
+    "bands": 6,
+    "spot": [
+     "173078",
+     0.58,
+     0.3
+    ],
+    "spin": 0.2,
+    "air": [
+     110,
+     160,
+     255
+    ]
+   }
+  },
+  "pluto": {
+   "zh": "冥王星",
+   "parent": null,
+   "tier": 5,
+   "cost": 245,
+   "gravity": "0.06",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.8,
+    "big": 28,
+    "pal": [
+     "6b4630",
+     "97704f",
+     "c6a884",
+     "e6d3b6"
+    ],
+    "crater": 9,
+    "heart": "f7ecd8",
+    "spin": 0.05
+   }
+  },
+  "haumea": {
+   "zh": "妊神星",
+   "parent": null,
+   "tier": 5,
+   "cost": 250,
+   "gravity": "两端 0.06，赤道 0.02",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.7,
+    "big": 27,
+    "pal": [
+     "b8c2c8",
+     "d0d8dc",
+     "e6ebec",
+     "ffffff"
+    ],
+    "crack": "a8b2b8",
+    "egg": 1.5,
+    "ring": [
+     "8a9aa4",
+     "566069",
+     "8a9aa4"
+    ],
+    "thin": 1,
+    "spin": 0.6
+   }
+  },
+  "makemake": {
+   "zh": "鸟神星",
+   "parent": null,
+   "tier": 5,
+   "cost": 250,
+   "gravity": "0.05",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.7,
+    "big": 27,
+    "pal": [
+     "7c3b2b",
+     "9c5440",
+     "bb7158",
+     "d69a80"
+    ],
+    "crater": 4,
+    "spin": 0.1
+   }
+  },
+  "eris": {
+   "zh": "阋神星",
+   "parent": null,
+   "tier": 5,
+   "cost": 250,
+   "gravity": "0.08",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.8,
+    "big": 28,
+    "pal": [
+     "bcc2c6",
+     "d4d8da",
+     "e9ebeb",
+     "ffffff"
+    ],
+    "crack": "c4cacd",
+    "spin": 0.09
+   }
+  },
+  "proxima": {
+   "zh": "比邻星",
+   "parent": null,
+   "tier": 6,
+   "cost": 300,
+   "gravity": "1.2",
+   "version": "2.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "star",
+    "r": 9,
+    "big": 44,
+    "pal": [
+     "8e1f12",
+     "b8321a",
+     "db4f26",
+     "f4783a",
+     "ffb070"
+    ],
+    "spin": 0.07,
+    "glow": [
+     255,
+     80,
+     40
+    ]
+   }
+  },
+  "proxima_b": {
+   "zh": "比邻星 b",
+   "parent": null,
+   "tier": 6,
+   "cost": 280,
+   "gravity": "1.1",
+   "version": "2.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "earth",
+    "r": 4,
+    "big": 35,
+    "pal": [
+     "7a2e2a",
+     "2b4a6c"
+    ],
+    "spin": 0,
+    "air": [
+     255,
+     150,
+     120
+    ],
+    "alien": 1
+   }
+  },
+  "proxima_c": {
+   "zh": "比邻星 c",
+   "parent": null,
+   "tier": 6,
+   "cost": 300,
+   "gravity": "0.7",
+   "version": "2.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 5,
+    "big": 36,
+    "pal": [
+     "5a6f8c",
+     "748aa8",
+     "93a8c2",
+     "b9cadc"
+    ],
+    "crack": "dfe9f4",
+    "ghost": 1,
+    "spin": 0.06
+   }
+  },
+  "proxima_d": {
+   "zh": "比邻星 d",
+   "parent": null,
+   "tier": 6,
+   "cost": 290,
+   "gravity": "0.6",
+   "version": "2.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 2.2,
+    "big": 28,
+    "pal": [
+     "3b1a16",
+     "5c241b",
+     "8a3320",
+     "d1582a"
+    ],
+    "crater": 4,
+    "crackle": "ff8a3a",
+    "spin": 0.2
+   }
+  },
+  "phobos": {
+   "zh": "火卫一",
+   "parent": "mars",
+   "tier": 2,
+   "cost": 85,
+   "gravity": "0.01",
+   "version": "1.1",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1,
+    "big": 24,
+    "pal": [
+     "4f453e",
+     "63574e",
+     "776a5f",
+     "8b7d70"
+    ],
+    "crater": 20,
+    "lump": 0.26,
+    "spin": 0.2
+   }
+  },
+  "io": {
+   "zh": "木卫一",
+   "parent": "jupiter",
+   "tier": 3,
+   "cost": 148,
+   "gravity": "0.18",
+   "version": "1.3",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.4,
+    "big": 28,
+    "pal": [
+     "a8872f",
+     "d3b23f",
+     "ecd765",
+     "f6ecaa"
+    ],
+    "crater": 0,
+    "spots": "c2401e",
+    "blot": "3a2a1a",
+    "spin": 0.1
+   }
+  },
+  "ganymede": {
+   "zh": "木卫三",
+   "parent": "jupiter",
+   "tier": 3,
+   "cost": 146,
+   "gravity": "0.15",
+   "version": "1.3",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.6,
+    "big": 29,
+    "pal": [
+     "6d665d",
+     "8a8277",
+     "a69d90",
+     "c4bcae"
+    ],
+    "crack": "d8d4c8",
+    "crater": 10,
+    "spin": 0.08
+   }
+  },
+  "callisto": {
+   "zh": "木卫四",
+   "parent": "jupiter",
+   "tier": 3,
+   "cost": 142,
+   "gravity": "0.13",
+   "version": "1.3",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.6,
+    "big": 29,
+    "pal": [
+     "3c3833",
+     "514b44",
+     "686057",
+     "8b8377"
+    ],
+    "crater": 44,
+    "spin": 0.07
+   }
+  },
+  "enceladus": {
+   "zh": "土卫二",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 212,
+   "gravity": "0.01",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.2,
+    "big": 26,
+    "pal": [
+     "cfdde6",
+     "e2ecf1",
+     "f2f8fa",
+     "ffffff"
+    ],
+    "crack": "5fb7d8",
+    "spin": 0.1,
+    "jets": 1
+   }
+  },
+  "iapetus": {
+   "zh": "土卫八",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 218,
+   "gravity": "0.02",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "half",
+    "r": 1.4,
+    "big": 27,
+    "pal": [
+     "2c251f",
+     "3b322a",
+     "cfccc4",
+     "f0eee8"
+    ],
+    "spin": 0.05
+   }
+  },
+  "miranda": {
+   "zh": "天卫五",
+   "parent": "uranus",
+   "tier": 5,
+   "cost": 232,
+   "gravity": "0.01",
+   "version": "1.5",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.1,
+    "big": 26,
+    "pal": [
+     "73777b",
+     "8e9295",
+     "a9acad",
+     "c5c7c5"
+    ],
+    "crack": "4b4f54",
+    "crater": 8,
+    "spin": 0.07
+   }
+  },
+  "triton": {
+   "zh": "海卫一",
+   "parent": "neptune",
+   "tier": 5,
+   "cost": 242,
+   "gravity": "0.08",
+   "version": "1.5",
+   "orbitOnly": false,
+   "look": {
+    "kind": "ice",
+    "r": 1.4,
+    "big": 27,
+    "pal": [
+     "b08d86",
+     "c8a79e",
+     "dfc4b9",
+     "f2e2d8"
+    ],
+    "crack": "8a6a63",
+    "streak": 1,
+    "spin": -0.07
+   }
+  },
+  "charon": {
+   "zh": "冥卫一",
+   "parent": "pluto",
+   "tier": 5,
+   "cost": 245,
+   "gravity": "0.03",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.3,
+    "big": 25,
+    "pal": [
+     "6d6c6e",
+     "838284",
+     "9a9998",
+     "b2b0ac"
+    ],
+    "crater": 14,
+    "pole": "7e4433",
+    "spin": 0.05
+   }
+  },
+  "kuiper_belt": {
+   "zh": "柯伊伯带",
+   "parent": null,
+   "tier": 5,
+   "cost": 248,
+   "gravity": "失重",
+   "version": "1.6",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.4,
+    "big": 25,
+    "pal": [
+     "5a2f24",
+     "73402f",
+     "8c543e",
+     "a86c52"
+    ],
+    "crater": 7,
+    "lump": 0.4,
+    "spin": 0.07
+   }
+  },
+  "deimos": {
+   "zh": "火卫二",
+   "parent": "mars",
+   "tier": 2,
+   "cost": 88,
+   "gravity": "",
+   "version": "1.2",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1,
+    "big": 20,
+    "pal": [
+     "6e6252",
+     "827562",
+     "968874",
+     "a99b86"
+    ],
+    "crater": 7,
+    "lump": 0.2,
+    "spin": 0.12
+   }
+  },
+  "amalthea": {
+   "zh": "木卫五",
+   "parent": "jupiter",
+   "tier": 3,
+   "cost": 149,
+   "gravity": "",
+   "version": "1.3",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1,
+    "big": 19,
+    "pal": [
+     "6b2f20",
+     "863f2a",
+     "a05237",
+     "b96a4a"
+    ],
+    "crater": 9,
+    "lump": 0.3,
+    "spin": 0.24
+   }
+  },
+  "mimas": {
+   "zh": "土卫一",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 211,
+   "gravity": "",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1.1,
+    "big": 24,
+    "pal": [
+     "8b8d90",
+     "a3a5a7",
+     "babcbc",
+     "d1d2cf"
+    ],
+    "crater": 14,
+    "huge": 1,
+    "spin": 0.1
+   }
+  },
+  "hyperion": {
+   "zh": "土卫七",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 216,
+   "gravity": "",
+   "version": "1.4",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1,
+    "big": 22,
+    "pal": [
+     "5f4b3a",
+     "7d6650",
+     "9b836a",
+     "b59d83"
+    ],
+    "crater": 60,
+    "lump": 0.28,
+    "spin": 0.3
+   }
+  },
+  "proteus": {
+   "zh": "海卫八",
+   "parent": "neptune",
+   "tier": 5,
+   "cost": 241,
+   "gravity": "",
+   "version": "1.5",
+   "orbitOnly": false,
+   "look": {
+    "kind": "rock",
+    "r": 1,
+    "big": 20,
+    "pal": [
+     "3f4245",
+     "515457",
+     "64676a",
+     "7a7c7e"
+    ],
+    "crater": 14,
+    "lump": 0.18,
+    "spin": 0.1
+   }
+  },
+  "tethys": {
+   "zh": "土卫三",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 214,
+   "gravity": "",
+   "version": "1.4",
+   "orbitOnly": true,
+   "look": {
+    "kind": "ice",
+    "r": 1.2,
+    "big": 24,
+    "pal": [
+     "aeb4b8",
+     "c4c9cb",
+     "d9dcdb",
+     "ecedea"
+    ],
+    "crack": "98a0a5",
+    "crater": 14,
+    "spin": 0.09
+   }
+  },
+  "dione": {
+   "zh": "土卫四",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 214,
+   "gravity": "",
+   "version": "1.4",
+   "orbitOnly": true,
+   "look": {
+    "kind": "ice",
+    "r": 1.2,
+    "big": 24,
+    "pal": [
+     "a2a7ab",
+     "babebf",
+     "d2d4d2",
+     "ffffff"
+    ],
+    "crack": "ffffff",
+    "crater": 12,
+    "spin": 0.09
+   }
+  },
+  "rhea": {
+   "zh": "土卫五",
+   "parent": "saturn",
+   "tier": 5,
+   "cost": 214,
+   "gravity": "",
+   "version": "1.4",
+   "orbitOnly": true,
+   "look": {
+    "kind": "rock",
+    "r": 1.3,
+    "big": 25,
+    "pal": [
+     "8f9396",
+     "a8abac",
+     "c0c2c0",
+     "d8d9d4"
+    ],
+    "crater": 28,
+    "spin": 0.08
+   }
+  },
+  "ariel": {
+   "zh": "天卫一",
+   "parent": "uranus",
+   "tier": 5,
+   "cost": 233,
+   "gravity": "",
+   "version": "1.5",
+   "orbitOnly": true,
+   "look": {
+    "kind": "ice",
+    "r": 1.2,
+    "big": 24,
+    "pal": [
+     "8e9296",
+     "a8abad",
+     "c1c3c2",
+     "dbdcd8"
+    ],
+    "crack": "6a6f74",
+    "crater": 9,
+    "spin": 0.08
+   }
+  },
+  "umbriel": {
+   "zh": "天卫二",
+   "parent": "uranus",
+   "tier": 5,
+   "cost": 233,
+   "gravity": "",
+   "version": "1.5",
+   "orbitOnly": true,
+   "look": {
+    "kind": "rock",
+    "r": 1.2,
+    "big": 24,
+    "pal": [
+     "3d4044",
+     "4f5256",
+     "626568",
+     "787a7b"
+    ],
+    "crater": 26,
+    "spin": 0.08
+   }
+  },
+  "titania": {
+   "zh": "天卫三",
+   "parent": "uranus",
+   "tier": 5,
+   "cost": 233,
+   "gravity": "",
+   "version": "1.5",
+   "orbitOnly": true,
+   "look": {
+    "kind": "ice",
+    "r": 1.3,
+    "big": 25,
+    "pal": [
+     "7c7671",
+     "96908a",
+     "b0aaa3",
+     "c9c4bc"
+    ],
+    "crack": "5d5853",
+    "crater": 12,
+    "spin": 0.07
+   }
+  },
+  "oberon": {
+   "zh": "天卫四",
+   "parent": "uranus",
+   "tier": 5,
+   "cost": 233,
+   "gravity": "",
+   "version": "1.5",
+   "orbitOnly": true,
+   "look": {
+    "kind": "rock",
+    "r": 1.3,
+    "big": 25,
+    "pal": [
+     "655a54",
+     "7d716a",
+     "958981",
+     "aea29a"
+    ],
+    "crater": 26,
+    "spin": 0.07
+   }
+  },
+  "earth": {
+   "zh": "地球",
+   "parent": null,
+   "tier": 0,
+   "cost": 0,
+   "gravity": "1",
+   "version": "1.0",
+   "orbitOnly": false,
+   "look": {
+    "kind": "earth",
+    "r": 4,
+    "big": 36,
+    "pal": [],
+    "spin": 0.12,
+    "air": [
+     120,
+     190,
+     255
+    ]
+   }
+  }
+ }
+}

@@ -1,1282 +1,1350 @@
 {
-  "bauxite_ore": [
-    "Bauxite Ore",
-    "铝土矿石"
-  ],
-  "deepslate_bauxite_ore": [
-    "Deepslate Bauxite Ore",
-    "深板岩铝土矿石"
-  ],
-  "cassiterite_ore": [
-    "Cassiterite Ore",
-    "锡石矿石"
-  ],
-  "deepslate_cassiterite_ore": [
-    "Deepslate Cassiterite Ore",
-    "深板岩锡石矿石"
-  ],
-  "galena_ore": [
-    "Galena Ore",
-    "方铅矿石"
-  ],
-  "deepslate_galena_ore": [
-    "Deepslate Galena Ore",
-    "深板岩方铅矿石"
-  ],
-  "silica_sand": [
-    "Silica Sand",
-    "石英砂"
-  ],
-  "raw_aluminum": [
-    "Raw Aluminum",
-    "粗铝"
-  ],
-  "aluminum_ingot": [
-    "Aluminum Ingot",
-    "铝锭"
-  ],
-  "aluminum_nugget": [
-    "Aluminum Nugget",
-    "铝粒"
-  ],
-  "aluminum_plate": [
-    "Aluminum Plate",
-    "铝板"
-  ],
-  "aluminum_dust": [
-    "Crushed Aluminum",
-    "铝矿粉"
-  ],
-  "aluminum_block": [
-    "Block of Aluminum",
-    "铝块"
-  ],
-  "raw_aluminum_block": [
-    "Block of Raw Aluminum",
-    "粗铝块"
-  ],
-  "raw_tin": [
-    "Raw Tin",
-    "粗锡"
-  ],
-  "tin_ingot": [
-    "Tin Ingot",
-    "锡锭"
-  ],
-  "tin_nugget": [
-    "Tin Nugget",
-    "锡粒"
-  ],
-  "tin_plate": [
-    "Tin Plate",
-    "锡板"
-  ],
-  "tin_dust": [
-    "Crushed Tin",
-    "锡矿粉"
-  ],
-  "tin_block": [
-    "Block of Tin",
-    "锡块"
-  ],
-  "raw_tin_block": [
-    "Block of Raw Tin",
-    "粗锡块"
-  ],
-  "raw_lead": [
-    "Raw Lead",
-    "粗铅"
-  ],
-  "lead_ingot": [
-    "Lead Ingot",
-    "铅锭"
-  ],
-  "lead_nugget": [
-    "Lead Nugget",
-    "铅粒"
-  ],
-  "lead_plate": [
-    "Lead Plate",
-    "铅板"
-  ],
-  "lead_dust": [
-    "Crushed Lead",
-    "铅矿粉"
-  ],
-  "lead_block": [
-    "Block of Lead",
-    "铅块"
-  ],
-  "raw_lead_block": [
-    "Block of Raw Lead",
-    "粗铅块"
-  ],
-  "steel_ingot": [
-    "Steel Ingot",
-    "钢锭"
-  ],
-  "steel_nugget": [
-    "Steel Nugget",
-    "钢粒"
-  ],
-  "steel_plate": [
-    "Steel Plate",
-    "钢板"
-  ],
-  "steel_block": [
-    "Block of Steel",
-    "钢块"
-  ],
-  "titanium_ingot": [
-    "Titanium Ingot",
-    "钛锭"
-  ],
-  "titanium_nugget": [
-    "Titanium Nugget",
-    "钛粒"
-  ],
-  "titanium_plate": [
-    "Titanium Plate",
-    "钛板"
-  ],
-  "titanium_block": [
-    "Block of Titanium",
-    "钛块"
-  ],
-  "iron_dust": [
-    "Crushed Iron",
-    "铁矿粉"
-  ],
-  "copper_dust": [
-    "Crushed Copper",
-    "铜矿粉"
-  ],
-  "gold_dust": [
-    "Crushed Gold",
-    "金矿粉"
-  ],
-  "silica": [
-    "Silica",
-    "石英粉"
-  ],
-  "ilmenite": [
-    "Ilmenite",
-    "钛铁矿"
-  ],
-  "silicon_wafer": [
-    "Silicon Wafer",
-    "硅片"
-  ],
-  "basic_chip": [
-    "Basic Chip",
-    "基础芯片"
-  ],
-  "solar_cell": [
-    "Solar Cell",
-    "太阳能片"
-  ],
-  "motor": [
-    "Motor",
-    "电机"
-  ],
-  "battery": [
-    "Battery",
-    "小电池"
-  ],
-  "valve": [
-    "Valve",
-    "阀门"
-  ],
-  "filter": [
-    "Filter",
-    "滤芯"
-  ],
-  "sealed_fabric": [
-    "Sealed Fabric",
-    "密封布"
-  ],
-  "pressure_glass_lens": [
-    "Pressure Glass Lens",
-    "抗压镜片"
-  ],
-  "flight_data": [
-    "Number Seven's Flight Data",
-    "七号的飞行数据"
-  ],
-  "rocket_nose_t1": [
-    "Tier 1 Nose Cone",
-    "一阶船头"
-  ],
-  "rocket_hull_t1": [
-    "Tier 1 Hull",
-    "一阶船身"
-  ],
-  "rocket_engine_t1": [
-    "Chemical Engine",
-    "化学引擎"
-  ],
-  "basic_fins": [
-    "Basic Fins",
-    "标准尾翼"
-  ],
-  "landing_legs": [
-    "Landing Legs",
-    "着陆腿"
-  ],
-  "oxygen_tank_small": [
-    "Small Oxygen Tank",
-    "小氧气瓶"
-  ],
-  "oxygen_tank_medium": [
-    "Medium Oxygen Tank",
-    "中氧气瓶"
-  ],
-  "oxygen_tank_large": [
-    "Large Oxygen Tank",
-    "大氧气瓶"
-  ],
-  "crude_oil": [
-    "Crude Oil",
-    "原油"
-  ],
-  "rocket_fuel": [
-    "Rocket Fuel",
-    "火箭燃料"
-  ],
-  "liquid_oxygen": [
-    "Liquid Oxygen",
-    "液氧"
-  ],
-  "hydrogen": [
-    "Hydrogen",
-    "氢气"
-  ],
-  "crude_oil_bucket": [
-    "Crude Oil Bucket",
-    "原油桶"
-  ],
-  "rocket_fuel_bucket": [
-    "Rocket Fuel Bucket",
-    "火箭燃料桶"
-  ],
-  "liquid_oxygen_bucket": [
-    "Liquid Oxygen Bucket",
-    "液氧桶"
-  ],
-  "aluminum_wire": [
-    "Aluminum Wire",
-    "铝电线"
-  ],
-  "fluid_pipe": [
-    "Fluid Pipe",
-    "流体管"
-  ],
-  "hand_press": [
-    "Hand Press",
-    "手摇压板机"
-  ],
-  "coal_generator": [
-    "Coal Generator",
-    "燃煤发电机"
-  ],
-  "solar_panel": [
-    "Solar Panel",
-    "太阳能板"
-  ],
-  "battery_box": [
-    "Battery Box",
-    "电池箱"
-  ],
-  "electric_press": [
-    "Electric Press",
-    "电动压板机"
-  ],
-  "crusher": [
-    "Crusher",
-    "粉碎机"
-  ],
-  "electric_furnace": [
-    "Electric Furnace",
-    "电炉"
-  ],
-  "arc_furnace": [
-    "Arc Furnace",
-    "电弧炉"
-  ],
-  "circuit_fabricator": [
-    "Circuit Fabricator",
-    "电路制造机"
-  ],
-  "fluid_tank": [
-    "Fluid Tank",
-    "储液罐"
-  ],
-  "refinery": [
-    "Refinery",
-    "炼油厂"
-  ],
-  "electrolyzer": [
-    "Electrolyzer",
-    "电解机"
-  ],
-  "oxygen_collector": [
-    "Oxygen Collector",
-    "集氧机"
-  ],
-  "oxygen_compressor": [
-    "Oxygen Compressor",
-    "充氧机"
-  ],
-  "oxygen_sealer": [
-    "Oxygen Sealer",
-    "密封机"
-  ],
-  "oxygen_bubbler": [
-    "Oxygen Bubbler",
-    "气泡机"
-  ],
-  "fuel_pump": [
-    "Fuel Pump",
-    "加油机"
-  ],
-  "assembly_gantry": [
-    "Assembly Gantry",
-    "吊臂"
-  ],
-  "gui.stellar_industries.empty": [
-    "Empty",
-    "空的"
-  ],
-  "gui.stellar_industries.tank": [
-    "%s: %s of %s mB",
-    "%s：%s / %s 毫桶"
-  ],
-  "gui.stellar_industries.power": [
-    "%s of %s E",
-    "电量 %s / %s"
-  ],
-  "gui.stellar_industries.uses": [
-    "uses %s E/t",
-    "每刻用电 %s"
-  ],
-  "gui.stellar_industries.makes": [
-    "makes %s E/t",
-    "每刻发电 %s"
-  ],
-  "gui.stellar_industries.percent": [
-    "%s%%",
-    "%s%%"
-  ],
-  "gui.stellar_industries.room": [
-    "Room of %s blocks, air pressure %s%%",
-    "房间 %s 格，气压 %s%%"
-  ],
-  "gui.stellar_industries.leaves": [
-    "%s of %s leaves in reach",
-    "附近树叶 %s / %s"
-  ],
-  "gui.stellar_industries.sun": [
-    "Sunlight %s%%",
-    "日照 %s%%"
-  ],
-  "gui.stellar_industries.radius": [
-    "Bubble radius %s blocks",
-    "气泡半径 %s 格"
-  ],
-  "gui.stellar_industries.bottle": [
-    "Bottle %s%% full",
-    "瓶子已充 %s%%"
-  ],
-  "gui.stellar_industries.fuel.far": [
-    "%s more mB for a trip there and back",
-    "再加 %s 毫桶就能往返"
-  ],
-  "gui.stellar_industries.fuel.ok": [
-    "Enough for a trip there and back",
-    "够往返一趟"
-  ],
-  "gui.stellar_industries.hole": [
-    "Leak: %s",
-    "漏气处：%s"
-  ],
-  "gui.stellar_industries.up": [
-    "%s up",
-    "上方 %s 格"
-  ],
-  "gui.stellar_industries.down": [
-    "%s down",
-    "下方 %s 格"
-  ],
-  "gui.stellar_industries.north": [
-    "%s north",
-    "北边 %s 格"
-  ],
-  "gui.stellar_industries.south": [
-    "%s south",
-    "南边 %s 格"
-  ],
-  "gui.stellar_industries.east": [
-    "%s east",
-    "东边 %s 格"
-  ],
-  "gui.stellar_industries.west": [
-    "%s west",
-    "西边 %s 格"
-  ],
-  "state.stellar_industries.idle": [
-    "Idle",
-    "待机"
-  ],
-  "state.stellar_industries.running": [
-    "Running",
-    "运转中"
-  ],
-  "state.stellar_industries.no_power": [
-    "No power",
-    "没有电"
-  ],
-  "state.stellar_industries.full": [
-    "Output is full",
-    "出口满了"
-  ],
-  "state.stellar_industries.trouble": [
-    "Needs you",
-    "需要处理"
-  ],
-  "note.stellar_industries.1": [
-    "Full, the fire is waiting",
-    "电满了，炉火先停着"
-  ],
-  "note.stellar_industries.2": [
-    "Needs open sky",
-    "上方要能看见天空"
-  ],
-  "note.stellar_industries.3": [
-    "The Sun is down",
-    "太阳下山了"
-  ],
-  "note.stellar_industries.4": [
-    "No leaves nearby",
-    "附近没有树叶"
-  ],
-  "note.stellar_industries.5": [
-    "The room leaks, follow the sparks",
-    "房间漏气，跟着光点走"
-  ],
-  "note.stellar_industries.6": [
-    "The room is too large or open",
-    "房间太大，或者没封住"
-  ],
-  "note.stellar_industries.7": [
-    "Needs oxygen",
-    "没有氧气"
-  ],
-  "note.stellar_industries.8": [
-    "Checking the room",
-    "正在检查房间"
-  ],
-  "note.stellar_industries.9": [
-    "No rocket within 4 blocks",
-    "4 格内没有火箭"
-  ],
-  "note.stellar_industries.10": [
-    "The rocket is full",
-    "火箭加满了"
-  ],
-  "note.stellar_industries.11": [
-    "Needs rocket fuel",
-    "没有火箭燃料"
-  ],
-  "note.stellar_industries.12": [
-    "Put me next to a 3×3 launch pad",
-    "把我放在 3×3 发射台旁边"
-  ],
-  "note.stellar_industries.13": [
-    "There is a rocket on the pad already",
-    "发射台上已经有火箭了"
-  ],
-  "note.stellar_industries.14": [
-    "Put in an oxygen tank",
-    "放一个氧气瓶进来"
-  ],
-  "note.stellar_industries.15": [
-    "The tank is full",
-    "瓶子充满了"
-  ],
-  "tooltip.stellar_industries.oxygen": [
-    "Oxygen for %s:%s of %s min",
-    "氧气还够 %s 分 %s 秒，满瓶 %s 分钟"
-  ],
-  "ilmenite_ore": [
-    "Ilmenite Ore",
-    "钛铁矿石"
-  ],
-  "lunar_ice_ore": [
-    "Shadow Ice",
-    "永影水冰"
-  ],
-  "rare_earth_ore": [
-    "Rare Earth Rock",
-    "稀土岩"
-  ],
-  "helium3_regolith": [
-    "Helium-3 Regolith",
-    "含氦月壤"
-  ],
-  "lunar_ice": [
-    "Lunar Ice",
-    "水冰"
-  ],
-  "helium3_dust": [
-    "Helium-3 Dust",
-    "氦 3 尘"
-  ],
-  "rare_earth": [
-    "Rare Earths",
-    "稀土"
-  ],
-  "sensor": [
-    "Sensor",
-    "传感器"
-  ],
-  "small_rocket_tube": [
-    "Small Rocket Tube",
-    "小火箭筒"
-  ],
-  "satellite_carrier": [
-    "Satellite Carrier",
-    "送星火箭"
-  ],
-  "rescue_beacon": [
-    "Rescue Beacon",
-    "求救信标"
-  ],
-  "orbital_suit": [
-    "Orbital Suit",
-    "轨道服"
-  ],
-  "airlock_frame": [
-    "Airlock Frame",
-    "气闸框"
-  ],
-  "airlock_controller": [
-    "Airlock Controller",
-    "气闸控制器"
-  ],
-  "airlock_door": [
-    "Airlock Door",
-    "气闸门"
-  ],
-  "suit_bench": [
-    "Suit Workbench",
-    "宇航服工作台"
-  ],
-  "entity.stellar_industries.satellite_carrier": [
-    "Satellite Carrier",
-    "送星火箭"
-  ],
-  "gui.stellar_industries.gear": [
-    "Space suit",
-    "宇航服"
-  ],
-  "gui.stellar_industries.gear.none": [
-    "Put on a suit first",
-    "先穿上宇航服"
-  ],
-  "gui.stellar_industries.gear.oxygen": [
-    "Oxygen %s",
-    "氧气 %s"
-  ],
-  "gui.stellar_industries.gear.limit": [
-    "Down to %s °C",
-    "保暖到 %s °C"
-  ],
-  "gui.stellar_industries.life.ever": [
-    "Safe",
-    "安全"
-  ],
-  "gui.stellar_industries.life.left": [
-    "You can stay",
-    "还能撑"
-  ],
-  "gui.stellar_industries.life.no_suit": [
-    "No air here!",
-    "这里没有空气！"
-  ],
-  "gui.stellar_industries.life.no_oxygen": [
-    "Out of oxygen!",
-    "氧气用完了！"
-  ],
-  "gui.stellar_industries.life.cold": [
-    "Too cold, get into the Sun",
-    "太冷了，去晒太阳"
-  ],
-  "gui.stellar_industries.check": [
-    "Before you go",
-    "出发前检查"
-  ],
-  "gui.stellar_industries.check.landing": [
-    "Before you get out",
-    "下船前检查"
-  ],
-  "gui.stellar_industries.check.suit": [
-    "Space suit",
-    "宇航服"
-  ],
-  "gui.stellar_industries.check.oxygen": [
-    "Oxygen for the Moon",
-    "月面用的氧气"
-  ],
-  "gui.stellar_industries.check.fuel": [
-    "Fuel for the way back",
-    "回程燃料"
-  ],
-  "gui.stellar_industries.check.beacon": [
-    "Rescue beacon",
-    "求救信标"
-  ],
-  "gui.stellar_industries.check.missing": [
-    "missing",
-    "没有"
-  ],
-  "gui.stellar_industries.check.optional": [
-    "good to have",
-    "建议带上"
-  ],
-  "gui.stellar_industries.check.again": [
-    "Something is missing. Hold once more to launch anyway",
-    "还缺东西。再按住一次就照样起飞"
-  ],
-  "gui.stellar_industries.pad": [
-    "Launch pad: %s of 9",
-    "发射台：%s / 9"
-  ],
-  "key.stellar_industries.gear": [
-    "Space suit",
-    "宇航服"
-  ],
-  "message.stellar_industries.seven.orbit": [
-    "<Number Seven> I can see you all from up here! I'm sending my flight data down by parachute.",
-    "<七号> 我又看见地球了！飞行数据用降落伞给你送下去，接好。"
-  ],
-  "message.stellar_industries.sleep.no_air": [
-    "You can only sleep where there is air",
-    "有空气的地方才能睡觉"
-  ],
-  "message.stellar_industries.seven.home": [
-    "<Number Seven> There was no air left in your house up there, so I brought you back to Earth.",
-    "<七号> 你月球上的房子没有空气了，我先把你送回地球。"
-  ],
-  "message.stellar_industries.beacon.not_here": [
-    "Only needed on the Moon",
-    "在月球上才用得到"
-  ],
-  "message.stellar_industries.beacon.coming": [
-    "A ship is here for you already",
-    "已经有一艘船来接你了"
-  ],
-  "message.stellar_industries.beacon.sent": [
-    "<Number Seven> I hear you! A ship is landing %s blocks away. It has air, and fuel for the way home.",
-    "<七号> 收到！一艘船正在你 %s 格外降落，船里有空气，油够飞回家。"
-  ],
-  "subtitles.stellar_industries.breath": [
-    "Breathing",
-    "呼吸声"
-  ],
-  "subtitles.stellar_industries.warning": [
-    "Suit warning",
-    "宇航服警报"
-  ],
-  "subtitles.stellar_industries.hiss": [
-    "Air hisses",
-    "漏气声"
-  ],
-  "subtitles.stellar_industries.rocket.rumble": [
-    "Rocket rumbles",
-    "火箭低鸣"
-  ],
-  "subtitles.stellar_industries.rocket.roar": [
-    "Rocket roars",
-    "火箭咆哮"
-  ],
-  "subtitles.stellar_industries.rocket.crackle": [
-    "Exhaust crackles",
-    "尾焰爆裂"
-  ],
-  "subtitles.stellar_industries.rocket.wind": [
-    "Air rushes past",
-    "气流呼啸"
-  ],
-  "subtitles.stellar_industries.rocket.jet": [
-    "Exhaust hisses",
-    "尾焰嘶鸣"
-  ],
-  "subtitles.stellar_industries.rocket.rattle": [
-    "Cabin shakes",
-    "船舱震动"
-  ],
-  "subtitles.stellar_industries.rocket.cabin": [
-    "Cabin hums",
-    "舱内风扇声"
-  ],
-  "subtitles.stellar_industries.rocket.valves": [
-    "Valves open",
-    "阀门打开"
-  ],
-  "subtitles.stellar_industries.rocket.light": [
-    "Engine lights",
-    "引擎点火"
-  ],
-  "subtitles.stellar_industries.rocket.puff": [
-    "Jets fire",
-    "姿态喷气"
-  ],
-  "subtitles.stellar_industries.rocket.leg": [
-    "Landing leg locks",
-    "着陆腿锁定"
-  ],
-  "subtitles.stellar_industries.rocket.thud": [
-    "Rocket touches down",
-    "火箭触地"
-  ],
-  "subtitles.stellar_industries.rocket.tick": [
-    "Metal ticks",
-    "金属轻响"
-  ],
-  "subtitles.stellar_industries.rocket.creak": [
-    "Hull creaks",
-    "船壳吱呀作响"
-  ],
-  "death.attack.stellar_industries.suffocation": [
-    "%1$s ran out of air",
-    "%1$s 没有空气了"
-  ],
-  "death.attack.stellar_industries.suffocation.player": [
-    "%1$s ran out of air while fighting %2$s",
-    "%1$s 在和 %2$s 搏斗时没有空气了"
-  ],
-  "death.attack.stellar_industries.cold": [
-    "%1$s froze in the shadow of the Moon",
-    "%1$s 冻在了月球的影子里"
-  ],
-  "death.attack.stellar_industries.cold.player": [
-    "%1$s froze while fighting %2$s",
-    "%1$s 在和 %2$s 搏斗时冻僵了"
-  ],
-  "tooltip.stellar_industries.suit": [
-    "Keeps air in, and warm down to %s °C",
-    "密封，保暖到 %s °C"
-  ],
-  "tooltip.stellar_industries.suit.use": [
-    "Use it to put it on, then use oxygen tanks",
-    "拿着点右键穿上，再右键装氧气瓶"
-  ],
-  "hint.stellar_industries.bauxite_ore": [
-    "Smelt it into aluminum, most machines need plates of it",
-    "炼成铝，大多数机器都要用铝板"
-  ],
-  "hint.stellar_industries.aluminum_ingot": [
-    "Press it into plates with the hand press",
-    "用手摇压板机压成铝板"
-  ],
-  "hint.stellar_industries.hand_press": [
-    "Put an ingot in and use it a few times. No power needed",
-    "放一个锭，多点几下就压好，不用电"
-  ],
-  "hint.stellar_industries.coal_generator": [
-    "Next: aluminum wire to your machines",
-    "下一步：用铝电线接到机器上"
-  ],
-  "hint.stellar_industries.silica_sand": [
-    "Found on river beds. Heated it becomes silicon",
-    "在河床上找。加热后变成硅片"
-  ],
-  "hint.stellar_industries.circuit_fabricator": [
-    "Makes basic chips and solar cells",
-    "做基础芯片和太阳能片"
-  ],
-  "hint.stellar_industries.crude_oil_bucket": [
-    "Pour it into a refinery to get rocket fuel",
-    "倒进炼油厂，炼成火箭燃料"
-  ],
-  "hint.stellar_industries.launch_pad": [
-    "Lay 3×3 of them under open sky",
-    "在露天铺成 3×3"
-  ],
-  "hint.stellar_industries.satellite_carrier": [
-    "Set it on a launch pad. It brings back the flight data for your engine",
-    "放在发射台上发射，会带回造引擎要用的飞行数据"
-  ],
-  "hint.stellar_industries.flight_data": [
-    "Now a chemical engine can be built at the gantry",
-    "现在可以在吊臂上造化学引擎了"
-  ],
-  "hint.stellar_industries.assembly_gantry": [
-    "Next to a launch pad it puts the whole rocket together",
-    "放在发射台旁边，会把整艘火箭装起来"
-  ],
-  "hint.stellar_industries.rocket_t1": [
-    "Set it on a launch pad and fill it with the fuel pump",
-    "放上发射台，再用加油机加满"
-  ],
-  "hint.stellar_industries.fuel_pump": [
-    "Within 4 blocks of the rocket. A full tank is a trip there and back",
-    "放在火箭 4 格以内。加满够往返一趟"
-  ],
-  "hint.stellar_industries.suit_bench": [
-    "Makes the suit you need on the Moon",
-    "做登月要穿的宇航服"
-  ],
-  "hint.stellar_industries.oxygen_tank_small": [
-    "Fill it in an oxygen compressor",
-    "在充氧机里充气"
-  ],
-  "hint.stellar_industries.oxygen_compressor": [
-    "Oxygen comes from a collector near leaves, or from an electrolyzer with water",
-    "氧气来自树叶旁的集氧机，或者加水的电解机"
-  ],
-  "hint.stellar_industries.oxygen_sealer": [
-    "Fills a closed room, then you can take the helmet off",
-    "填满一个封闭房间，就能摘头盔"
-  ],
-  "hint.stellar_industries.airlock_controller": [
-    "One of these in a ring of airlock frame makes a door",
-    "和气闸框围成一圈，里面就有了门"
-  ],
-  "hint.stellar_industries.lunar_ice": [
-    "With a bucket it becomes water, and water becomes oxygen and fuel",
-    "和桶合成变成水，水能做氧气和燃料"
-  ],
-  "hint.stellar_industries.ilmenite": [
-    "The arc furnace makes titanium of it",
-    "用电弧炉炼成钛"
-  ],
-  "hint.stellar_industries.helium3_dust": [
-    "Keep it, later engines will want it",
-    "先留着，以后的引擎要用"
-  ],
-  "hint.stellar_industries.rare_earth": [
-    "Keep it, later machines will want it",
-    "先留着，以后的机器要用"
-  ],
-  "hint.stellar_industries.rescue_beacon": [
-    "Stuck on the Moon? Use it and a ship will come",
-    "困在月球上就用它，会有船来接"
-  ],
-  "moon_fluff": [
-    "Moon Fluff",
-    "月尘绒"
-  ],
-  "crab_glass": [
-    "Crab Glass",
-    "蟹壳玻璃"
-  ],
-  "suit_scrap": [
-    "Suit Scrap",
-    "旧宇航服碎布"
-  ],
-  "moondust_hare_spawn_egg": [
-    "Moondust Hare Spawn Egg",
-    "月尘兔生物蛋"
-  ],
-  "glass_crab_spawn_egg": [
-    "Glass Crab Spawn Egg",
-    "玻璃蟹生物蛋"
-  ],
-  "hollow_suit_spawn_egg": [
-    "Hollow Suit Spawn Egg",
-    "空壳宇航员生物蛋"
-  ],
-  "entity.stellar_industries.moondust_hare": [
-    "Moondust Hare",
-    "月尘兔"
-  ],
-  "entity.stellar_industries.glass_crab": [
-    "Glass Crab",
-    "玻璃蟹"
-  ],
-  "entity.stellar_industries.hollow_suit": [
-    "Hollow Suit",
-    "空壳宇航员"
-  ],
-  "crumbling_rock": [
-    "Crumbling Moon Rock",
-    "脆月岩"
-  ],
-  "hot_groove": [
-    "Glowing Groove",
-    "发亮的沟"
-  ],
-  "entity.stellar_industries.lunar_mech_crab_king": [
-    "Lunar Mech-Crab King",
-    "月球机械蟹王"
-  ],
-  "entity.stellar_industries.drill_bolt": [
-    "Homing Drill",
-    "追踪钻头"
-  ],
-  "lunar_mech_crab_king_spawn_egg": [
-    "Lunar Mech-Crab King Spawn Egg",
-    "月球机械蟹王生物蛋"
-  ],
-  "separation_blueprint": [
-    "Stage Separation Blueprint",
-    "分离机构图纸"
-  ],
-  "crab_bearing": [
-    "Crab King Bearing",
-    "蟹王轴承"
-  ],
-  "crab_relic_case": [
-    "Crab King's Case",
-    "蟹王的箱子"
-  ],
-  "magnetic_boots": [
-    "Magnetic Boots",
-    "磁力靴"
-  ],
-  "blink_thruster": [
-    "Blink Thruster",
-    "折跃喷气"
-  ],
-  "static_gloves": [
-    "Static Gloves",
-    "静电手套"
-  ],
-  "hint.stellar_industries.separation_blueprint": [
-    "Keep it. A rocket that reaches Mars needs it",
-    "先留着，能飞到火星的火箭要用"
-  ],
-  "hint.stellar_industries.crab_bearing": [
-    "Keep it. Big turning machines will need it",
-    "先留着，以后会转的大机器要用"
-  ],
-  "hint.stellar_industries.crab_relic_case": [
-    "Use it and choose one of three",
-    "拿着点右键，三件里挑一件"
-  ],
-  "hint.stellar_industries.magnetic_boots": [
-    "Climb metal walls. Jump up to walk under a metal ceiling, sneak to let go",
-    "能爬金属墙。跳起来贴住金属天花板就能倒着走，潜行松开"
-  ],
-  "hint.stellar_industries.blink_thruster": [
-    "In the air: 8 blocks where you look. Land before the next one",
-    "在空中点右键，朝看的方向瞬移 8 格，落地后才能再用"
-  ],
-  "hint.stellar_industries.static_gloves": [
-    "Hold: pulls items to you and pushes small creatures away",
-    "按住右键，把掉落物吸过来，把小怪推开"
-  ],
-  "message.stellar_industries.blink.jump": [
-    "Jump first",
-    "先跳起来"
-  ],
-  "message.stellar_industries.blink.land": [
-    "Land first",
-    "先落地"
-  ],
-  "flight.stellar_industries.to": [
-    "To: %s",
-    "目的地：%s"
-  ],
-  "flight.stellar_industries.earth_station": [
-    "Earth orbit station",
-    "地球轨道空间站"
-  ],
-  "flight.stellar_industries.moon_station": [
-    "Moon orbit station",
-    "月球轨道空间站"
-  ],
-  "flight.stellar_industries.phase.docking": [
-    "Docking",
-    "对接"
-  ],
-  "flight.stellar_industries.distance": [
-    "Distance",
-    "距离"
-  ],
-  "flight.stellar_industries.verdict.needs_kit": [
-    "Bring a station kit to set up a station there",
-    "带上折叠空间站，才能在那里建站"
-  ],
-  "station_kit": [
-    "Folded Station",
-    "折叠空间站"
-  ],
-  "hint.stellar_industries.station_kit": [
-    "Carry it on board and choose an orbit station as the destination",
-    "带着上船，目的地选轨道空间站"
-  ],
-  "key.stellar_industries.journal": [
-    "Open the logbook",
-    "打开航行日志"
-  ],
-  "gui.stellar_industries.journal": [
-    "Voyage Log",
-    "航行日志"
-  ],
-  "gui.stellar_industries.journal.seven": [
-    "Number Seven",
-    "七号"
-  ],
-  "gui.stellar_industries.journal.more": [
-    "Tell me more",
-    "说细一点"
-  ],
-  "gui.stellar_industries.journal.needs": [
-    "You will need",
-    "要准备"
-  ],
-  "gui.stellar_industries.journal.gift": [
-    "I will send",
-    "完成后送你"
-  ],
-  "gui.stellar_industries.journal.done": [
-    "Done",
-    "做到了"
-  ],
-  "gui.stellar_industries.journal.mode.0": [
-    "Guide me",
-    "跟着走"
-  ],
-  "gui.stellar_industries.journal.mode.1": [
-    "Only tell me what I did",
-    "只给提示"
-  ],
-  "gui.stellar_industries.journal.mode.2": [
-    "I explore by myself",
-    "自由探索"
-  ],
-  "gui.stellar_industries.journal.open": [
-    "%s: logbook",
-    "按 %s 看日志"
-  ],
-  "gui.stellar_industries.journal.stuck": [
-    "Shall I say it in more detail? Look in the logbook.",
-    "要我说细一点吗？打开日志看看。"
-  ],
-  "gui.stellar_industries.journal.end": [
-    "You have done everything I know about. The rest of the way you choose yourself.",
-    "我知道的都带你走过了。接下来的路，你自己选。"
-  ],
-  "gui.stellar_industries.relic": [
-    "Choose one",
-    "挑一件"
-  ],
-  "gui.stellar_industries.relic.hold": [
-    "Hold to take it",
-    "按住就拿走"
-  ],
-  "flight.stellar_industries.scene.out.ignition": [
-    "Ignition",
-    "点火"
-  ],
-  "flight.stellar_industries.scene.out.lift_off": [
-    "Lift-off",
-    "离台"
-  ],
-  "flight.stellar_industries.scene.out.gravity_turn": [
-    "Turning east",
-    "转弯"
-  ],
-  "flight.stellar_industries.scene.out.out_of_the_air": [
-    "Out of the air",
-    "出大气"
-  ],
-  "flight.stellar_industries.scene.out.around_earth": [
-    "Around Earth",
-    "绕地球"
-  ],
-  "flight.stellar_industries.scene.out.to_the_moon": [
-    "Burn for the Moon",
-    "奔月点火"
-  ],
-  "flight.stellar_industries.scene.out.looking_back": [
-    "Earth behind",
-    "回望地球"
-  ],
-  "flight.stellar_industries.scene.out.moon_ahead": [
-    "Towards the Moon",
-    "飞向月球"
-  ],
-  "flight.stellar_industries.scene.out.flip": [
-    "Turning around",
-    "掉头"
-  ],
-  "flight.stellar_industries.scene.out.braking": [
-    "Braking into orbit",
-    "刹车入轨"
-  ],
-  "flight.stellar_industries.scene.out.around_moon": [
-    "Low over the Moon",
-    "低空绕月"
-  ],
-  "flight.stellar_industries.scene.out.descent": [
-    "Curving down",
-    "弧线下降"
-  ],
-  "flight.stellar_industries.scene.out.touch_down": [
-    "Landing",
-    "垂直着陆"
-  ],
-  "flight.stellar_industries.scene.out.settling": [
-    "Standing",
-    "落稳"
-  ],
-  "flight.stellar_industries.scene.back.ignition": [
-    "Ignition",
-    "点火"
-  ],
-  "flight.stellar_industries.scene.back.leaving_moon": [
-    "Leaving the Moon",
-    "离月转弯"
-  ],
-  "flight.stellar_industries.scene.back.around_moon": [
-    "Low over the Moon",
-    "低空绕月"
-  ],
-  "flight.stellar_industries.scene.back.to_earth": [
-    "Burn for home",
-    "回家点火"
-  ],
-  "flight.stellar_industries.scene.back.looking_back": [
-    "The Moon behind",
-    "回望月球"
-  ],
-  "flight.stellar_industries.scene.back.earth_ahead": [
-    "Towards Earth",
-    "飞向地球"
-  ],
-  "flight.stellar_industries.scene.back.flip": [
-    "Turning around",
-    "掉头"
-  ],
-  "flight.stellar_industries.scene.back.braking": [
-    "Braking",
-    "刹车"
-  ],
-  "flight.stellar_industries.scene.back.into_the_air": [
-    "Into the air",
-    "冲进大气"
-  ],
-  "flight.stellar_industries.scene.back.through_clouds": [
-    "Through the clouds",
-    "穿云"
-  ],
-  "flight.stellar_industries.scene.back.landing_burn": [
-    "Landing burn",
-    "着陆点火"
-  ],
-  "flight.stellar_industries.scene.back.settling": [
-    "Standing",
-    "落稳"
-  ],
-  "base_plating": [
-    "Base Plating",
-    "基地墙板"
-  ],
-  "cracked_base_plating": [
-    "Cracked Base Plating",
-    "开裂的基地墙板"
-  ],
-  "base_rib": [
-    "Base Rib",
-    "基地肋柱"
-  ],
-  "base_floor": [
-    "Base Floor",
-    "基地地板"
-  ],
-  "base_grate": [
-    "Base Grate",
-    "基地格栅"
-  ],
-  "base_stripes": [
-    "Warning Stripes",
-    "警示条"
-  ],
-  "base_cable": [
-    "Cable Floor",
-    "电缆地板"
-  ],
-  "base_tank": [
-    "Old Tank",
-    "旧储罐"
-  ],
-  "base_console": [
-    "Old Console",
-    "旧控制台"
-  ],
-  "base_screen": [
-    "Old Screen",
-    "旧屏幕"
-  ],
-  "base_lamp": [
-    "Base Lamp",
-    "基地灯"
-  ],
-  "red_base_lamp": [
-    "Red Base Lamp",
-    "红色基地灯"
-  ],
-  "green_base_lamp": [
-    "Green Base Lamp",
-    "绿色基地灯"
-  ],
-  "dead_base_lamp": [
-    "Broken Base Lamp",
-    "坏掉的基地灯"
-  ],
-  "base_beam": [
-    "Base Beam",
-    "基地立柱"
-  ],
-  "base_valve": [
-    "Oxygen Valve",
-    "氧气阀"
-  ],
-  "supply_crate": [
-    "Supply Crate",
-    "补给箱"
-  ],
-  "supply_shelf": [
-    "Supply Shelf",
-    "补给架"
-  ],
-  "card_desk": [
-    "Control Desk",
-    "值班台"
-  ],
-  "base_gate": [
-    "Cave Gate",
-    "洞窟闸门"
-  ],
-  "base_seal": [
-    "Vault Seal",
-    "宝库封门"
-  ],
-  "gate_card": [
-    "Gate Card",
-    "门禁卡"
-  ],
-  "message.stellar_industries.gate": [
-    "Needs the gate card",
-    "需要门禁卡"
-  ],
-  "message.stellar_industries.seal": [
-    "Opens when the Crab King falls",
-    "打败蟹王后打开"
-  ],
-  "message.stellar_industries.valve": [
-    "Bottles are full",
-    "氧气是满的"
-  ],
-  "hint.stellar_industries.gate_card": [
-    "Opens the red gate in the old base",
-    "打开旧基地地下的红色闸门"
-  ],
-  "hint.stellar_industries.base_valve": [
-    "Refills your bottles once",
-    "给氧气瓶补一次气"
-  ]
+ "bauxite_ore": [
+  "Bauxite Ore",
+  "铝土矿石"
+ ],
+ "deepslate_bauxite_ore": [
+  "Deepslate Bauxite Ore",
+  "深板岩铝土矿石"
+ ],
+ "cassiterite_ore": [
+  "Cassiterite Ore",
+  "锡石矿石"
+ ],
+ "deepslate_cassiterite_ore": [
+  "Deepslate Cassiterite Ore",
+  "深板岩锡石矿石"
+ ],
+ "galena_ore": [
+  "Galena Ore",
+  "方铅矿石"
+ ],
+ "deepslate_galena_ore": [
+  "Deepslate Galena Ore",
+  "深板岩方铅矿石"
+ ],
+ "silica_sand": [
+  "Silica Sand",
+  "石英砂"
+ ],
+ "raw_aluminum": [
+  "Raw Aluminum",
+  "粗铝"
+ ],
+ "aluminum_ingot": [
+  "Aluminum Ingot",
+  "铝锭"
+ ],
+ "aluminum_nugget": [
+  "Aluminum Nugget",
+  "铝粒"
+ ],
+ "aluminum_plate": [
+  "Aluminum Plate",
+  "铝板"
+ ],
+ "aluminum_dust": [
+  "Crushed Aluminum",
+  "铝矿粉"
+ ],
+ "aluminum_block": [
+  "Block of Aluminum",
+  "铝块"
+ ],
+ "raw_aluminum_block": [
+  "Block of Raw Aluminum",
+  "粗铝块"
+ ],
+ "raw_tin": [
+  "Raw Tin",
+  "粗锡"
+ ],
+ "tin_ingot": [
+  "Tin Ingot",
+  "锡锭"
+ ],
+ "tin_nugget": [
+  "Tin Nugget",
+  "锡粒"
+ ],
+ "tin_plate": [
+  "Tin Plate",
+  "锡板"
+ ],
+ "tin_dust": [
+  "Crushed Tin",
+  "锡矿粉"
+ ],
+ "tin_block": [
+  "Block of Tin",
+  "锡块"
+ ],
+ "raw_tin_block": [
+  "Block of Raw Tin",
+  "粗锡块"
+ ],
+ "raw_lead": [
+  "Raw Lead",
+  "粗铅"
+ ],
+ "lead_ingot": [
+  "Lead Ingot",
+  "铅锭"
+ ],
+ "lead_nugget": [
+  "Lead Nugget",
+  "铅粒"
+ ],
+ "lead_plate": [
+  "Lead Plate",
+  "铅板"
+ ],
+ "lead_dust": [
+  "Crushed Lead",
+  "铅矿粉"
+ ],
+ "lead_block": [
+  "Block of Lead",
+  "铅块"
+ ],
+ "raw_lead_block": [
+  "Block of Raw Lead",
+  "粗铅块"
+ ],
+ "steel_ingot": [
+  "Steel Ingot",
+  "钢锭"
+ ],
+ "steel_nugget": [
+  "Steel Nugget",
+  "钢粒"
+ ],
+ "steel_plate": [
+  "Steel Plate",
+  "钢板"
+ ],
+ "steel_block": [
+  "Block of Steel",
+  "钢块"
+ ],
+ "titanium_ingot": [
+  "Titanium Ingot",
+  "钛锭"
+ ],
+ "titanium_nugget": [
+  "Titanium Nugget",
+  "钛粒"
+ ],
+ "titanium_plate": [
+  "Titanium Plate",
+  "钛板"
+ ],
+ "titanium_block": [
+  "Block of Titanium",
+  "钛块"
+ ],
+ "iron_dust": [
+  "Crushed Iron",
+  "铁矿粉"
+ ],
+ "copper_dust": [
+  "Crushed Copper",
+  "铜矿粉"
+ ],
+ "gold_dust": [
+  "Crushed Gold",
+  "金矿粉"
+ ],
+ "silica": [
+  "Silica",
+  "石英粉"
+ ],
+ "ilmenite": [
+  "Ilmenite",
+  "钛铁矿"
+ ],
+ "silicon_wafer": [
+  "Silicon Wafer",
+  "硅片"
+ ],
+ "basic_chip": [
+  "Basic Chip",
+  "基础芯片"
+ ],
+ "solar_cell": [
+  "Solar Cell",
+  "太阳能片"
+ ],
+ "motor": [
+  "Motor",
+  "电机"
+ ],
+ "battery": [
+  "Battery",
+  "小电池"
+ ],
+ "valve": [
+  "Valve",
+  "阀门"
+ ],
+ "filter": [
+  "Filter",
+  "滤芯"
+ ],
+ "sealed_fabric": [
+  "Sealed Fabric",
+  "密封布"
+ ],
+ "pressure_glass_lens": [
+  "Pressure Glass Lens",
+  "抗压镜片"
+ ],
+ "flight_data": [
+  "Number Seven's Flight Data",
+  "七号的飞行数据"
+ ],
+ "rocket_nose_t1": [
+  "Tier 1 Nose Cone",
+  "一阶船头"
+ ],
+ "rocket_hull_t1": [
+  "Tier 1 Hull",
+  "一阶船身"
+ ],
+ "rocket_engine_t1": [
+  "Chemical Engine",
+  "化学引擎"
+ ],
+ "basic_fins": [
+  "Basic Fins",
+  "标准尾翼"
+ ],
+ "landing_legs": [
+  "Landing Legs",
+  "着陆腿"
+ ],
+ "oxygen_tank_small": [
+  "Small Oxygen Tank",
+  "小氧气瓶"
+ ],
+ "oxygen_tank_medium": [
+  "Medium Oxygen Tank",
+  "中氧气瓶"
+ ],
+ "oxygen_tank_large": [
+  "Large Oxygen Tank",
+  "大氧气瓶"
+ ],
+ "crude_oil": [
+  "Crude Oil",
+  "原油"
+ ],
+ "rocket_fuel": [
+  "Rocket Fuel",
+  "火箭燃料"
+ ],
+ "liquid_oxygen": [
+  "Liquid Oxygen",
+  "液氧"
+ ],
+ "hydrogen": [
+  "Hydrogen",
+  "氢气"
+ ],
+ "crude_oil_bucket": [
+  "Crude Oil Bucket",
+  "原油桶"
+ ],
+ "rocket_fuel_bucket": [
+  "Rocket Fuel Bucket",
+  "火箭燃料桶"
+ ],
+ "liquid_oxygen_bucket": [
+  "Liquid Oxygen Bucket",
+  "液氧桶"
+ ],
+ "aluminum_wire": [
+  "Aluminum Wire",
+  "铝电线"
+ ],
+ "fluid_pipe": [
+  "Fluid Pipe",
+  "流体管"
+ ],
+ "hand_press": [
+  "Hand Press",
+  "手摇压板机"
+ ],
+ "coal_generator": [
+  "Coal Generator",
+  "燃煤发电机"
+ ],
+ "solar_panel": [
+  "Solar Panel",
+  "太阳能板"
+ ],
+ "battery_box": [
+  "Battery Box",
+  "电池箱"
+ ],
+ "electric_press": [
+  "Electric Press",
+  "电动压板机"
+ ],
+ "crusher": [
+  "Crusher",
+  "粉碎机"
+ ],
+ "electric_furnace": [
+  "Electric Furnace",
+  "电炉"
+ ],
+ "arc_furnace": [
+  "Arc Furnace",
+  "电弧炉"
+ ],
+ "circuit_fabricator": [
+  "Circuit Fabricator",
+  "电路制造机"
+ ],
+ "fluid_tank": [
+  "Fluid Tank",
+  "储液罐"
+ ],
+ "refinery": [
+  "Refinery",
+  "炼油厂"
+ ],
+ "electrolyzer": [
+  "Electrolyzer",
+  "电解机"
+ ],
+ "oxygen_collector": [
+  "Oxygen Collector",
+  "集氧机"
+ ],
+ "oxygen_compressor": [
+  "Oxygen Compressor",
+  "充氧机"
+ ],
+ "oxygen_sealer": [
+  "Oxygen Sealer",
+  "密封机"
+ ],
+ "oxygen_bubbler": [
+  "Oxygen Bubbler",
+  "气泡机"
+ ],
+ "fuel_pump": [
+  "Fuel Pump",
+  "加油机"
+ ],
+ "assembly_gantry": [
+  "Assembly Gantry",
+  "吊臂"
+ ],
+ "gui.stellar_industries.empty": [
+  "Empty",
+  "空的"
+ ],
+ "gui.stellar_industries.tank": [
+  "%s %s / %s mB",
+  "%s %s / %s mB"
+ ],
+ "gui.stellar_industries.power": [
+  "%s / %s E",
+  "%s / %s E"
+ ],
+ "gui.stellar_industries.percent": [
+  "%s%%",
+  "%s%%"
+ ],
+ "gui.stellar_industries.room": [
+  "%s blocks, %s%%",
+  "%s 格，%s%%"
+ ],
+ "gui.stellar_industries.leaves": [
+  "Leaves %s / %s",
+  "树叶 %s / %s"
+ ],
+ "gui.stellar_industries.sun": [
+  "Sun %s%%",
+  "日照 %s%%"
+ ],
+ "gui.stellar_industries.radius": [
+  "Radius %s",
+  "半径 %s 格"
+ ],
+ "gui.stellar_industries.bottle": [
+  "%s%%",
+  "%s%%"
+ ],
+ "gui.stellar_industries.fuel.far": [
+  "%s mB short",
+  "还差 %s mB"
+ ],
+ "gui.stellar_industries.fuel.ok": [
+  "There and back",
+  "够往返"
+ ],
+ "gui.stellar_industries.hole": [
+  "Leak %s",
+  "漏点 %s"
+ ],
+ "gui.stellar_industries.up": [
+  "↑%s",
+  "上 %s"
+ ],
+ "gui.stellar_industries.down": [
+  "↓%s",
+  "下 %s"
+ ],
+ "gui.stellar_industries.north": [
+  "N %s",
+  "北 %s"
+ ],
+ "gui.stellar_industries.south": [
+  "S %s",
+  "南 %s"
+ ],
+ "gui.stellar_industries.east": [
+  "E %s",
+  "东 %s"
+ ],
+ "gui.stellar_industries.west": [
+  "W %s",
+  "西 %s"
+ ],
+ "state.stellar_industries.idle": [
+  "Idle",
+  "待机"
+ ],
+ "state.stellar_industries.running": [
+  "Running",
+  "运转"
+ ],
+ "state.stellar_industries.no_power": [
+  "No power",
+  "没有电"
+ ],
+ "state.stellar_industries.full": [
+  "Output full",
+  "出口满了"
+ ],
+ "state.stellar_industries.trouble": [
+  "Stopped",
+  "停机"
+ ],
+ "note.stellar_industries.1": [
+  "Battery full",
+  "电满了"
+ ],
+ "note.stellar_industries.2": [
+  "Needs open sky",
+  "上方要露天"
+ ],
+ "note.stellar_industries.3": [
+  "Night",
+  "晚上没有阳光"
+ ],
+ "note.stellar_industries.4": [
+  "Needs leaves nearby",
+  "放到树叶旁"
+ ],
+ "note.stellar_industries.5": [
+  "Leak: follow the sparks",
+  "漏气，跟着光点找"
+ ],
+ "note.stellar_industries.6": [
+  "Too large or open",
+  "太大或没封住"
+ ],
+ "note.stellar_industries.7": [
+  "Needs oxygen",
+  "接氧气"
+ ],
+ "note.stellar_industries.8": [
+  "Checking",
+  "检查中"
+ ],
+ "note.stellar_industries.9": [
+  "No rocket within 4 blocks",
+  "4 格内没有火箭"
+ ],
+ "note.stellar_industries.10": [
+  "Rocket full",
+  "火箭加满了"
+ ],
+ "note.stellar_industries.11": [
+  "Needs rocket fuel",
+  "缺火箭燃料"
+ ],
+ "note.stellar_industries.12": [
+  "Put next to a launch pad",
+  "放到发射台旁"
+ ],
+ "note.stellar_industries.13": [
+  "Pad is taken",
+  "发射台有火箭了"
+ ],
+ "note.stellar_industries.14": [
+  "Put in a tank",
+  "放入氧气瓶"
+ ],
+ "note.stellar_industries.15": [
+  "Tank full",
+  "瓶子满了"
+ ],
+ "tooltip.stellar_industries.oxygen": [
+  "%s:%s / %s min",
+  "%s 分 %s 秒 / %s 分钟"
+ ],
+ "ilmenite_ore": [
+  "Ilmenite Ore",
+  "钛铁矿石"
+ ],
+ "lunar_ice_ore": [
+  "Shadow Ice",
+  "永影水冰"
+ ],
+ "rare_earth_ore": [
+  "Rare Earth Rock",
+  "稀土岩"
+ ],
+ "helium3_regolith": [
+  "Helium-3 Regolith",
+  "含氦月壤"
+ ],
+ "lunar_ice": [
+  "Lunar Ice",
+  "水冰"
+ ],
+ "helium3_dust": [
+  "Helium-3 Dust",
+  "氦 3 尘"
+ ],
+ "rare_earth": [
+  "Rare Earths",
+  "稀土"
+ ],
+ "sensor": [
+  "Sensor",
+  "传感器"
+ ],
+ "small_rocket_tube": [
+  "Small Rocket Tube",
+  "小火箭筒"
+ ],
+ "satellite_carrier": [
+  "Satellite Carrier",
+  "送星火箭"
+ ],
+ "rescue_beacon": [
+  "Rescue Beacon",
+  "求救信标"
+ ],
+ "orbital_suit": [
+  "Orbital Suit",
+  "轨道服"
+ ],
+ "airlock_frame": [
+  "Airlock Frame",
+  "气闸框"
+ ],
+ "airlock_controller": [
+  "Airlock Controller",
+  "气闸控制器"
+ ],
+ "airlock_door": [
+  "Airlock Door",
+  "气闸门"
+ ],
+ "suit_bench": [
+  "Suit Workbench",
+  "宇航服工作台"
+ ],
+ "entity.stellar_industries.satellite_carrier": [
+  "Satellite Carrier",
+  "送星火箭"
+ ],
+ "gui.stellar_industries.life.no_suit": [
+  "Put on a suit!",
+  "快穿宇航服！"
+ ],
+ "gui.stellar_industries.life.no_oxygen": [
+  "Change the tank!",
+  "快换氧气瓶！"
+ ],
+ "gui.stellar_industries.life.cold": [
+  "Get into the Sun!",
+  "快去晒太阳！"
+ ],
+ "gui.stellar_industries.check.suit": [
+  "Suit",
+  "宇航服"
+ ],
+ "gui.stellar_industries.check.oxygen": [
+  "Oxygen",
+  "氧气"
+ ],
+ "gui.stellar_industries.check.fuel": [
+  "Fuel",
+  "往返燃料"
+ ],
+ "gui.stellar_industries.check.beacon": [
+  "Rescue beacon",
+  "求救信标"
+ ],
+ "gui.stellar_industries.pad": [
+  "Pad %s / 9",
+  "发射台 %s / 9"
+ ],
+ "message.stellar_industries.seven.orbit": [
+  "<Number Seven> I can see you from up here! Flight data is coming down by parachute.",
+  "<七号> 我看见地球了！飞行数据用降落伞送下去。"
+ ],
+ "message.stellar_industries.sleep.no_air": [
+  "No air to sleep here",
+  "没有空气，不能睡"
+ ],
+ "message.stellar_industries.seven.home": [
+  "<Number Seven> No air in your house up there. I brought you home.",
+  "<七号> 你月球的房子没气了，先送你回地球。"
+ ],
+ "message.stellar_industries.beacon.not_here": [
+  "Only on the Moon",
+  "在月球上才能用"
+ ],
+ "message.stellar_industries.beacon.coming": [
+  "A ship is here already",
+  "船已经来了"
+ ],
+ "message.stellar_industries.beacon.sent": [
+  "<Number Seven> On its way! It lands %s blocks from you.",
+  "<七号> 收到！船落在你 %s 格外。"
+ ],
+ "subtitles.stellar_industries.breath": [
+  "Breathing",
+  "呼吸声"
+ ],
+ "subtitles.stellar_industries.warning": [
+  "Suit warning",
+  "宇航服警报"
+ ],
+ "subtitles.stellar_industries.hiss": [
+  "Air hisses",
+  "漏气声"
+ ],
+ "subtitles.stellar_industries.rocket.rumble": [
+  "Rocket rumbles",
+  "火箭低鸣"
+ ],
+ "subtitles.stellar_industries.rocket.roar": [
+  "Rocket roars",
+  "火箭咆哮"
+ ],
+ "subtitles.stellar_industries.rocket.crackle": [
+  "Exhaust crackles",
+  "尾焰爆裂"
+ ],
+ "subtitles.stellar_industries.rocket.wind": [
+  "Air rushes past",
+  "气流呼啸"
+ ],
+ "subtitles.stellar_industries.rocket.jet": [
+  "Exhaust hisses",
+  "尾焰嘶鸣"
+ ],
+ "subtitles.stellar_industries.rocket.rattle": [
+  "Cabin shakes",
+  "船舱震动"
+ ],
+ "subtitles.stellar_industries.rocket.cabin": [
+  "Cabin hums",
+  "舱内风扇声"
+ ],
+ "subtitles.stellar_industries.rocket.valves": [
+  "Valves open",
+  "阀门打开"
+ ],
+ "subtitles.stellar_industries.rocket.light": [
+  "Engine lights",
+  "引擎点火"
+ ],
+ "subtitles.stellar_industries.rocket.puff": [
+  "Jets fire",
+  "姿态喷气"
+ ],
+ "subtitles.stellar_industries.rocket.leg": [
+  "Landing leg locks",
+  "着陆腿锁定"
+ ],
+ "subtitles.stellar_industries.rocket.thud": [
+  "Rocket touches down",
+  "火箭触地"
+ ],
+ "subtitles.stellar_industries.rocket.tick": [
+  "Metal ticks",
+  "金属轻响"
+ ],
+ "subtitles.stellar_industries.rocket.creak": [
+  "Hull creaks",
+  "船壳吱呀作响"
+ ],
+ "death.attack.stellar_industries.suffocation": [
+  "%1$s ran out of air",
+  "%1$s 没有空气了"
+ ],
+ "death.attack.stellar_industries.suffocation.player": [
+  "%1$s ran out of air while fighting %2$s",
+  "%1$s 在和 %2$s 搏斗时没有空气了"
+ ],
+ "death.attack.stellar_industries.cold": [
+  "%1$s froze in the shadow of the Moon",
+  "%1$s 冻在了月球的影子里"
+ ],
+ "death.attack.stellar_industries.cold.player": [
+  "%1$s froze while fighting %2$s",
+  "%1$s 在和 %2$s 搏斗时冻僵了"
+ ],
+ "tooltip.stellar_industries.suit": [
+  "Keeps air in, and warm down to %s °C",
+  "密封，保暖到 %s °C"
+ ],
+ "tooltip.stellar_industries.suit.use": [
+  "Use it to put it on, then use oxygen tanks",
+  "拿着点右键穿上，再右键装氧气瓶"
+ ],
+ "hint.stellar_industries.bauxite_ore": [
+  "Smelt it into aluminum, most machines need plates of it",
+  "炼成铝，大多数机器都要用铝板"
+ ],
+ "hint.stellar_industries.aluminum_ingot": [
+  "Press it into plates with the hand press",
+  "用手摇压板机压成铝板"
+ ],
+ "hint.stellar_industries.hand_press": [
+  "Put an ingot in and use it a few times. No power needed",
+  "放一个锭，多点几下就压好，不用电"
+ ],
+ "hint.stellar_industries.coal_generator": [
+  "Next: aluminum wire to your machines",
+  "下一步：用铝电线接到机器上"
+ ],
+ "hint.stellar_industries.silica_sand": [
+  "Found on river beds. Heated it becomes silicon",
+  "在河床上找。加热后变成硅片"
+ ],
+ "hint.stellar_industries.circuit_fabricator": [
+  "Makes basic chips and solar cells",
+  "做基础芯片和太阳能片"
+ ],
+ "hint.stellar_industries.crude_oil_bucket": [
+  "Pour it into a refinery to get rocket fuel",
+  "倒进炼油厂，炼成火箭燃料"
+ ],
+ "hint.stellar_industries.launch_pad": [
+  "Lay 3×3 of them under open sky",
+  "在露天铺成 3×3"
+ ],
+ "hint.stellar_industries.satellite_carrier": [
+  "Set it on a launch pad. It brings back the flight data for your engine",
+  "放在发射台上发射，会带回造引擎要用的飞行数据"
+ ],
+ "hint.stellar_industries.flight_data": [
+  "Now a chemical engine can be built at the gantry",
+  "现在可以在吊臂上造化学引擎了"
+ ],
+ "hint.stellar_industries.assembly_gantry": [
+  "Next to a launch pad it puts the whole rocket together",
+  "放在发射台旁边，会把整艘火箭装起来"
+ ],
+ "hint.stellar_industries.rocket_t1": [
+  "Set it on a launch pad and fill it with the fuel pump",
+  "放上发射台，再用加油机加满"
+ ],
+ "hint.stellar_industries.fuel_pump": [
+  "Within 4 blocks of the rocket. A full tank is a trip there and back",
+  "放在火箭 4 格以内。加满够往返一趟"
+ ],
+ "hint.stellar_industries.suit_bench": [
+  "Makes the suit you need on the Moon",
+  "做登月要穿的宇航服"
+ ],
+ "hint.stellar_industries.oxygen_tank_small": [
+  "Fill it in an oxygen compressor",
+  "在充氧机里充气"
+ ],
+ "hint.stellar_industries.oxygen_compressor": [
+  "Oxygen comes from a collector near leaves, or from an electrolyzer with water",
+  "氧气来自树叶旁的集氧机，或者加水的电解机"
+ ],
+ "hint.stellar_industries.oxygen_sealer": [
+  "Fills a closed room, then you can take the helmet off",
+  "填满一个封闭房间，就能摘头盔"
+ ],
+ "hint.stellar_industries.airlock_controller": [
+  "One of these in a ring of airlock frame makes a door",
+  "和气闸框围成一圈，里面就有了门"
+ ],
+ "hint.stellar_industries.lunar_ice": [
+  "With a bucket it becomes water, and water becomes oxygen and fuel",
+  "和桶合成变成水，水能做氧气和燃料"
+ ],
+ "hint.stellar_industries.ilmenite": [
+  "The arc furnace makes titanium of it",
+  "用电弧炉炼成钛"
+ ],
+ "hint.stellar_industries.helium3_dust": [
+  "Keep it, later engines will want it",
+  "先留着，以后的引擎要用"
+ ],
+ "hint.stellar_industries.rare_earth": [
+  "Keep it, later machines will want it",
+  "先留着，以后的机器要用"
+ ],
+ "hint.stellar_industries.rescue_beacon": [
+  "Stuck on the Moon? Use it and a ship will come",
+  "困在月球上就用它，会有船来接"
+ ],
+ "moon_fluff": [
+  "Moon Fluff",
+  "月尘绒"
+ ],
+ "crab_glass": [
+  "Crab Glass",
+  "蟹壳玻璃"
+ ],
+ "suit_scrap": [
+  "Suit Scrap",
+  "旧宇航服碎布"
+ ],
+ "moondust_hare_spawn_egg": [
+  "Moondust Hare Spawn Egg",
+  "月尘兔生物蛋"
+ ],
+ "glass_crab_spawn_egg": [
+  "Glass Crab Spawn Egg",
+  "玻璃蟹生物蛋"
+ ],
+ "hollow_suit_spawn_egg": [
+  "Hollow Suit Spawn Egg",
+  "空壳宇航员生物蛋"
+ ],
+ "entity.stellar_industries.moondust_hare": [
+  "Moondust Hare",
+  "月尘兔"
+ ],
+ "entity.stellar_industries.glass_crab": [
+  "Glass Crab",
+  "玻璃蟹"
+ ],
+ "entity.stellar_industries.hollow_suit": [
+  "Hollow Suit",
+  "空壳宇航员"
+ ],
+ "crumbling_rock": [
+  "Crumbling Moon Rock",
+  "脆月岩"
+ ],
+ "hot_groove": [
+  "Glowing Groove",
+  "发亮的沟"
+ ],
+ "entity.stellar_industries.lunar_mech_crab_king": [
+  "Lunar Mech-Crab King",
+  "月球机械蟹王"
+ ],
+ "entity.stellar_industries.drill_bolt": [
+  "Homing Drill",
+  "追踪钻头"
+ ],
+ "lunar_mech_crab_king_spawn_egg": [
+  "Lunar Mech-Crab King Spawn Egg",
+  "月球机械蟹王生物蛋"
+ ],
+ "separation_blueprint": [
+  "Stage Separation Blueprint",
+  "分离机构图纸"
+ ],
+ "crab_bearing": [
+  "Crab King Bearing",
+  "蟹王轴承"
+ ],
+ "crab_relic_case": [
+  "Crab King's Case",
+  "蟹王的箱子"
+ ],
+ "magnetic_boots": [
+  "Magnetic Boots",
+  "磁力靴"
+ ],
+ "blink_thruster": [
+  "Blink Thruster",
+  "折跃喷气"
+ ],
+ "static_gloves": [
+  "Static Gloves",
+  "静电手套"
+ ],
+ "hint.stellar_industries.separation_blueprint": [
+  "Keep it. A rocket that reaches Mars needs it",
+  "先留着，能飞到火星的火箭要用"
+ ],
+ "hint.stellar_industries.crab_bearing": [
+  "Keep it. Big turning machines will need it",
+  "先留着，以后会转的大机器要用"
+ ],
+ "hint.stellar_industries.crab_relic_case": [
+  "Use it and choose one of three",
+  "拿着点右键，三件里挑一件"
+ ],
+ "hint.stellar_industries.magnetic_boots": [
+  "Climb metal walls. Jump up to walk under a metal ceiling, sneak to let go",
+  "能爬金属墙。跳起来贴住金属天花板就能倒着走，潜行松开"
+ ],
+ "hint.stellar_industries.blink_thruster": [
+  "In the air: 8 blocks where you look. Land before the next one",
+  "在空中点右键，朝看的方向瞬移 8 格，落地后才能再用"
+ ],
+ "hint.stellar_industries.static_gloves": [
+  "Hold: pulls items to you and pushes small creatures away",
+  "按住右键，把掉落物吸过来，把小怪推开"
+ ],
+ "message.stellar_industries.blink.jump": [
+  "Jump first",
+  "先跳起来"
+ ],
+ "message.stellar_industries.blink.land": [
+  "Land first",
+  "先落地"
+ ],
+ "flight.stellar_industries.earth_station": [
+  "Earth station",
+  "地球空间站"
+ ],
+ "flight.stellar_industries.moon_station": [
+  "Moon station",
+  "月球空间站"
+ ],
+ "flight.stellar_industries.phase.docking": [
+  "Docking",
+  "对接"
+ ],
+ "flight.stellar_industries.verdict.needs_kit": [
+  "Bring a station kit",
+  "带上折叠空间站"
+ ],
+ "station_kit": [
+  "Folded Station",
+  "折叠空间站"
+ ],
+ "hint.stellar_industries.station_kit": [
+  "Carry it on board and choose an orbit station as the destination",
+  "带着上船，目的地选轨道空间站"
+ ],
+ "key.stellar_industries.journal": [
+  "Voyage log",
+  "航行日志"
+ ],
+ "gui.stellar_industries.journal": [
+  "Voyage Log",
+  "航行日志"
+ ],
+ "gui.stellar_industries.journal.seven": [
+  "Number Seven",
+  "七号"
+ ],
+ "gui.stellar_industries.journal.more": [
+  "More",
+  "细说"
+ ],
+ "gui.stellar_industries.journal.needs": [
+  "Needs",
+  "要准备"
+ ],
+ "gui.stellar_industries.journal.gift": [
+  "Gift",
+  "奖励"
+ ],
+ "gui.stellar_industries.journal.done": [
+  "Done",
+  "完成"
+ ],
+ "gui.stellar_industries.journal.mode.0": [
+  "Guide",
+  "跟着走"
+ ],
+ "gui.stellar_industries.journal.mode.1": [
+  "Notes only",
+  "只提示"
+ ],
+ "gui.stellar_industries.journal.mode.2": [
+  "Free",
+  "自由"
+ ],
+ "gui.stellar_industries.journal.open": [
+  "%s: log",
+  "%s 日志"
+ ],
+ "gui.stellar_industries.journal.end": [
+  "That is all I know. The rest of the way is yours.",
+  "我知道的都走完了，剩下的路你自己选。"
+ ],
+ "gui.stellar_industries.relic": [
+  "Choose one",
+  "挑一件"
+ ],
+ "gui.stellar_industries.relic.hold": [
+  "Hold",
+  "按住拿走"
+ ],
+ "flight.stellar_industries.scene.out.ignition": [
+  "Ignition",
+  "点火"
+ ],
+ "flight.stellar_industries.scene.out.lift_off": [
+  "Lift-off",
+  "升空"
+ ],
+ "flight.stellar_industries.scene.out.gravity_turn": [
+  "Turn",
+  "转弯"
+ ],
+ "flight.stellar_industries.scene.out.out_of_the_air": [
+  "Into space",
+  "出大气"
+ ],
+ "flight.stellar_industries.scene.out.around_earth": [
+  "Earth orbit",
+  "绕地"
+ ],
+ "flight.stellar_industries.scene.out.to_the_moon": [
+  "Burn",
+  "奔月"
+ ],
+ "flight.stellar_industries.scene.out.looking_back": [
+  "Coasting",
+  "滑行"
+ ],
+ "flight.stellar_industries.scene.out.moon_ahead": [
+  "Coasting",
+  "滑行"
+ ],
+ "flight.stellar_industries.scene.out.flip": [
+  "Flip",
+  "掉头"
+ ],
+ "flight.stellar_industries.scene.out.braking": [
+  "Braking",
+  "刹车"
+ ],
+ "flight.stellar_industries.scene.out.around_moon": [
+  "Moon orbit",
+  "绕月"
+ ],
+ "flight.stellar_industries.scene.out.descent": [
+  "Descent",
+  "下降"
+ ],
+ "flight.stellar_industries.scene.out.touch_down": [
+  "Landing",
+  "着陆"
+ ],
+ "flight.stellar_industries.scene.out.settling": [
+  "Landed",
+  "落稳"
+ ],
+ "flight.stellar_industries.scene.back.ignition": [
+  "Ignition",
+  "点火"
+ ],
+ "flight.stellar_industries.scene.back.leaving_moon": [
+  "Lift-off",
+  "升空"
+ ],
+ "flight.stellar_industries.scene.back.around_moon": [
+  "Moon orbit",
+  "绕月"
+ ],
+ "flight.stellar_industries.scene.back.to_earth": [
+  "Burn",
+  "返航"
+ ],
+ "flight.stellar_industries.scene.back.looking_back": [
+  "Coasting",
+  "滑行"
+ ],
+ "flight.stellar_industries.scene.back.earth_ahead": [
+  "Coasting",
+  "滑行"
+ ],
+ "flight.stellar_industries.scene.back.flip": [
+  "Flip",
+  "掉头"
+ ],
+ "flight.stellar_industries.scene.back.braking": [
+  "Braking",
+  "刹车"
+ ],
+ "flight.stellar_industries.scene.back.into_the_air": [
+  "Entry",
+  "入大气"
+ ],
+ "flight.stellar_industries.scene.back.through_clouds": [
+  "Clouds",
+  "穿云"
+ ],
+ "flight.stellar_industries.scene.back.landing_burn": [
+  "Landing",
+  "着陆"
+ ],
+ "flight.stellar_industries.scene.back.settling": [
+  "Landed",
+  "落稳"
+ ],
+ "base_plating": [
+  "Base Plating",
+  "基地墙板"
+ ],
+ "cracked_base_plating": [
+  "Cracked Base Plating",
+  "开裂的基地墙板"
+ ],
+ "base_rib": [
+  "Base Rib",
+  "基地肋柱"
+ ],
+ "base_floor": [
+  "Base Floor",
+  "基地地板"
+ ],
+ "base_grate": [
+  "Base Grate",
+  "基地格栅"
+ ],
+ "base_stripes": [
+  "Warning Stripes",
+  "警示条"
+ ],
+ "base_cable": [
+  "Cable Floor",
+  "电缆地板"
+ ],
+ "base_tank": [
+  "Old Tank",
+  "旧储罐"
+ ],
+ "base_console": [
+  "Old Console",
+  "旧控制台"
+ ],
+ "base_screen": [
+  "Old Screen",
+  "旧屏幕"
+ ],
+ "base_lamp": [
+  "Base Lamp",
+  "基地灯"
+ ],
+ "red_base_lamp": [
+  "Red Base Lamp",
+  "红色基地灯"
+ ],
+ "green_base_lamp": [
+  "Green Base Lamp",
+  "绿色基地灯"
+ ],
+ "dead_base_lamp": [
+  "Broken Base Lamp",
+  "坏掉的基地灯"
+ ],
+ "base_beam": [
+  "Base Beam",
+  "基地立柱"
+ ],
+ "base_valve": [
+  "Oxygen Valve",
+  "氧气阀"
+ ],
+ "supply_crate": [
+  "Supply Crate",
+  "补给箱"
+ ],
+ "supply_shelf": [
+  "Supply Shelf",
+  "补给架"
+ ],
+ "card_desk": [
+  "Control Desk",
+  "值班台"
+ ],
+ "base_gate": [
+  "Cave Gate",
+  "洞窟闸门"
+ ],
+ "base_seal": [
+  "Vault Seal",
+  "宝库封门"
+ ],
+ "gate_card": [
+  "Gate Card",
+  "门禁卡"
+ ],
+ "message.stellar_industries.gate": [
+  "Needs the gate card",
+  "需要门禁卡"
+ ],
+ "message.stellar_industries.seal": [
+  "Opens when the Crab King falls",
+  "打败蟹王后打开"
+ ],
+ "message.stellar_industries.valve": [
+  "Bottles are full",
+  "氧气是满的"
+ ],
+ "hint.stellar_industries.gate_card": [
+  "Opens the red gate in the old base",
+  "打开旧基地地下的红色闸门"
+ ],
+ "hint.stellar_industries.base_valve": [
+  "Refills your bottles once",
+  "给氧气瓶补一次气"
+ ],
+ "message.stellar_industries.rocket.no_place": [
+  "No launches in this world",
+  "这个世界不能发射"
+ ],
+ "message.stellar_industries.rocket.needs_pad": [
+  "Needs a 3×3 launch pad",
+  "先铺 3×3 发射台"
+ ],
+ "message.stellar_industries.rocket.pad_taken": [
+  "Pad is taken",
+  "发射台有火箭了"
+ ],
+ "message.stellar_industries.rocket.no_sky": [
+  "Needs open sky",
+  "上方要露天"
+ ],
+ "flight.stellar_industries.hint.launch": [
+  "Hold %s",
+  "按住 %s 点火"
+ ],
+ "flight.stellar_industries.hint.anyway": [
+  "Hold %s again: launch anyway",
+  "再按住 %s 照样起飞"
+ ],
+ "flight.stellar_industries.hint.abort": [
+  "%s: abort",
+  "%s 中止"
+ ],
+ "flight.stellar_industries.hint.hurry": [
+  "Hold %s ▶▶",
+  "按住 %s ▶▶"
+ ],
+ "flight.stellar_industries.hint.map": [
+  "%s: route",
+  "%s 航线图"
+ ],
+ "flight.stellar_industries.hint.stars": [
+  "%s: star map",
+  "%s 星图"
+ ],
+ "flight.stellar_industries.waiting": [
+  "Waiting for ground",
+  "等待着陆点"
+ ],
+ "flight.stellar_industries.kms": [
+  "%s km/s",
+  "%s km/s"
+ ],
+ "flight.stellar_industries.km": [
+  "%s km",
+  "%s km"
+ ],
+ "flight.stellar_industries.m": [
+  "%s m",
+  "%s m"
+ ],
+ "flight.stellar_industries.verdict.tier_too_low": [
+  "Rocket too small",
+  "火箭等级不够"
+ ],
+ "flight.stellar_industries.verdict.too_far": [
+  "Too far",
+  "太远"
+ ],
+ "flight.stellar_industries.verdict.too_heavy": [
+  "Too heavy",
+  "太重"
+ ],
+ "flight.stellar_industries.verdict.not_enough_fuel": [
+  "Add fuel",
+  "加燃料"
+ ],
+ "gui.stellar_industries.page.bag": [
+  "Inventory",
+  "背包"
+ ],
+ "gui.stellar_industries.page.log": [
+  "Voyage Log",
+  "航行日志"
+ ],
+ "gui.stellar_industries.page.map": [
+  "Star Map",
+  "星图"
+ ],
+ "gui.stellar_industries.map.title": [
+  "Star Map",
+  "星图"
+ ],
+ "gui.stellar_industries.map.group.sol": [
+  "Solar System",
+  "太阳系"
+ ],
+ "gui.stellar_industries.map.group.proxima": [
+  "Proxima",
+  "比邻星系"
+ ],
+ "gui.stellar_industries.map.here": [
+  "You are here",
+  "你在这里"
+ ],
+ "gui.stellar_industries.map.closed": [
+  "Not open yet",
+  "还没开放"
+ ],
+ "gui.stellar_industries.map.no_way": [
+  "No way from here",
+  "从这里去不了"
+ ],
+ "gui.stellar_industries.map.one_way": [
+  "One way only",
+  "只够单程"
+ ],
+ "gui.stellar_industries.map.open": [
+  "Within reach",
+  "能去"
+ ],
+ "gui.stellar_industries.map.ground": [
+  "Ground",
+  "地面"
+ ],
+ "gui.stellar_industries.map.orbit": [
+  "Orbit",
+  "轨道"
+ ],
+ "gui.stellar_industries.map.go": [
+  "Go",
+  "去这里"
+ ],
+ "gui.stellar_industries.map.board": [
+  "Board a rocket",
+  "先上火箭"
+ ],
+ "key.stellar_industries.route_map": [
+  "Star map",
+  "星图"
+ ]
 }

@@ -1,16 +1,18 @@
 package dev.stellarindustries.client.flight;
 
 import dev.stellarindustries.client.life.LifeHud;
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
-import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.flight.Stop;
 import dev.stellarindustries.core.math.Ease;
 import dev.stellarindustries.life.Gear;
+import dev.stellarindustries.registry.SIFluids;
 import dev.stellarindustries.registry.SIItems;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +24,7 @@ public final class Checklist {
     private static final int OXYGEN = 600;
 
     /** @param needed without it one does not last long, the others are only good to have */
-    record Row(Component name, boolean fine, boolean needed, Component state) {
+    record Row(ItemStack icon, Component name, boolean fine, boolean needed, String number) {
     }
 
     private Checklist() {
@@ -34,13 +36,10 @@ public final class Checklist {
             return all;
         }
         Gear gear = Gear.of(p);
-        Component missing = Component.translatable(KEY + ".missing"), nice = Component.translatable(KEY + ".optional");
-        all.add(new Row(Component.translatable(KEY + ".suit"), gear.closed(), true, gear.closed() ? Component.literal("✔") : missing));
-        all.add(new Row(Component.translatable(KEY + ".oxygen"), gear.oxygen() >= OXYGEN, true, gear.oxygen() > 0 ? Component.literal(LifeHud.clock(gear.oxygen())) : missing));
-        boolean back = flight.fuel() >= (landing ? 0.445 : 0.895);
-        all.add(new Row(Component.translatable(KEY + ".fuel"), back, true, Component.literal(Math.round(flight.fuel() * 100) + "%")));
-        boolean beacon = p.getInventory().contains(s -> s.is(SIItems.RESCUE_BEACON));
-        all.add(new Row(Component.translatable(KEY + ".beacon"), beacon, false, beacon ? Component.literal("✔") : nice));
+        all.add(new Row(new ItemStack(SIItems.ORBITAL_SUIT), Component.translatable(KEY + ".suit"), gear.closed(), true, ""));
+        all.add(new Row(new ItemStack(SIItems.OXYGEN_TANK_SMALL), Component.translatable(KEY + ".oxygen"), gear.oxygen() >= OXYGEN, true, LifeHud.clock(gear.oxygen())));
+        all.add(new Row(SIFluids.bucket("rocket_fuel"), Component.translatable(KEY + ".fuel"), flight.fuel() >= (landing ? 0.445 : 0.895), true, Math.round(flight.fuel() * 100) + "%"));
+        all.add(new Row(new ItemStack(SIItems.RESCUE_BEACON), Component.translatable(KEY + ".beacon"), p.getInventory().contains(s -> s.is(SIItems.RESCUE_BEACON)), false, ""));
         return all;
     }
 
@@ -49,33 +48,59 @@ public final class Checklist {
         return !p.isCreative() && !p.isSpectator() && rows(p, flight, landing).stream().anyMatch(r -> r.needed && !r.fine);
     }
 
-    public static void draw(GuiGraphicsExtractor g, Font font, Player p, ClientFlight flight, boolean landing, double a) {
-        List<Row> rows = rows(p, flight, landing);
-        if (rows.isEmpty() || a < 0.03) {
-            return;
+    private static final int W = 176;
+
+    /** Everything about the start on one panel: where to, what is missing, and the button that one holds down. */
+    public static void board(GuiGraphicsExtractor g, Font font, Player p, ClientFlight flight, Component to, Component button, boolean live, double held, Component below, double a) {
+        List<Row> rows = rows(p, flight, false);
+        int list = rows.isEmpty() ? 0 : rows.size() * 18 + 6, h = 24 + list + 30, x = (g.guiWidth() - W) / 2, y = (int) Math.round(g.guiHeight() / 2.0 - h / 2.0 + 16 + 40 * (1 - Ease.smooth(a)));
+        Kit.panel(g, x, y, W, h);
+        g.enableScissor(x + 20, y + 5, x + W - 20, y + 18);
+        Kit.middle(g, font, to, x + W / 2 + Math.round(flight.turned() * 40), y + 8, Kit.INK, 1 - 0.7 * Math.abs(flight.turned()), false);
+        g.disableScissor();
+        for (int side = -1; side <= 1; side += 2) { // arrows for the next place
+            double push = Math.max(0, flight.turned() * side);
+            int ax = x + W / 2 + side * (W / 2 - 9) + (int) Math.round(side * 2 * push);
+            for (int i = 0; i < 5; i++) {
+                Kit.box(g, ax - side * i, y + 11 - i, 1, 1 + 2 * i, push > 0.1 ? 0xD97A1E : Kit.INK);
+            }
         }
-        int w = Math.max(128, 31 + rows.stream().mapToInt(r -> font.width(r.name) + font.width(r.state)).max().orElse(0)), h = 20 + rows.size() * 13, x = g.guiWidth() - w - 10 + (int) Math.round(30 * (1 - Ease.smooth(a))), y = g.guiHeight() / 2 - h / 2;
-        g.fill(x, y, x + w, y + h, Pixels.alpha(WindowScreen.PANEL, 0.72 * a));
-        g.fill(x, y, x + w, y + 1, Pixels.alpha(WindowScreen.EDGE, 0.7 * a));
-        g.text(font, Component.translatable(landing ? KEY + ".landing" : KEY), x + 7, y + 6, Pixels.alpha(WindowScreen.QUIET, a), false);
+        if (!rows.isEmpty()) {
+            Kit.sunk(g, x + 8, y + 22, W - 16, rows.size() * 18, 0x8B8B8B);
+        }
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
+            int ry = y + 22 + i * 18;
             double in = Ease.smooth(Ease.clamp01(a * (rows.size() + 2) - i));
-            int ry = y + 19 + i * 13, c = r.fine ? WindowScreen.GOOD : r.needed ? WindowScreen.BAD : WindowScreen.QUIET;
-            double beat = r.fine || !r.needed ? 1 : 0.65 + 0.35 * Math.sin(flight.age() * 0.25);
-            if (r.fine) { // a tick or a cross, drawn
-                for (int k = 0; k < 5; k++) {
-                    int px = x + 7 + k, py = ry + (k < 2 ? 3 + k : 6 - k);
-                    g.fill(px, py, px + 1, py + 2, Pixels.alpha(c, in));
-                }
+            Kit.box(g, x + 9, ry + 1, W - 18, 16, i % 2 == 0 ? 0x9D9D9D : 0x959595);
+            g.item(r.icon, x + 10, ry + 1 + (int) Math.round(4 * (1 - in)));
+            g.text(font, r.name, x + 31, ry + 5, Pixels.alpha(Kit.WHITE, in), true);
+            Kit.right(g, font, Component.literal(r.number), x + W - 28, ry + 5, r.fine ? Kit.WHITE : Kit.RED, in, true);
+            if (r.fine || r.needed) {
+                double beat = r.fine ? 1 : 0.65 + 0.35 * Math.sin(flight.age() * 0.25);
+                Kit.mark(g, x + W - 22, ry + 4, r.fine, in * beat);
             } else {
-                for (int k = 0; k < 5; k++) {
-                    g.fill(x + 7 + k, ry + 1 + k, x + 8 + k, ry + 2 + k, Pixels.alpha(c, in * beat));
-                    g.fill(x + 11 - k, ry + 1 + k, x + 12 - k, ry + 2 + k, Pixels.alpha(c, in * beat));
-                }
+                Kit.warn(g, x + W - 22, ry + 4, in);
             }
-            g.text(font, r.name, x + 17, ry, Pixels.alpha(WindowScreen.TEXT, in), false);
-            g.text(font, r.state, x + w - 6 - font.width(r.state), ry, Pixels.alpha(c, in * beat), false);
+        }
+        int by = y + 24 + list;
+        Kit.button(g, x + 20, by, W - 40, 20, live, held);
+        Kit.middle(g, font, button, x + W / 2, by + 6, live ? Kit.WHITE : 0xA0A0A0, 1, true);
+        Kit.middle(g, font, below, x + W / 2, y + h + 4, Kit.PALE, a, true);
+    }
+
+    /** Before one gets out: only what is missing. */
+    public static void missing(GuiGraphicsExtractor g, Font font, Player p, ClientFlight flight, double a) {
+        int y = g.guiHeight() / 2 - 20;
+        for (Row r : rows(p, flight, true)) {
+            if (r.needed && !r.fine && a > 0.03) {
+                int w = font.width(r.name) + 40, x = g.guiWidth() - w - 6 + (int) Math.round(30 * (1 - Ease.smooth(a)));
+                Kit.box(g, x, y, w, 20, 0, 0.55 * a);
+                g.item(r.icon, x + 3, y + 2);
+                g.text(font, r.name, x + 23, y + 6, Pixels.alpha(Kit.WHITE, a), true);
+                Kit.mark(g, x + w - 13, y + 5, false, a * (0.65 + 0.35 * Math.sin(flight.age() * 0.25)));
+                y += 23;
+            }
         }
     }
 }

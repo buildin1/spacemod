@@ -2,8 +2,10 @@ package dev.stellarindustries.client.journal;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.stellarindustries.client.Options;
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
 import dev.stellarindustries.client.ui.RouteMap;
+import dev.stellarindustries.client.ui.Tabs;
 import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.flight.Body;
 import dev.stellarindustries.core.math.Ease;
@@ -26,7 +28,7 @@ import java.util.List;
 /** The logbook: each chapter is a course through the stars, each step a stop on it, and Number Seven speaks beside it. */
 public final class JournalScreen extends Screen {
     public static final KeyMapping KEY = new KeyMapping("key.stellar_industries.journal", InputConstants.KEY_J, RouteMap.CATEGORY);
-    private static final int W = 384, H = 214, SIDE = 146, TOP = 20;
+    private static final int W = 384, H = 206, SIDE = 146, TOP = 20;
     private List<Journal.Entry> chapters = List.of();
     private Journal journal = Journal.NONE;
     private int chapter, step;
@@ -43,7 +45,7 @@ public final class JournalScreen extends Screen {
     @Override
     protected void init() {
         left = (width - W) / 2;
-        top = (height - H) / 2;
+        top = (height - H + Tabs.HEIGHT) / 2;
         if (chapters.isEmpty() && minecraft.level != null) {
             chapters = Journal.chapters(minecraft.level.registryAccess());
             journal = Journal.of(minecraft.player);
@@ -95,19 +97,12 @@ public final class JournalScreen extends Screen {
         page += ticks;
         said += ticks;
         journal = Journal.of(minecraft.player);
-        double open = Ease.smooth(Ease.clamp01(time / 9));
-        int w = (int) Math.round(W * open), x = left + (W - w) / 2, chart = left + W - SIDE;
-        box(g, x, top, w, H, 0x060A14, 0.96);
-        box(g, x, top, w, 1, WindowScreen.EDGE, 0.8);
-        box(g, x, top + H - 1, w, 1, WindowScreen.EDGE, 0.8);
-        for (int k = 0; k < 2; k++) {
-            box(g, k == 0 ? x - 1 : x + w - 1, top - 1, 2, 12, WindowScreen.WARM, open);
-            box(g, k == 0 ? x - 1 : x + w - 1, top + H - 11, 2, 12, WindowScreen.WARM, open);
-        }
-        if (open < 1) {
-            return;
-        }
-        g.enableScissor(left, top + 1, left + W, top + H - 1);
+        int chart = left + W - SIDE;
+        Tabs.behind(g, left, top, Tabs.Page.LOG);
+        Kit.panel(g, left, top, W, H);
+        Tabs.front(g, left, top, Tabs.Page.LOG);
+        Kit.sunk(g, left + 7, top + TOP, W - SIDE - 9, H - TOP - 8, 0x060A14); // the window into space
+        g.enableScissor(left + 7, top + TOP, chart - 2, top + H - 8);
         long seed = 41 + chapter;
         for (int i = 0; i < 70; i++) { // stars drift by, the near ones faster
             seed = seed * 6364136223846793005L + 1442695040888963407L;
@@ -121,12 +116,10 @@ public final class JournalScreen extends Screen {
             Pixels.planet(g, left + (W - SIDE) / 2, top + H + 58 - (int) Math.round(34 * slide), 24, 3, place.equals("moon") ? Body.MOON : Body.EARTH, 0.55 * slide);
         }
         course(g, slide);
-        box(g, chart, top + TOP, 1, H - TOP, WindowScreen.EDGE, 0.35);
-        box(g, chart + 1, top + TOP, SIDE - 1, H - TOP, WindowScreen.PANEL, 0.9);
-        box(g, left, top + TOP - 1, W, 1, WindowScreen.EDGE, 0.35);
-        tabs(g);
-        speech(g, chart + 9);
         g.disableScissor();
+        tabs(g);
+        speech(g, chart + 6);
+        Tabs.tooltip(g, left, top, (int) mouseX, (int) mouseY);
     }
 
     private void course(GuiGraphicsExtractor g, double slide) {
@@ -216,16 +209,17 @@ public final class JournalScreen extends Screen {
             for (int k = 0; k < all; k++) {
                 done += journal.done().contains(chapters.get(i).step(k)) ? 1 : 0;
             }
-            g.text(font, name, x + 7, top + 6, Pixels.alpha(i == chapter ? WindowScreen.TEXT : over ? WindowScreen.EDGE : WindowScreen.QUIET, 1), false);
-            box(g, x + 3, top + TOP - 3, w - 6, 2, WindowScreen.QUIET, 0.2);
-            box(g, x + 3, top + TOP - 3, (int) Math.round((w - 6) * done / (double) all), 2, done == all ? WindowScreen.GOOD : WindowScreen.EDGE, i == chapter ? 1 : 0.5);
+            g.text(font, name, x + 7, top + 6, Pixels.alpha(i == chapter ? Kit.INK : over ? Kit.WATER : 0x8A8A8A, 1), false);
+            box(g, x + 3, top + TOP - 4, w - 6, 2, 0x8B8B8B, 1);
+            box(g, x + 3, top + TOP - 4, (int) Math.round((w - 6) * done / (double) all), 2, done == all ? 0x3FBF3F : 0x2F9FD8, 1);
             x += w + 4;
         }
         Component mode = Component.translatable("gui.stellar_industries.journal.mode." + Options.get().journal);
         int w = font.width(mode);
         boolean over = inside(left + W - w - 24, top + 2, w + 18, TOP - 4);
+        box(g, left + W - w - 20, top + 7, 6, 6, 0x373737, 1);
         box(g, left + W - w - 19, top + 8, 4, 4, Options.get().journal == 0 ? WindowScreen.GOOD : Options.get().journal == 1 ? WindowScreen.WARM : WindowScreen.QUIET, 1);
-        g.text(font, mode, left + W - w - 10, top + 6, Pixels.alpha(over ? WindowScreen.TEXT : WindowScreen.QUIET, 1), false);
+        g.text(font, mode, left + W - w - 10, top + 6, Pixels.alpha(over ? Kit.INK : Kit.FAINT, 1), false);
     }
 
     private void speech(GuiGraphicsExtractor g, int x) {
@@ -236,8 +230,8 @@ public final class JournalScreen extends Screen {
         List<FormattedCharSequence> lines = font.split(text, w);
         int total = text.getString().length(), letters = (int) (said * 1.6);
         Seven.draw(g, x, y, 2, time, letters < total ? 1 : 0, 1);
-        g.text(font, Component.translatable("gui.stellar_industries.journal.seven"), x + 46, y + 4, Pixels.alpha(WindowScreen.EDGE, 1), false);
-        g.text(font, new ItemStack(s.icon()).getHoverName(), x + 46, y + 15, Pixels.alpha(WindowScreen.QUIET, 1), false);
+        g.text(font, Component.translatable("gui.stellar_industries.journal.seven"), x + 46, y + 4, Pixels.alpha(Kit.WATER, 1), false);
+        g.text(font, new ItemStack(s.icon()).getHoverName(), x + 46, y + 15, Pixels.alpha(Kit.FAINT, 1), false);
         y += 36;
         int left = letters;
         for (FormattedCharSequence line : lines) { // it types
@@ -251,17 +245,17 @@ public final class JournalScreen extends Screen {
             }
             if (left < n[0]) {
                 g.enableScissor(x, y, x + font.width(line) * left / Math.max(1, n[0]) + 1, y + 10);
-                g.text(font, line, x, y, Pixels.alpha(WindowScreen.TEXT, 1), false);
+                g.text(font, line, x, y, Pixels.alpha(Kit.INK, 1), false);
                 g.disableScissor();
             } else {
-                g.text(font, line, x, y, Pixels.alpha(WindowScreen.TEXT, 1), false);
+                g.text(font, line, x, y, Pixels.alpha(Kit.INK, 1), false);
             }
             left -= n[0];
             y += 10;
         }
-        y = top + H - 74;
+        y = top + H - 72;
         if (!s.needs().isEmpty()) {
-            g.text(font, Component.translatable("gui.stellar_industries.journal.needs"), x, y, Pixels.alpha(WindowScreen.QUIET, 1), false);
+            g.text(font, Component.translatable("gui.stellar_industries.journal.needs"), x, y, Pixels.alpha(Kit.FAINT, 1), false);
             for (int i = 0; i < s.needs().size(); i++) {
                 thing(g, s.needs().get(i), 1, x + i * 20, y + 11, minecraft.player.getInventory().countItem(s.needs().get(i)) > 0);
             }
@@ -271,25 +265,27 @@ public final class JournalScreen extends Screen {
             gx = s.needs().isEmpty() ? x : Math.min(gx, x + w - 20 * s.gift().size());
             int gy = s.needs().size() > 4 ? y - 31 : y;
             gx = s.needs().size() > 4 ? x : gx;
-            g.text(font, Component.translatable("gui.stellar_industries.journal.gift"), gx, gy, Pixels.alpha(WindowScreen.QUIET, 1), false);
+            g.text(font, Component.translatable("gui.stellar_industries.journal.gift"), gx, gy, Pixels.alpha(Kit.FAINT, 1), false);
             for (int i = 0; i < s.gift().size(); i++) {
                 thing(g, s.gift().get(i).item(), s.gift().get(i).count(), gx + i * 20, gy + 11, done(step));
             }
         }
-        boolean over = inside(x, top + H - 24, w, 15);
-        box(g, x, top + H - 24, w, 15, WindowScreen.INSET, 1);
-        box(g, x, top + H - 24, more ? w : 2, 15, WindowScreen.EDGE, more ? 0.25 : 1);
+        boolean over = inside(x, top + H - 25, w, 15);
+        Kit.button(g, x, top + H - 25, w, 15, true, more ? 1 : 0);
         Component button = done(step) && !more ? Component.translatable("gui.stellar_industries.journal.done") : Component.translatable("gui.stellar_industries.journal.more");
-        g.text(font, button, x + (w - font.width(button)) / 2, top + H - 20, Pixels.alpha(done(step) && !more ? WindowScreen.GOOD : over ? WindowScreen.EDGE : WindowScreen.TEXT, 1), false);
+        Kit.middle(g, font, button, x + w / 2, top + H - 21, done(step) && !more ? Kit.YES : over ? 0xFFFFA0 : Kit.WHITE, 1, true);
     }
 
     private void thing(GuiGraphicsExtractor g, Item item, int count, int x, int y, boolean has) {
-        box(g, x, y, 18, 18, WindowScreen.INSET, 1);
-        box(g, x, y + 17, 18, 1, has ? WindowScreen.GOOD : WindowScreen.QUIET, has ? 1 : 0.4);
+        Kit.slot(g, x + 1, y + 1);
         ItemStack stack = new ItemStack(item, count);
-        g.item(stack, x + 1, y);
+        g.item(stack, x + 1, y + 1);
         if (count > 1) {
-            g.itemDecorations(font, stack, x + 1, y);
+            g.itemDecorations(font, stack, x + 1, y + 1);
+        }
+        if (has) {
+            g.nextStratum();
+            Kit.mark(g, x + 11, y - 3, true, 1);
         }
         if (inside(x, y, 18, 18)) {
             g.setTooltipForNextFrame(font, stack, (int) mouseX, (int) mouseY);
@@ -317,6 +313,9 @@ public final class JournalScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
         mouseMoved(event.x(), event.y());
+        if (Tabs.click(left, top, event.x(), event.y(), Tabs.Page.LOG)) {
+            return true;
+        }
         if (chapters.isEmpty()) {
             return false;
         }
@@ -337,7 +336,7 @@ public final class JournalScreen extends Screen {
             click(1);
             return true;
         }
-        if (inside(left + W - SIDE + 9, top + H - 24, SIDE - 18, 15)) {
+        if (inside(left + W - SIDE + 6, top + H - 25, SIDE - 18, 15)) {
             more = !more;
             said = 0;
             click(1.2f);
@@ -358,7 +357,7 @@ public final class JournalScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (KEY.matches(event)) {
+        if (KEY.matches(event) || minecraft.options.keyInventory.matches(event)) {
             onClose();
             return true;
         }

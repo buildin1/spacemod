@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.stellarindustries.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["EntityMixin", "LevelMixin", "LivingEntityMixin", "PlayerMixin"],
+  "mixins": ["EntityMixin", "InventoryMenuMixin", "LevelMixin", "LivingEntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin"],
   "injectors": { "defaultRequire": 1 }
 }

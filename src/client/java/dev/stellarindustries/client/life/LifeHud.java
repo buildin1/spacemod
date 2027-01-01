@@ -1,13 +1,12 @@
 package dev.stellarindustries.client.life;
 
-import dev.stellarindustries.air.BottleItem;
 import dev.stellarindustries.client.anim.DeathScene;
 import dev.stellarindustries.client.flight.ClientFlight;
+import dev.stellarindustries.client.ui.Kit;
 import dev.stellarindustries.client.ui.Pixels;
-import dev.stellarindustries.client.ui.WindowScreen;
 import dev.stellarindustries.core.life.Vitals;
-import dev.stellarindustries.core.life.Vitals.Threat;
 import dev.stellarindustries.core.math.Ease;
+import dev.stellarindustries.flight.ShipMark;
 import dev.stellarindustries.life.Gear;
 import dev.stellarindustries.life.Life;
 import dev.stellarindustries.world.Places;
@@ -15,13 +14,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
-/** One number, how long one can stay, with what it hangs on beside it. And the helmet around one's view. */
+/** Breath in bottles over the food, warmth over the hearts, and a strip that shows where the ship stands. And the helmet around one's view. */
 public final class LifeHud implements HudElement {
-    private static final int EDGE = WindowScreen.EDGE, TEXT = WindowScreen.TEXT, QUIET = WindowScreen.QUIET, WARM = WindowScreen.WARM, BAD = WindowScreen.BAD, GOOD = WindowScreen.GOOD, PANEL = WindowScreen.PANEL;
     private static final String GUI = "gui.stellar_industries.life.";
     private double shown, seconds, warmth = 1, time, helmet;
 
@@ -63,51 +63,80 @@ public final class LifeHud implements HudElement {
             } else {
                 seconds = life.seconds();
             }
-            panel(g, game.font, life, gear, Ease.smooth(shown));
+            if (game.gameMode != null && game.gameMode.canHurtPlayer()) {
+                bottles(g, game.font, life, gear, Ease.smooth(shown));
+                warmth(g, p, life, Ease.smooth(shown));
+            }
+            if (ship(p) != null) {
+                way(g, game.font, p, ship(p), partial, Ease.smooth(shown));
+            }
         }
     }
 
-    private void panel(GuiGraphicsExtractor g, Font font, Life life, Gear gear, double a) {
-        int w = 114, h = 47, x = g.guiWidth() - w - 4 + (int) Math.round(40 * (1 - a)), y = g.guiHeight() - h - 8;
+    /** Ten small bottles are what one has with one, and beside them stands how long it lasts. */
+    private void bottles(GuiGraphicsExtractor g, Font font, Life life, Gear gear, double a) {
+        int right = g.guiWidth() / 2 + 91, y = g.guiHeight() - 49 + (int) Math.round(6 * (1 - a)), size = gear.oxygen() + gear.room();
+        if (a < 0.5) {
+            return;
+        }
+        double full = size == 0 ? 0 : 10.0 * gear.oxygen() / size;
+        boolean little = gear.oxygen() < 60, blink = little && time % 10 < 5;
+        for (int i = 0; i < 10; i++) {
+            Kit.flask(g, right - 9 - i * 8, y - (blink && i == (int) (time / 2 % 10) ? 1 : 0), Math.clamp(full - i, 0, 1), (int) Math.floor(full) == i && gear.oxygen() > 0, time);
+        }
         boolean ever = life.seconds() >= Vitals.LONG;
-        int colour = ever ? GOOD : life.seconds() < 60 ? BAD : life.seconds() < 300 ? WARM : TEXT;
-        double beat = life.seconds() < 60 && !ever ? 0.6 + 0.4 * Math.cos(time * 0.5) : 1;
-        g.fill(x, y, x + w, y + h, Pixels.alpha(PANEL, 0.72 * a));
-        g.fill(x, y, x + 2, y + h, Pixels.alpha(colour, a * beat));
-        g.text(font, Component.translatable(GUI + (ever ? "ever" : "left")), x + 8, y + 5, Pixels.alpha(QUIET, a), false);
-        String degrees = life.celsius() + "°C";
-        g.text(font, degrees, x + w - 5 - font.width(degrees), y + 5, Pixels.alpha(life.lit() ? WARM : life.celsius() < -50 ? 0x9FC8FF : QUIET, a), false);
-        icon(g, x + 8, y + 18, life.threat(), colour, a * beat);
-        g.pose().pushMatrix();
-        g.pose().translate(x + 24, y + 17);
-        g.pose().scale(1.7f, 1.7f);
-        g.text(font, ever ? "∞" : clock((int) Math.round(seconds)), 0, 0, Pixels.alpha(colour, a * beat), false);
-        g.pose().popMatrix();
-        for (int i = 1; i <= 2; i++) { // the bottles
-            ItemStack s = gear.get(i);
-            int bx = x + 8 + (i - 1) * 36, size = s.getItem() instanceof BottleItem b ? b.size() : 0, level = BottleItem.level(s);
-            g.fill(bx, y + 37, bx + 32, y + 41, Pixels.alpha(QUIET, (size > 0 ? 0.3 : 0.1) * a));
-            if (size > 0 && level > 0) {
-                g.fill(bx, y + 37, bx + Math.max(1, 32 * level / size), y + 41, Pixels.alpha(level * 5 < size ? BAD : EDGE, a));
-            }
+        if (!ever) { // in a room with air nothing runs out
+            int rgb = life.seconds() < 60 ? blink ? 0xFFFFFF : Kit.RED : life.seconds() < 300 ? Kit.AMBER : Kit.SKY;
+            Kit.right(g, font, Component.literal(clock((int) Math.round(seconds))), right - 84, y + 1, rgb, a, true);
         }
-        g.fill(x + 80, y + 37, x + 109, y + 41, Pixels.alpha(QUIET, 0.3 * a));
-        g.fill(x + 80, y + 37, x + 80 + (int) Math.round(29 * warmth), y + 41, Pixels.alpha(warmth < 0.3 ? 0x7FB8FF : WARM, a));
     }
 
-    /** Shapes that differ, not only colours: a bottle, a snowflake, a tick. */
-    private static void icon(GuiGraphicsExtractor g, int x, int y, Threat threat, int rgb, double a) {
-        String[] rows = switch (threat) {
-            case SUFFOCATION -> new String[]{"   ##   ", "   ##   ", "  ####  ", " ###### ", " #    # ", " #    # ", " ###### ", " ###### ", " ###### "};
-            case COLD -> new String[]{"    #    ", "  # # #  ", "   ###   ", " #  #  # ", "#########", " #  #  # ", "   ###   ", "  # # #  ", "    #    "};
-            case NONE -> new String[]{"        ", "       #", "      ##", "     ## ", "#   ##  ", "## ##   ", " ###    ", "  #     "};
-        };
-        for (int j = 0; j < rows.length; j++) {
-            for (int i = 0; i < rows[j].length(); i++) {
-                if (rows[j].charAt(i) == '#') {
-                    g.fill(x + i, y + j, x + i + 1, y + j + 1, Pixels.alpha(rgb, a));
-                }
-            }
+    /** A thermometer over the hearts, and over the armour if there is any. */
+    private void warmth(GuiGraphicsExtractor g, Player p, Life life, double a) {
+        if (a < 0.5) {
+            return;
+        }
+        int rows = (int) Math.ceil((p.getMaxHealth() + p.getAbsorptionAmount()) / 20), up = (rows - 1) * Math.max(10 - (rows - 2), 3) + (p.getArmorValue() > 0 ? 10 : 0);
+        int x = g.guiWidth() / 2 - 91, y = g.guiHeight() - 49 - up;
+        boolean cold = warmth < 0.3, sun = life.lit() && life.celsius() > 20;
+        int fluid = cold ? 0x6FB4FF : 0xFF5A2A, high = (int) Math.round(1 + 5 * warmth);
+        Kit.box(g, x + 1, y - 1, 5, 9, 0);
+        Kit.box(g, x + 2, y, 3, 6, 0xE8E8E8);
+        Kit.box(g, x + 3, y + 6 - high, 1, high, fluid);
+        Kit.box(g, x, y + 5, 7, 4, 0);
+        Kit.box(g, x + 1, y + 5, 5, 3, fluid);
+        Kit.bar(g, x + 12, y + 2, 60, 4, warmth, cold ? Kit.COLD : Kit.HEAT, 6, sun || cold ? time : 0);
+    }
+
+    private static BlockPos ship(Player p) {
+        ShipMark m = ShipMark.of(p);
+        return m != null && m.level().equals(p.level().dimension()) ? m.at() : null;
+    }
+
+    /** Whether the strip takes the place of the one for experience. */
+    public static boolean guides(Player p) {
+        return p != null && Places.airless(p.level().dimension()) && ClientFlight.get() == null && ship(p) != null;
+    }
+
+    /** Where the ship stands, as the game shows other players: on a strip, left and right of where one looks. */
+    private void way(GuiGraphicsExtractor g, Font font, Player p, BlockPos ship, float partial, double a) {
+        int x = g.guiWidth() / 2 - 91, y = g.guiHeight() - 29;
+        Vec3 to = Vec3.atBottomCenterOf(ship).subtract(p.getPosition(partial));
+        double far = to.horizontalDistance(), turn = Mth.wrapDegrees(Math.toDegrees(Math.atan2(-to.x, to.z)) - p.getViewYRot(partial)), at = 91 + 86 * Math.clamp(turn / 60, -1, 1);
+        Kit.box(g, x, y, 182, 5, 0);
+        Kit.box(g, x + 1, y + 1, 180, 3, 0x2B3B2B);
+        for (int i = 0; i < 18; i++) {
+            Kit.box(g, x + 6 + i * 10, y + 1, 1, 3, 0x6FBF6F);
+        }
+        int s = x + (int) Math.round(at), side = turn > 60 ? 1 : turn < -60 ? -1 : 0;
+        Kit.box(g, s - 3, y - 1, 7, 7, 0);
+        Kit.box(g, s - 2, y, 5, 5, 0xFF8A2A);
+        Kit.box(g, s - 1, y + 1, 3, 3, 0xFFFFFF);
+        for (int i = 0; side != 0 && i < 3; i++) { // behind one: turn this way
+            Kit.box(g, s + side * (7 - i) + (time % 20 < 10 ? 0 : side), y + 2 - i, 1, 1 + 2 * i, 0xFF8A2A);
+        }
+        if (far > 12) {
+            Kit.middle(g, font, Component.translatable("flight.stellar_industries.m", Math.round(far)), g.guiWidth() / 2, g.guiHeight() - 61 - (p.getArmorValue() > 0 ? 4 : 0), 0xFFB878, a * Ease.clamp01((far - 12) / 10), true);
         }
     }
 
@@ -141,10 +170,7 @@ public final class LifeHud implements HudElement {
             boolean suit = Gear.of(Minecraft.getInstance().player).closed();
             Component say = Component.translatable(GUI + (life.breath() < 0.98 ? suit ? "no_oxygen" : "no_suit" : "cold"));
             Font font = Minecraft.getInstance().font;
-            int tw = font.width(say) / 2 + 8, y = h / 2 + 34;
-            double a = 0.7 + 0.3 * Math.sin(time * 0.4);
-            g.fill(w / 2 - tw, y - 4, w / 2 + tw, y + 12, Pixels.alpha(PANEL, 0.7));
-            g.centeredText(font, say, w / 2, y, Pixels.alpha(BAD, a));
+            Kit.middle(g, font, say, w / 2, h / 2 + 30, Kit.RED, 0.75 + 0.25 * Math.sin(time * 0.4), true);
         }
     }
 
@@ -155,20 +181,17 @@ public final class LifeHud implements HudElement {
         }
         int w = g.guiWidth(), h = g.guiHeight(), step = 3;
         for (int y = 0; y < h; y += step) {
-            double v = Math.abs((y + step / 2.0) / h * 2 - 1), k = 1 - Math.pow(1 - Math.pow(v, 3.4), 1 / 3.4);
-            int side = (int) Math.round((w * 0.012 + w * 0.32 * k) * a);
-            int dark = Pixels.alpha(0x0B0E13, 0.96 * a), rim = Pixels.alpha(0x59636D, 0.9 * a), light = Pixels.alpha(0xE0A33A, 0.5 * a);
+            double v = Math.abs((y + step / 2.0) / h * 2 - 1), k = 1 - Math.pow(1 - Math.pow(v, 5), 1 / 5.0);
+            int side = (int) Math.round((w * 0.004 + w * 0.2 * k) * a), dark = Pixels.alpha(0x14181E, 0.92 * a), rim = Pixels.alpha(0x59636D, 0.85 * a);
             g.fill(0, y, side, y + step, dark);
             g.fill(w - side, y, w, y + step, dark);
-            g.fill(side, y, side + 3, y + step, rim);
-            g.fill(w - side - 3, y, w - side, y + step, rim);
-            g.fill(side + 3, y, side + 4, y + step, light);
-            g.fill(w - side - 4, y, w - side - 3, y + step, light);
+            g.fill(side, y, side + 2, y + step, rim);
+            g.fill(w - side - 2, y, w - side, y + step, rim);
         }
-        double breath = Math.pow(Math.max(0, Math.sin(time * Math.PI * 2 / 70)), 3);
+        double mist = Math.pow(Math.max(0, Math.sin(time * Math.PI * 2 / 70)), 3);
         for (int i = 0; i < 7; i++) {
             int half = (int) (w * 0.16 * (1 - i / 9.0)), top = h - 74 - i * 4;
-            g.fill(w / 2 - half, top, w / 2 + half, h - 40, Pixels.alpha(0xDDEBF2, 0.018 * breath * a));
+            g.fill(w / 2 - half, top, w / 2 + half, h - 40, Pixels.alpha(0xDDEBF2, 0.018 * mist * a));
         }
         for (int i = 0; i < 26; i++) { // a glint on the glass
             int x = (int) (w * 0.12) + i * 2, y = (int) (h * 0.3) - i * 2;
