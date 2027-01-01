@@ -435,7 +435,7 @@ public final class MoonClientTests implements FabricClientGameTest {
         }
         StellarIndustries.LOGGER.info("MACHINE the air took somebody from 48.2 to {}", far[0]);
         check(far[0] > 50.5, "nobody was carried off, only to " + far[0]);
-        clear();
+        // the king must stay, so no clearing here
         server((p, level) -> {
             p.setHealth(20);
             p.setAttached(Life.TYPE, Life.FINE);
@@ -533,8 +533,9 @@ public final class MoonClientTests implements FabricClientGameTest {
 
     /** Opens the case, takes the middle one and jumps with it. */
     private void relics() {
+        server((p, level) -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SIItems.CRAB_RELIC_CASE)));
+        context.waitTicks(3);
         server((p, level) -> {
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SIItems.CRAB_RELIC_CASE));
             p.getMainHandItem().use(level, p, InteractionHand.MAIN_HAND);
         });
         context.waitTicks(12);

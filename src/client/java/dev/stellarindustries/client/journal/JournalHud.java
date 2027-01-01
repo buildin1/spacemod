@@ -25,11 +25,11 @@ import java.util.Set;
 
 /** At the edge of the screen: what one has just done, and what comes next. */
 public final class JournalHud implements HudElement {
-    private static final int STUCK = 20 * 60 * 12, STAY = 130, W = 168;
+    private static final int STUCK = 20 * 60 * 12, STAY = 130, W = 168, READ = 20 * 14;
     private static final Deque<Chapter.Step> NEWS = new ArrayDeque<>();
     private static Set<String> known;
     private static Chapter.Step showing, next;
-    private static int since, idle, ago;
+    private static int since, idle, ago, read;
     private static double time, shown, tracker;
 
     public static void tick(Minecraft game) {
@@ -66,7 +66,9 @@ public final class JournalHud implements HudElement {
             NEWS.poll();
         }
         int[] n = Journal.next(chapters, j);
+        Chapter.Step was = next;
         next = n == null ? null : chapters.get(n[0]).chapter().steps().get(n[1]);
+        read = next != was ? 0 : tracker > 0.9 ? read + 1 : read;
         idle++;
         if (busy(game)) { // it can wait until one has time to look
             return;
@@ -106,7 +108,8 @@ public final class JournalHud implements HudElement {
     private static void card(GuiGraphicsExtractor g, Minecraft game, Chapter.Step s, double in, boolean done) {
         Component text = !done && idle > STUCK && idle % 1200 < 300 ? Component.translatable("gui.stellar_industries.journal.stuck") : Component.translatable(s.text());
         List<FormattedCharSequence> lines = game.font.split(text, W - 38);
-        int rows = Math.min(done ? 1 : 4, lines.size()), h = done ? 26 : 19 + rows * 9, x = (int) Math.round(-W + (W + 4) * in), y = 24;
+        double small = done || idle > STUCK && idle % 1200 < 300 ? 0 : Ease.smooth(Ease.clamp01((read - READ) / 10.0)); // once read, only the name of the thing stays
+        int rows = Math.min(done ? 1 : 4, lines.size()), h = done ? 26 : (int) Math.round(Ease.lerp(19 + rows * 9, 20, small)), x = (int) Math.round(-W + (W + 4) * in), y = 24;
         g.fill(x, y, x + W, y + h, Pixels.alpha(WindowScreen.PANEL, 0.72));
         g.fill(x, y, x + 2, y + h, Pixels.alpha(done ? WindowScreen.GOOD : WindowScreen.EDGE, 1));
         if (done) { // a light runs along it once
@@ -124,6 +127,12 @@ public final class JournalHud implements HudElement {
             }
             g.text(game.font, Component.translatable("gui.stellar_industries.journal.done"), x + 32, y + 5, Pixels.alpha(WindowScreen.GOOD, in), false);
             g.text(game.font, new ItemStack(s.icon()).getHoverName(), x + 32, y + 15, Pixels.alpha(WindowScreen.TEXT, in), false);
+            return;
+        }
+        if (small > 0) {
+            if (small > 0.9) {
+                g.text(game.font, new ItemStack(s.icon()).getHoverName(), x + 32, y + 6, Pixels.alpha(WindowScreen.TEXT, in), false);
+            }
             return;
         }
         for (int i = 0; i < rows; i++) {

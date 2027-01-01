@@ -51,6 +51,7 @@ public final class Air {
         RoomScan scan;
         LongOpenHashSet cells;
         List<int[]> way = List.of();
+        Vec3 out = Vec3.ZERO;
         int wait;
         RoomScan.Result last = RoomScan.Result.LOOKING;
     }
@@ -62,7 +63,7 @@ public final class Air {
     private final List<Gust> gusts = new ArrayList<>();
 
     /** The air of a room on its way out through a hole. */
-    private record Gust(LongOpenHashSet cells, Vec3 hole, long since) {
+    private record Gust(LongOpenHashSet cells, Vec3 hole, Vec3 out, long since) {
         static final int LENGTH = 34;
     }
 
@@ -133,8 +134,9 @@ public final class Air {
         gusts.removeIf(g -> now - g.since > Gust.LENGTH);
         for (Gust g : gusts) {
             double strong = (1 - (now - g.since) / (double) Gust.LENGTH) * Math.clamp(g.cells.size() / 400.0, 0.12, 1); // a large room has more to lose
-            for (Entity e : level.getEntities((Entity) null, AABB.ofSize(g.hole, 30, 14, 30), e -> !e.isSpectator() && !(e instanceof Player p && p.getAbilities().flying) && g.cells.contains(BlockPos.asLong(e.getBlockX(), (int) Math.floor(e.getY() + 0.4), e.getBlockZ())))) {
-                Vec3 way = g.hole.subtract(e.position());
+            for (Entity e : level.getEntities((Entity) null, AABB.ofSize(g.hole, 30, 14, 30), e -> !e.isSpectator() && !(e instanceof Player p && p.getAbilities().flying) && (g.cells.contains(BlockPos.asLong(e.getBlockX(), (int) Math.floor(e.getY() + 0.4), e.getBlockZ())) || e.position().distanceToSqr(g.hole) < 12 && e.position().subtract(g.hole).dot(g.out) > -0.6))) {
+                boolean within = g.cells.contains(BlockPos.asLong(e.getBlockX(), (int) Math.floor(e.getY() + 0.4), e.getBlockZ()));
+                Vec3 way = within ? g.hole.subtract(e.position()) : g.out.scale(1.5); // once through, one flies on
                 double far = way.length();
                 if (far > 0.6) {
                     Vec3 push = way.scale(strong * 0.16 / far / (1 + far * 0.12));
@@ -174,7 +176,7 @@ public final class Air {
             Room was = rooms.remove(pos);
             if (was != null && !s.way.isEmpty() && Places.airless(level.dimension())) {
                 int[] hole = s.way.getLast();
-                gusts.add(new Gust(was.cells, new Vec3(hole[0] + 0.5, hole[1] + 0.5, hole[2] + 0.5), level.getGameTime()));
+                gusts.add(new Gust(was.cells, new Vec3(hole[0] + 0.5, hole[1] + 0.5, hole[2] + 0.5), s.out, level.getGameTime()));
                 level.playSound(null, new BlockPos(hole[0], hole[1], hole[2]), SISounds.HISS, SoundSource.BLOCKS, 1.6f, 0.6f);
             }
             m.note = s.last == RoomScan.Result.LEAKS ? Machines.N_LEAK : Machines.N_TOO_LARGE;
@@ -249,12 +251,21 @@ public final class Air {
             s.way = List.of();
         } else {
             List<int[]> way = s.scan.wayOut();
-            int[] hole = s.scan.hole(walls);
-            int end = way.size();
-            for (int i = 0; i < way.size(); i++) {
-                if (java.util.Arrays.equals(way.get(i), hole)) {
-                    end = i + 1;
+            int end = 0;
+            while (s.cells != null && end < way.size() && s.cells.contains(BlockPos.asLong(way.get(end)[0], way.get(end)[1], way.get(end)[2]))) {
+                end++; // it was tight a moment ago, so the hole is where the air leaves the room it had
+            }
+            if (end == 0 || end >= way.size()) {
+                int[] hole = s.scan.hole(walls);
+                for (end = 0; end < way.size() - 1 && !java.util.Arrays.equals(way.get(end), hole); ) {
+                    end++;
                 }
+            }
+            if (!way.isEmpty()) {
+                int[] before = way.get(Math.max(0, end - 1)), after = way.get(Math.min(way.size() - 1, end + 1));
+                Vec3 out = new Vec3(after[0] - before[0], after[1] - before[1], after[2] - before[2]);
+                s.out = out.lengthSqr() > 0 ? out.normalize() : Vec3.ZERO;
+                end++;
             }
             s.way = List.copyOf(way.subList(0, end));
         }

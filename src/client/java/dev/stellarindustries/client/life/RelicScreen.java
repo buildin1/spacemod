@@ -21,8 +21,8 @@ import java.util.List;
 public final class RelicScreen extends WindowScreen<RelicMenu> {
     private static final int W = 92, H = 128, GAP = 8;
     private static final double HOLD = 16;
-    private final List<Item> choices;
-    private final double[] lift;
+    private List<Item> choices;
+    private double[] lift;
     private double time, held;
     private int down = -1, turned;
     private boolean sent;
@@ -50,6 +50,11 @@ public final class RelicScreen extends WindowScreen<RelicMenu> {
 
     @Override
     protected void advance(double ticks) {
+        if (choices.isEmpty() && minecraft.player != null) { // the case can reach the hand a moment after the window
+            choices = RelicMenu.choices(minecraft.player);
+            lift = new double[choices.size()];
+            return;
+        }
         time += ticks;
         int over = over(mouseX, mouseY);
         for (int i = 0; i < lift.length; i++) {

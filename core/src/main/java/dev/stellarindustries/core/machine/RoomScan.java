@@ -107,24 +107,40 @@ public final class RoomScan {
     }
 
     /**
-     * The hole: the narrowest place on the way out, that is the one with the fewest open sides. Of several the last one, because
-     * doors inside come before the hole in the outer wall.
+     * The hole: the narrowest place on the way out, measured across the way the air goes. Of several the last one, because doors inside
+     * come before the hole in the outer wall. A corner has walls around it too, but the air has the whole room to pass it.
      */
     public int[] hole(Air air) {
         List<int[]> way = wayOut();
-        int best = 7;
+        int best = Integer.MAX_VALUE;
         int[] hole = way.isEmpty() ? new int[]{x0, y0, z0} : way.getLast();
         for (int k = 1; k < way.size(); k++) {
-            int[] p = way.get(k);
-            int open = 0;
-            for (int[] w : WAYS) {
-                open += air.flows(p[0], p[1], p[2], w[0], w[1], w[2]) ? 1 : 0;
+            int[] p = way.get(k), b = way.get(k - 1);
+            int wide = 1;
+            for (int axis = 0; axis < 3; axis++) {
+                if (p[axis] == b[axis]) {
+                    wide *= span(air, p, axis);
+                }
             }
-            if (open <= best) {
-                best = open;
+            if (wide <= best) {
+                best = wide;
                 hole = p;
             }
         }
         return hole;
+    }
+
+    /** How many places lie open beside this one along x, y or z, itself counted. */
+    private static int span(Air air, int[] p, int axis) {
+        int n = 1;
+        for (int side = -1; side <= 1; side += 2) {
+            int[] q = p.clone();
+            int dx = axis == 0 ? side : 0, dy = axis == 1 ? side : 0, dz = axis == 2 ? side : 0;
+            for (int i = 0; i < 6 && air.flows(q[0], q[1], q[2], dx, dy, dz); i++) {
+                q[axis] += side;
+                n++;
+            }
+        }
+        return n;
     }
 }

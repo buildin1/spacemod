@@ -93,6 +93,27 @@ final class MachineTests {
         check(holed.result() == RoomScan.Result.LEAKS, "a hole is noticed");
         check(hole[0] == 5 && hole[1] == 5 && hole[2] == 4, "and found: " + hole[0] + " " + hole[1] + " " + hole[2]);
         check(holed.wayOut().getFirst()[0] == 1 && holed.wayOut().size() < 20, "the way of the air starts at the machine");
+        // the machine in a corner of one room, a wide door to the next, and that one without a roof
+        RoomScan.Air two = new RoomScan.Air() {
+            private boolean solid(int x, int y, int z) {
+                boolean door = x == 10 && z >= 4 && z <= 5 && y >= 1 && y <= 3;
+                return y < 1 || z < 1 || z > 9 || x < 1 || x > 20 || x == 10 && !door || y > 4 && x < 10;
+            }
+
+            @Override
+            public boolean flows(int x, int y, int z, int dx, int dy, int dz) {
+                return !solid(x + dx, y + dy, z + dz);
+            }
+
+            @Override
+            public boolean outside(int x, int y, int z) {
+                return y > 5;
+            }
+        };
+        RoomScan corner = new RoomScan(1, 1, 1, 3000);
+        corner.step(two, 100000);
+        int[] door = corner.hole(two);
+        check(door[0] == 10, "the door is the hole and not the corner with the machine: " + door[0] + " " + door[1] + " " + door[2]);
         RoomScan small = new RoomScan(1, 1, 1, 30);
         small.step(box(-9, -9), 100000);
         check(small.result() == RoomScan.Result.TOO_LARGE, "a room larger than the machine can fill");
