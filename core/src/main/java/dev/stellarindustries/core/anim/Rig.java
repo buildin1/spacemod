@@ -94,16 +94,18 @@ public final class Rig {
     /**
      * A box, turned around the middle axis of the model by {@code turn} degrees (x, then y, then z).
      *
-     * @param uv four numbers, one rectangle for every side; or two, a corner from which each side is cut in its own size
+     * @param uv four numbers, one rectangle for every side; or two, a corner from which each side is cut in its own size; or 24, a
+     *           rectangle for each side: +z, -z, +x, -x, +y, -y
      */
     public static void cube(List<float[]> out, float[] a, float[] b, float[] uv, float[] turn, float w, float h) {
         int[][] faces = {{3, 2, 6, 7}, {5, 4, 0, 1}, {7, 6, 4, 5}, {1, 0, 2, 3}, {1, 3, 7, 5}, {2, 0, 4, 6}}; // bits: x = 4, z = 2, y = 1
-        float u0 = uv[0] / w, v0 = uv[1] / h;
         float[][] size = {{b[0] - a[0], b[1] - a[1]}, {b[2] - a[2], b[1] - a[1]}, {b[0] - a[0], b[2] - a[2]}};
         double[] m = matrix(turn);
         for (int k = 0; k < 6; k++) {
             int[] f = faces[k];
-            float u1 = (uv[0] + (uv.length == 2 ? size[k / 2][0] : uv[2])) / w, v1 = (uv[1] + (uv.length == 2 ? size[k / 2][1] : uv[3])) / h;
+            int o = uv.length == 24 ? k * 4 : 0;
+            float u0 = uv[o] / w, v0 = uv[o + 1] / h;
+            float u1 = (uv[o] + (uv.length == 2 ? size[k / 2][0] : uv[o + 2])) / w, v1 = (uv[o + 1] + (uv.length == 2 ? size[k / 2][1] : uv[o + 3])) / h;
             float[][] p = new float[4][];
             for (int i = 0; i < 4; i++) {
                 float x = (f[i] & 4) != 0 ? b[0] : a[0], y = (f[i] & 1) != 0 ? b[1] : a[1], z = (f[i] & 2) != 0 ? b[2] : a[2];

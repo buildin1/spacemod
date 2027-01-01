@@ -48,6 +48,9 @@ def quads(shape):
                 (u, v), d = shape["uv"], b - a
                 w, h = ((d[0], d[1]), (d[2], d[1]), (d[0], d[2]))[k // 2]
                 uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
+            if len(shape.get("uv", ())) == 24:
+                u, v, w, h = shape["uv"][k * 4:k * 4 + 4]
+                uv = [(u, v), (u, v + h), (u + w, v + h), (u + w, v)]
             if "faces" in shape:
                 if not shape["faces"][k]:
                     continue

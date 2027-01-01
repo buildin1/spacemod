@@ -3,6 +3,7 @@ package dev.stellarindustries.registry;
 import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Airlock;
 import dev.stellarindustries.machine.LineBlock;
+import dev.stellarindustries.world.BaseParts;
 import dev.stellarindustries.world.CrumblingRock;
 import dev.stellarindustries.world.HotGroove;
 import dev.stellarindustries.world.LaunchPadBlock;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -52,10 +54,32 @@ public final class SIBlocks {
     public static final Block ALUMINUM_WIRE = register("aluminum_wire", p -> new LineBlock(LineBlock.Kind.POWER, 4, p), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4f).sound(BlockSoundSets.WOOL));
     public static final Block FLUID_PIPE = register("fluid_pipe", p -> new LineBlock(LineBlock.Kind.FLUID, 6, p), BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f).sound(BlockSoundSets.METAL));
 
+    // the old base and what lies under it
+    public static final Block BASE_PLATING = old("base_plating", Block::new, 0), CRACKED_BASE_PLATING = old("cracked_base_plating", Block::new, 0), BASE_RIB = old("base_rib", Block::new, 0), BASE_FLOOR = old("base_floor", Block::new, 0), BASE_STRIPES = old("base_stripes", Block::new, 0), BASE_CABLE = old("base_cable", Block::new, 0);
+    public static final Block BASE_TANK = old("base_tank", Block::new, 0), BASE_CONSOLE = old("base_console", Block::new, 0), BASE_SCREEN = old("base_screen", Block::new, 5);
+    public static final Block BASE_LAMP = old("base_lamp", Block::new, 14), RED_BASE_LAMP = old("red_base_lamp", Block::new, 9), GREEN_BASE_LAMP = old("green_base_lamp", Block::new, 11), DEAD_BASE_LAMP = old("dead_base_lamp", BaseParts.DeadLamp::new, 0);
+    public static final Block BASE_GRATE = register("base_grate", TransparentBlock::new, heavy().noOcclusion()), BASE_BEAM = register("base_beam", BaseParts.Beam::new, heavy().noOcclusion()), BASE_VALVE = old("base_valve", BaseParts.Valve::new, 0);
+    public static final Block SUPPLY_CRATE = register("supply_crate", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.2f, 2).sound(BlockSoundSets.WOOD)), SUPPLY_SHELF = register("supply_shelf", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.2f, 2).sound(BlockSoundSets.METAL));
+    /** Nobody gets through these three, and nobody carries them away. */
+    public static final Block CARD_DESK = registerAlone("card_desk", BaseParts.CardDesk::new, fast().lightLevel(s -> 6));
+    public static final BaseParts.Gate BASE_GATE = registerAlone("base_gate", p -> new BaseParts.Gate(true, p), fast()), BASE_SEAL = registerAlone("base_seal", p -> new BaseParts.Gate(false, p), fast());
+
     private SIBlocks() {
     }
 
     public static void init() {
+    }
+
+    private static BlockBehaviour.Properties heavy() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(9, 1200).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL);
+    }
+
+    private static BlockBehaviour.Properties fast() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1, 3_600_000).noLootTable().sound(BlockSoundSets.METAL);
+    }
+
+    private static Block old(String name, Function<BlockBehaviour.Properties, Block> make, int light) {
+        return register(name, make, light > 0 ? heavy().lightLevel(s -> light) : heavy());
     }
 
     private static Block ore(String name, boolean deep) {
@@ -70,7 +94,7 @@ public final class SIBlocks {
         return register(name, Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5, 6).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL));
     }
 
-    private static Block registerAlone(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties properties) {
+    private static <B extends Block> B registerAlone(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties) {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, StellarIndustries.id(name));
         return Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
     }

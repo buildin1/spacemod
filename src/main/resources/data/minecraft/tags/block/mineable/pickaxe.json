@@ -43,6 +43,23 @@
     "stellar_industries:oxygen_bubbler",
     "stellar_industries:fuel_pump",
     "stellar_industries:assembly_gantry",
-    "stellar_industries:suit_bench"
+    "stellar_industries:suit_bench",
+    "stellar_industries:base_plating",
+    "stellar_industries:cracked_base_plating",
+    "stellar_industries:base_rib",
+    "stellar_industries:base_floor",
+    "stellar_industries:base_grate",
+    "stellar_industries:base_stripes",
+    "stellar_industries:base_cable",
+    "stellar_industries:base_screen",
+    "stellar_industries:base_lamp",
+    "stellar_industries:red_base_lamp",
+    "stellar_industries:green_base_lamp",
+    "stellar_industries:dead_base_lamp",
+    "stellar_industries:supply_shelf",
+    "stellar_industries:base_console",
+    "stellar_industries:base_tank",
+    "stellar_industries:base_valve",
+    "stellar_industries:base_beam"
   ]
 }

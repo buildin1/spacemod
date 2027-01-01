@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "stellar_industries:block/supply_crate",
+    "top": "stellar_industries:block/supply_crate_top",
+    "bottom": "stellar_industries:block/supply_crate_top"
+  }
+}

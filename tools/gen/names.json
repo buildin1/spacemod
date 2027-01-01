@@ -1170,5 +1170,113 @@
   "flight.stellar_industries.scene.back.settling": [
     "Standing",
     "落稳"
+  ],
+  "base_plating": [
+    "Base Plating",
+    "基地墙板"
+  ],
+  "cracked_base_plating": [
+    "Cracked Base Plating",
+    "开裂的基地墙板"
+  ],
+  "base_rib": [
+    "Base Rib",
+    "基地肋柱"
+  ],
+  "base_floor": [
+    "Base Floor",
+    "基地地板"
+  ],
+  "base_grate": [
+    "Base Grate",
+    "基地格栅"
+  ],
+  "base_stripes": [
+    "Warning Stripes",
+    "警示条"
+  ],
+  "base_cable": [
+    "Cable Floor",
+    "电缆地板"
+  ],
+  "base_tank": [
+    "Old Tank",
+    "旧储罐"
+  ],
+  "base_console": [
+    "Old Console",
+    "旧控制台"
+  ],
+  "base_screen": [
+    "Old Screen",
+    "旧屏幕"
+  ],
+  "base_lamp": [
+    "Base Lamp",
+    "基地灯"
+  ],
+  "red_base_lamp": [
+    "Red Base Lamp",
+    "红色基地灯"
+  ],
+  "green_base_lamp": [
+    "Green Base Lamp",
+    "绿色基地灯"
+  ],
+  "dead_base_lamp": [
+    "Broken Base Lamp",
+    "坏掉的基地灯"
+  ],
+  "base_beam": [
+    "Base Beam",
+    "基地立柱"
+  ],
+  "base_valve": [
+    "Oxygen Valve",
+    "氧气阀"
+  ],
+  "supply_crate": [
+    "Supply Crate",
+    "补给箱"
+  ],
+  "supply_shelf": [
+    "Supply Shelf",
+    "补给架"
+  ],
+  "card_desk": [
+    "Control Desk",
+    "值班台"
+  ],
+  "base_gate": [
+    "Cave Gate",
+    "洞窟闸门"
+  ],
+  "base_seal": [
+    "Vault Seal",
+    "宝库封门"
+  ],
+  "gate_card": [
+    "Gate Card",
+    "门禁卡"
+  ],
+  "message.stellar_industries.gate": [
+    "Needs the gate card",
+    "需要门禁卡"
+  ],
+  "message.stellar_industries.seal": [
+    "Opens when the Crab King falls",
+    "打败蟹王后打开"
+  ],
+  "message.stellar_industries.valve": [
+    "Bottles are full",
+    "氧气是满的"
+  ],
+  "hint.stellar_industries.gate_card": [
+    "Opens the red gate in the old base",
+    "打开旧基地地下的红色闸门"
+  ],
+  "hint.stellar_industries.base_valve": [
+    "Refills your bottles once",
+    "给氧气瓶补一次气"
   ]
 }

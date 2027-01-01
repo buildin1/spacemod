@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "stellar_industries:block/base_valve"
+    },
+    "open=true": {
+      "model": "stellar_industries:block/base_valve_open"
+    }
+  }
+}

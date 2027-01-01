@@ -71,6 +71,7 @@ final class BaseTests {
     }
 
     static void run() {
+        DungeonTests.run();
         legs();
         station();
         for (long seed = 0; seed < 40; seed++) {
@@ -86,16 +87,8 @@ final class BaseTests {
                 check(taken.add(t.x() + " " + t.y() + " " + t.z()), "two things in one place: " + t);
                 check(plan.at(t.x(), t.y(), t.z()) == Stuff.AIR && !door(plan, t.x(), t.y(), t.z()), t + " stands in " + plan.at(t.x(), t.y(), t.z()));
                 Stuff under = plan.at(t.x(), 0, t.z());
-                check(under == Stuff.FLOOR || t.what().equals("king") && (under == Stuff.DUST || under == Stuff.BASALT), t + " stands on " + plan.at(t.x(), 0, t.z()));
+                check(under == Stuff.FLOOR, t + " stands on " + plan.at(t.x(), 0, t.z()));
             }
-            int crust = 0;
-            for (int x = 0; x < BasePlan.WIDTH; x++) {
-                for (int z = 0; z < 34; z++) {
-                    crust += plan.at(x, 0, z) == Stuff.CRUST ? 1 : 0;
-                    check(plan.at(x, 0, z) != Stuff.CRUST || plan.at(x, -3, z) == Stuff.AIR, "a thin crust has a hole under it");
-                }
-            }
-            check(crust > 200 && crust < 400, "five thin places, " + crust);
         }
     }
 

@@ -5,10 +5,11 @@ import java.util.List;
 
 /**
  * The plan of the abandoned base: what stands at each place, counted from its north-west corner and from the ground. A pure function,
- * so that every chunk can build its own part. North is the round place where the machine keeps watch, south of it are six rooms.
+ * so that every chunk can build its own part. North is the yard with the shaft that leads down to {@link DungeonPlan}, south of it are
+ * six rooms.
  *
  * <pre>
- *        ( the ring, 33 across )
+ *        ( the yard, 33 across )
  *   greenhouse | command room | laboratory      air | air | air
  *   -----------+--------------+-----------
  *   quarters   | hall         | workshop        air | none | none, a hole in its roof
@@ -16,14 +17,14 @@ import java.util.List;
  */
 public final class BasePlan {
     public static final int WIDTH = 41, DEPTH = 74, DOWN = 12, UP = 16;
-    /** The ring: its middle and how far the level ground goes. */
+    /** The yard: its middle and how far the level ground goes. The cave of the machine is as wide. */
     public static final int RING_X = 20, RING_Z = 17;
     public static final double RING = 15.6;
     private static final int Z = 33, HIGH = 5;
     private static final int[] XS = {1, 13, 27, 39}, ZS = {Z + 3, Z + 17, Z + 29};
 
     public enum Stuff {
-        /** Leave what is there. */ KEEP, /** Rock where there is nothing. */ FILL, AIR, ROCK, DUST, BASALT, CRUST, WALL, FLOOR, TRIM, GLASS, FRAME, CONTROLLER, BARS, SOIL, WATER, CROP, DEAD_BUSH, PAD, DESK, SCREEN, LAMP, DIM_LAMP
+        /** Leave what is there. */ KEEP, /** Rock where there is nothing. */ FILL, AIR, ROCK, DUST, BASALT, CRUST, WALL, FLOOR, TRIM, GLASS, FRAME, CONTROLLER, BARS, SOIL, WATER, CROP, DEAD_BUSH, PAD, DESK, SCREEN, LAMP, DIM_LAMP, BEAM, GRATE
     }
 
     /** @param what a word for the kind and more words about it, @param facing 0 south, 1 west, 2 north, 3 east */
@@ -93,16 +94,22 @@ public final class BasePlan {
             return gate ? y > 0 ? Stuff.AIR : y == 0 ? Stuff.FLOOR : Stuff.FILL : y > high ? Stuff.AIR : y >= 1 ? Stuff.ROCK : Stuff.FILL;
         }
         if (y > 0) {
-            return Stuff.AIR;
+            return tower(x - RING_X, y, z - RING_Z);
         }
-        for (double[] c : crusts()) {
-            double r = Math.hypot(x + 0.5 - c[0], z + 0.5 - c[1]);
-            if (r < c[2]) {
-                int deep = r > c[2] - 1 ? 5 : 7;
-                return y > -2 ? Stuff.CRUST : y > -deep ? Stuff.AIR : Stuff.BASALT;
-            }
+        return y == 0 ? chance(x, 92, z) < 0.07 ? Stuff.BASALT : Stuff.DUST : Stuff.ROCK;
+    }
+
+    /** Over the shaft: four legs, a deck, and the wheel that once let the cage down. */
+    private Stuff tower(int x, int y, int z) {
+        int ax = Math.abs(x), az = Math.abs(z), d = Math.max(ax, az);
+        if (y <= 9) {
+            return ax == 4 && az == 4 ? Stuff.BEAM : y == 1 && d == 2 && !(ax <= 1 && z == 2) ? Stuff.BARS : y == 9 && d == 3 && ax == az ? Stuff.LAMP : Stuff.AIR;
         }
-        return y == 0 ? chance(x, 92, z) < 0.3 ? Stuff.BASALT : Stuff.DUST : Stuff.ROCK;
+        if (y == 10) {
+            return d <= 4 && d >= 2 ? Stuff.GRATE : Stuff.AIR;
+        }
+        double wheel = Math.hypot(z, y - 13);
+        return x == 0 && wheel < 2.9 && (wheel > 1.9 || wheel < 0.6 || z == 0 || y == 13) ? Stuff.BEAM : ax == 1 && z == 0 && y <= 13 ? Stuff.BEAM : Stuff.AIR;
     }
 
     private Stuff house(int x, int y, int z) {
@@ -165,7 +172,6 @@ public final class BasePlan {
     public List<Thing> things() {
         List<Thing> all = new ArrayList<>();
         int n = ZS[0], s = ZS[1];
-        all.add(new Thing(RING_X, 1, RING_Z, "king", 0));
         // quarters
         for (int i = 0; i < 3; i++) {
             all.add(new Thing(3, 1, s + 2 + i * 3, "bed", 1));

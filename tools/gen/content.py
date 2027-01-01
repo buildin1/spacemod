@@ -41,6 +41,29 @@ for b in cubes:
     write(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": NS + "block/" + b}}})
     write(ASSETS / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": NS + "block/" + b}})
 
+# the old base: most of it plain cubes, some with another top, and a post
+BASE_CUBES = ["base_plating", "cracked_base_plating", "base_rib", "base_floor", "base_grate", "base_stripes", "base_cable", "base_screen", "base_lamp", "red_base_lamp", "green_base_lamp", "dead_base_lamp", "supply_shelf"]
+BASE_TOPS = {"base_console": ("base_console", "base_console_top"), "supply_crate": ("supply_crate", "supply_crate_top"), "base_tank": ("base_tank", "base_plating")}
+ALONE = ["base_gate", "base_seal", "card_desk"]
+OLD_BASE = BASE_CUBES + list(BASE_TOPS) + ["base_valve", "base_beam"]
+for b in BASE_CUBES + ["base_gate", "base_seal"]:
+    write(ASSETS / f"models/block/{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + "block/" + b}})
+for b, (around, top) in BASE_TOPS.items():
+    write(ASSETS / f"models/block/{b}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"side": NS + "block/" + around, "top": NS + "block/" + top, "bottom": NS + "block/base_plating" if b != "supply_crate" else NS + "block/supply_crate_top"}})
+write(ASSETS / "models/block/base_beam.json", {"parent": "minecraft:block/block", "textures": {"particle": NS + "block/base_beam", "post": NS + "block/base_beam"}, "elements": [
+    {"from": [5, 0, 5], "to": [11, 16, 11], "faces": {**{d: {"texture": "#post", "uv": [5, 0, 11, 16]} for d in ("north", "south", "east", "west")}, **{d: {"texture": "#post", "uv": [5, 0, 11, 6], "cullface": d} for d in ("up", "down")}}}]})
+for b in BASE_CUBES + list(BASE_TOPS) + ["base_beam", "base_gate", "base_seal"]:
+    write(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": NS + "block/" + b}}})
+for name, used in (("base_valve", False), ("base_valve_open", True)):
+    write(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": NS + "block/" + ("base_valve_open" if used else "base_valve")}})
+write(ASSETS / "blockstates/base_valve.json", {"variants": {"open=false": {"model": NS + "block/base_valve"}, "open=true": {"model": NS + "block/base_valve_open"}}})
+write(ASSETS / "models/block/card_desk.json", {"parent": "minecraft:block/block", "textures": {"particle": NS + "block/base_console", "side": NS + "block/base_console", "top": NS + "block/base_console_top", "bottom": NS + "block/base_plating", "card": NS + "item/gate_card"}, "elements": [
+    {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#top"}, "down": {"texture": "#bottom", "cullface": "down"}, **{d: {"texture": "#side", "cullface": d} for d in ("north", "south", "east", "west")}}},
+    {"from": [4, 20, 7.5], "to": [12, 28, 8.5], "rotation": {"origin": [8, 24, 8], "axis": "y", "angle": 22.5}, "shade": False, "faces": {"north": {"texture": "#card", "uv": [16, 0, 0, 16]}, "south": {"texture": "#card", "uv": [0, 0, 16, 16]}}}]})
+write(ASSETS / "blockstates/card_desk.json", {"variants": {"": {"model": NS + "block/card_desk"}}})
+for b in OLD_BASE:
+    write(ASSETS / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": NS + "block/" + b}})
+
 # the launch pad: one plate, a curb on each side where it ends, and a grate where it goes on to all four
 side = lambda t, uv, **f: {"texture": t, "uv": uv, **f}
 TEX = {"particle": NS + "block/launch_pad_top", "top": NS + "block/launch_pad_top", "side": NS + "block/launch_pad_side", "edge": NS + "block/launch_pad_edge", "grate": NS + "block/launch_pad_grate"}
@@ -102,7 +125,7 @@ for m, mined in METALS.items():
 items += ["iron_dust", "copper_dust", "gold_dust"]
 MOBS = {"moondust_hare": ("moon_fluff", 1, 2), "glass_crab": ("crab_glass", 0, 2), "hollow_suit": ("suit_scrap", 1, 3)}
 items += [d[0] for d in MOBS.values()] + [m + "_spawn_egg" for m in MOBS]
-items += ["lunar_mech_crab_king_spawn_egg", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves"]
+items += ["lunar_mech_crab_king_spawn_egg", "separation_blueprint", "crab_bearing", "crab_relic_case", "magnetic_boots", "blink_thruster", "static_gloves", "gate_card"]
 # things one can hold that are solid: tools/art/items3d.py makes their models
 SOLID = {"rocket_t1", "rocket_nose_t1", "rocket_hull_t1", "rocket_engine_t1", "basic_fins", "landing_legs", "small_rocket_tube", "oxygen_tank_small", "oxygen_tank_medium", "oxygen_tank_large", "battery", "motor", "valve", "filter",
          "sensor", "orbital_suit", "magnetic_boots", "blink_thruster", "static_gloves", "rescue_beacon", "satellite_carrier", "station_kit", "crab_bearing", "crab_relic_case"}
@@ -122,7 +145,7 @@ def loot(block, entries):
     write(OUT / f"loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"entries": entries, "rolls": 1}], "random_sequence": NS + "blocks/" + block})
 
 
-for b in ["launch_pad"] + GROUND + [c for c in cubes if not c.endswith("_ore") and c not in ("silica_sand", "helium3_regolith", "hot_groove")] + lines + MACHINES:
+for b in ["launch_pad"] + GROUND + [c for c in cubes if not c.endswith("_ore") and c not in ("silica_sand", "helium3_regolith", "hot_groove")] + lines + MACHINES + [b for b in OLD_BASE if not b.startswith("supply")]:
     loot(b, [{"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": NS + b}])
 
 
@@ -151,6 +174,8 @@ chest("base_quarters", (6, 9), ("minecraft:bread", 10, 2, 5), ("minecraft:dried_
 chest("base_command", (6, 9), ("basic_chip", 8, 1, 3), ("sensor", 6, 1, 2), ("minecraft:map", 5, 1, 2), ("minecraft:redstone", 8, 4, 10), ("rescue_beacon", 3, 1, 1), ("titanium_ingot", 6, 1, 3), ("minecraft:gold_ingot", 5, 2, 5))
 chest("base_laboratory", (7, 10), ("silicon_wafer", 8, 2, 5), ("basic_chip", 7, 1, 3), ("pressure_glass_lens", 6, 1, 2), ("helium3_dust", 7, 2, 6), ("rare_earth", 6, 1, 4), ("crab_glass", 5, 1, 3), ("filter", 6, 1, 2), ("minecraft:diamond", 2, 1, 2))
 chest("base_workshop", (7, 10), ("steel_plate", 9, 3, 8), ("aluminum_plate", 9, 4, 10), ("titanium_ingot", 6, 2, 5), ("motor", 6, 1, 2), ("valve", 6, 1, 3), ("small_rocket_tube", 5, 1, 3), ("minecraft:iron_pickaxe", 3, 1, 1), ("oxygen_tank_medium", 3, 1, 1))
+chest("dungeon_supplies", (5, 7), ("oxygen_tank_medium", 9, 1, 1), ("minecraft:bread", 8, 2, 5), ("minecraft:golden_carrot", 5, 2, 4), ("minecraft:torch", 7, 6, 14), ("filter", 6, 1, 2), ("battery", 5, 1, 2), ("steel_ingot", 7, 2, 6), ("titanium_ingot", 5, 1, 3), ("basic_chip", 4, 1, 2), ("minecraft:arrow", 5, 6, 14), ("rescue_beacon", 2, 1, 1))
+chest("dungeon_vault", (8, 11), ("titanium_ingot", 9, 4, 9), ("rare_earth", 7, 3, 7), ("helium3_dust", 7, 4, 10), ("minecraft:diamond", 6, 2, 5), ("sensor", 6, 1, 3), ("oxygen_tank_large", 5, 1, 1), ("minecraft:gold_ingot", 6, 4, 10), ("minecraft:enchanted_golden_apple", 1, 1, 1), ("minecraft:netherite_scrap", 2, 1, 1))
 chest("station_supplies", (7, 9), ("minecraft:bread", 9, 3, 6), ("minecraft:golden_carrot", 6, 2, 5), ("oxygen_tank_medium", 6, 1, 1), ("filter", 6, 1, 2), ("aluminum_plate", 8, 4, 10), ("rescue_beacon", 5, 1, 1), ("minecraft:glass", 7, 4, 10), ("minecraft:cookie", 6, 4, 9))
 write(DATA / "stellar_industries/worldgen/structure/moon_base.json", {"type": NS + "moon_base", "biomes": NS + "moon_plains", "spawn_overrides": {}, "step": "surface_structures"})
 write(DATA / "stellar_industries/worldgen/structure_set/moon_bases.json", {"placement": {"type": "minecraft:random_spread", "salt": 731904221, "separation": 14, "spacing": 30}, "structures": [{"structure": NS + "moon_base", "weight": 1}]})
@@ -160,17 +185,21 @@ for m, (drop, low, high) in MOBS.items():
                                                                   {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}], "name": NS + drop}], "rolls": 1}]
     write(OUT / f"loot_table/entities/{m}.json", {"type": "minecraft:entity", "pools": pools, "random_sequence": NS + "entities/" + m})
 
+for b, drop in (("supply_crate", ("minecraft:bread", "minecraft:string", "minecraft:iron_nugget", "aluminum_nugget")), ("supply_shelf", ("tin_plate", "minecraft:paper", "minecraft:redstone", "minecraft:glass_bottle"))):
+    loot(b, [{"type": "minecraft:item", "weight": 3, "name": own(d), "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]} for d in drop] + [{"type": "minecraft:empty", "weight": 6}])
+
 # ---- tags ----------------------------------------------------------------------------------------------------
-solid = ["launch_pad"] + GROUND + cubes + MACHINES
+solid = ["launch_pad"] + GROUND + cubes + MACHINES + OLD_BASE + ALONE
 for t in ("blocks_motion", "blocks_motion_no_leaves", "blocks_motion_in_heightmap", "blocks_motion_in_heightmap_no_leaves"):
     write(DATA / f"minecraft/tags/block/{t}.json", {"values": [NS + b for b in solid]})
-write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [NS + b for b in ["launch_pad", "moon_rock", "moon_basalt", "fluid_pipe"] + [c for c in cubes if c not in ("silica_sand", "helium3_regolith")] + MACHINES]})
+write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": [NS + b for b in ["launch_pad", "moon_rock", "moon_basalt", "fluid_pipe"] + [c for c in cubes if c not in ("silica_sand", "helium3_regolith")] + MACHINES + [b for b in OLD_BASE if b != "supply_crate"]]})
+write(DATA / "minecraft/tags/block/mineable/axe.json", {"values": [NS + "supply_crate"]})
 write(DATA / "minecraft/tags/block/mineable/shovel.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "silica_sand", "helium3_regolith")]})
 write(DATA / "minecraft/tags/block/needs_stone_tool.json", {"values": [NS + c for c in cubes if c.endswith("_ore")]})
 write(OUT / "tags/block/keeps_prints.json", {"values": [NS + b for b in ("moon_dust", "moon_soil", "helium3_regolith")]})
 write(OUT / "tags/block/moon_ground.json", {"values": [NS + b for b in GROUND + ["ilmenite_ore", "helium3_regolith", "rare_earth_ore"]]})
 loot("hot_groove", [{"type": "minecraft:item", "name": NS + "moon_dust"}])
-write(OUT / "tags/block/magnetic.json", {"values": ["minecraft:iron_block", "minecraft:iron_bars", "minecraft:iron_trapdoor", "minecraft:iron_door", "minecraft:hopper", "#minecraft:anvil"] + [NS + m + "_block" for m in METALS] + [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door", NS + "launch_pad"]})
+write(OUT / "tags/block/magnetic.json", {"values": ["minecraft:iron_block", "minecraft:iron_bars", "minecraft:iron_trapdoor", "minecraft:iron_door", "minecraft:hopper", "#minecraft:anvil"] + [NS + m + "_block" for m in METALS] + [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door", NS + "launch_pad"] + [NS + b for b in OLD_BASE + ALONE if not b.startswith("supply")]})
 write(OUT / "tags/block/airtight.json", {"values": [NS + "airlock_frame", NS + "airlock_controller", NS + "airlock_door"]})
 for name, effects in (("suffocation", "drowning"), ("cold", "freezing")):
     write(OUT / f"damage_type/{name}.json", {"exhaustion": 0.0, "message_id": "stellar_industries." + name, "scaling": "never", "effects": effects})
@@ -343,7 +372,7 @@ for name, order, place, title, steps in CHAPTERS:
 
 # ---- names ---------------------------------------------------------------------------------------------------
 names = {**json.loads((pathlib.Path(__file__).parent / "names.json").read_text(encoding="utf-8")), **spoken}
-blocks = set(solid + lines + ["airlock_door", "crude_oil", "rocket_fuel", "liquid_oxygen", "hydrogen"])
+blocks = set(solid + lines + OLD_BASE + ALONE + ["airlock_door", "crude_oil", "rocket_fuel", "liquid_oxygen", "hydrogen"])
 for k, language in enumerate(("en_us", "zh_cn")):
     path = ASSETS / f"lang/{language}.json"
     lang = json.loads(path.read_text(encoding="utf-8"))

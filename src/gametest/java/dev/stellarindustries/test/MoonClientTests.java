@@ -17,6 +17,7 @@ import dev.stellarindustries.StellarIndustries;
 import dev.stellarindustries.air.Air;
 import dev.stellarindustries.client.life.GearScreen;
 import dev.stellarindustries.core.world.BasePlan;
+import dev.stellarindustries.core.world.DungeonPlan;
 import dev.stellarindustries.core.world.MoonTerrain;
 import dev.stellarindustries.creature.GlassCrab;
 import dev.stellarindustries.creature.HollowSuit;
@@ -65,6 +66,7 @@ public final class MoonClientTests implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private BlockPos yard = BlockPos.ZERO;
+    private DungeonPlan halls;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -371,8 +373,10 @@ public final class MoonClientTests implements FabricClientGameTest {
         BlockPos o = world.getServer().computeOnServer(s -> {
             ServerLevel moon = s.getLevel(Places.MOON);
             for (var start : moon.getChunk(at.getX() >> 4, at.getZ() >> 4).getAllStarts().values()) {
-                var box = start.getBoundingBox();
-                return new BlockPos(box.minX(), box.minY() + BasePlan.DOWN, box.minZ());
+                if (start.getPieces().getFirst() instanceof MoonBase.Piece piece) {
+                    halls = piece.halls();
+                    return piece.corner();
+                }
             }
             return at;
         });
@@ -435,23 +439,84 @@ public final class MoonClientTests implements FabricClientGameTest {
             p.setHealth(20);
             p.setAttached(Life.TYPE, Life.FINE);
         });
+        halls(o);
         king(o);
     }
 
-    /** The king in its yard: every move once, the fall through the thin roof, its end and what it leaves. */
-    private void king(BlockPos o) {
+    /** Down the shaft and through one room of each kind, to the card and the gate. */
+    private void halls(BlockPos o) {
+        int floor = DungeonPlan.FLOOR + 1;
+        server((p, level) -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(o.getX() + 20.5, o.getY() + 7, o.getZ() + 32.5);
+        });
+        context.getInput().lookAt(180, 14);
+        context.waitTicks(20);
+        shot("hall_tower");
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() - 6, o.getZ() + 17.9));
+        context.getInput().lookAt(180, 50);
+        context.waitTicks(20);
+        shot("hall_shaft");
+        Set<DungeonPlan.Kind> seen = new java.util.HashSet<>();
+        for (DungeonPlan.Room r : halls.rooms()) {
+            if (seen.add(r.kind())) {
+                server((p, level) -> p.teleportTo(o.getX() + r.x() + 4.5, o.getY() + floor + 0.1, o.getZ() + r.z() - 1.2));
+                context.getInput().lookAt(62, 12);
+                context.waitTicks(r.kind().air ? 130 : 30);
+                shot("hall_" + r.kind().name().toLowerCase(java.util.Locale.ROOT));
+                if (r.kind().air) {
+                    check(world.getServer().computeOnServer(s -> Air.of(s.getLevel(Places.MOON)).filled(o.offset(r.x(), floor + 1, r.z() + 1))), "no air in " + r);
+                }
+            }
+        }
+        DungeonPlan.Room watch = halls.rooms().stream().filter(r -> r.kind() == DungeonPlan.Kind.CONTROL).findFirst().orElseThrow();
+        server((p, level) -> {
+            BlockPos desk = o.offset(watch.x(), floor, watch.z());
+            check(level.getBlockState(desk).is(SIBlocks.CARD_DESK), "no card in the control room, but " + level.getBlockState(desk));
+            use(p, level, desk);
+            check(p.getInventory().countItem(SIItems.GATE_CARD) == 1, "the desk gives no card");
+            p.teleportTo(o.getX() + 20.5, o.getY() + floor + 0.1, o.getZ() + 84.2);
+        });
+        context.getInput().lookAt(0, -4);
+        context.waitTicks(30);
+        shot("hall_gate");
+        BlockPos gate = o.offset(20, floor, 86);
+        server((p, level) -> {
+            check(level.getBlockState(gate).is(SIBlocks.BASE_GATE), "no gate, but " + level.getBlockState(gate));
+            use(p, level, gate);
+        });
+        context.waitTicks(26);
+        shot("hall_gate_opens");
+        context.waitTicks(40);
+        check(world.getServer().computeOnServer(s -> s.getLevel(Places.MOON).getBlockState(gate.above(5)).isAir()), "the gate stays shut");
+        server((p, level) -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setGameMode(GameType.SURVIVAL);
+        });
+    }
+
+    private static void use(ServerPlayer p, ServerLevel level, BlockPos at) {
+        level.getBlockState(at).useWithoutItem(level, p, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.NORTH, at, false));
+    }
+
+    /** The king in its cave: every move once, the fall through the thin roof, its end and what it leaves. */
+    private void king(BlockPos corner) {
+        BlockPos o = corner.offset(DungeonPlan.KING_X - BasePlan.RING_X, DungeonPlan.FLOOR, DungeonPlan.KING_Z - BasePlan.RING_Z); // the cave is laid out like the yard above
         BlockPos home = o.offset(BasePlan.RING_X, 1, BasePlan.RING_Z);
         yard = home;
         double[] crust = BasePlan.crusts()[0];
         server((p, level) -> {
-            p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 33.5);
+            p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 1.5);
             p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 4));
         });
-        context.getInput().lookAt(180, 0);
+        context.getInput().lookAt(0, 0);
         context.waitTicks(30);
         shot("king_sleeps");
         check(king(k -> k.move() == CrabKing.SLEEP && k.home().equals(home)), "no sleeping king at " + home);
-        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 28.5));
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 6.5));
         context.waitTicks(44);
         shot("king_wakes");
         check(king(k -> k.move() == CrabKing.WAKE), "the king sleeps on");
@@ -464,7 +529,7 @@ public final class MoonClientTests implements FabricClientGameTest {
         shot("king_slam_2");
         context.waitTicks(20);
         shot("king_slam_3");
-        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 30.5));
+        server((p, level) -> p.teleportTo(o.getX() + 20.5, o.getY() + 1, o.getZ() + 4.5));
         act(CrabKing.SWEEP);
         context.waitTicks(22);
         shot("king_sweep_1");
@@ -518,6 +583,13 @@ public final class MoonClientTests implements FabricClientGameTest {
         check(world.getServer().computeOnServer(s -> kings(s.getLevel(Places.MOON)).isEmpty()), "the king does not go");
         check(world.getServer().computeOnServer(s -> s.getLevel(Places.MOON).getEntitiesOfClass(ItemEntity.class, new AABB(home).inflate(30)).stream().map(i -> i.getItem().getItem()).filter(i -> i == SIItems.SEPARATION_BLUEPRINT || i == SIItems.CRAB_BEARING || i == SIItems.CRAB_RELIC_CASE).count()
                 + s.getPlayerList().getPlayers().getFirst().getInventory().countItem(SIItems.CRAB_RELIC_CASE) * 3L) >= 3, "the king leaves nothing");
+        context.waitTicks(60);
+        BlockPos seal = corner.offset(DungeonPlan.KING_X, DungeonPlan.FLOOR + 1, DungeonPlan.VAULT_Z - 7);
+        check(world.getServer().computeOnServer(s -> s.getLevel(Places.MOON).getBlockState(seal).isAir() && s.getLevel(Places.MOON).getBlockState(seal.offset(0, 9, 6)).is(Blocks.LADDER)), "the vault stays shut");
+        server((p, level) -> p.teleportTo(seal.getX() + 0.5, seal.getY(), seal.getZ() - 0.5));
+        context.getInput().lookAt(0, 6);
+        context.waitTicks(20);
+        shot("hall_vault");
         relics();
         clear();
         server((p, level) -> {

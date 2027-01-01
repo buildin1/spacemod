@@ -1,172 +1,237 @@
 #!/usr/bin/env python3
 """Draws the Lunar Mech-Crab King: a mining machine of the old base that has grown into something else. Run from anywhere.
 
-One sheet with 16 tiles of 64 by 64. It looks along -z; its legs lie flat to both sides in the file and are bent by the game, which
-sets every foot on the ground (see CrabKingLooks).
+It looks along -z; its legs lie flat to both sides in the file and are bent by the game, which sets every foot on the ground (see
+CrabKingLooks). All of it is 16 pixels to a block, and each side of each box is drawn for itself (see skin.py).
 """
-import json
 import math
 import pathlib
 
 from pixels import Sheet, mix, rgb, shade
+from skin import Skin, plates
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "src/client/resources/assets/stellar_industries"
-s = Sheet(256, 256, 1969)
-T = {}
-YELLOW, RUST, METAL, DARK, BLACK = rgb("c99a2e"), rgb("7a4526"), rgb("7d858c"), rgb("40464d"), rgb("191a1d")
+YELLOW, BLACK = rgb("c99a2e"), rgb("191a1d")
+HIP = 66  # height of the hips; thigh and lower leg below must be the numbers in CrabKingLooks
+THIGH, LOWER = 44, 92
 
 
-def tile(name, c, grain=0.03):
-    n = len(T)
-    x, y = T[name] = (n % 4 * 64, n // 4 * 64)
-    s.fill(x, y, 64, 64, c, grain)
-    return x, y
+# ---- how things look --------------------------------------------------------------------------------------------
+def shell(f, side):
+    """Yellow plates of its back."""
+    f.area(0, 0, f.w, f.h, "paint"), plates(f, worn=0.55)
+    if side not in ("up", "down"):
+        f.area(0, f.h - 2, f.w, 1, add=-1)
 
 
-def panels(x, y, w, h):
-    """Seams between plates, with a light edge below each."""
-    for j in range(0, 64, h):
-        s.line(x, y + j, 64, 1, 0.62), s.line(x, y + j + 1, 64, 1, 1.16)
-    for k, j in enumerate(range(0, 64, h)):
-        for i in range(0 if k % 2 else w // 2, 64, w):
-            s.line(x + i, y + j, 1, h, 0.62), s.line(min(x + 63, x + i + 1), y + j, 1, h, 1.12)
-            for a, b in ((3, 3), (3, h - 4)):
-                s.set(x + (i + a) % 64, y + j + b, shade(s.px[x, y + 2], 0.55)), s.set(x + (i + a) % 64, y + j + b - 1, shade(s.px[x, y + 2], 1.25))
+def belt(f, side):
+    """The lowest shell: a band of warning stripes under the plates."""
+    f.area(0, 0, f.w, f.h, "paint")
+    if side in ("up", "down"):
+        return plates(f, worn=0.3)
+    plates(f, hy=max(1, f.h), worn=0.5), f.hazard(0, f.h - 6, f.w, 5), f.area(0, f.h - 1, f.w, 1, "dark", 1)
 
 
-def worn(x, y, n, c, size=14):
-    """Patches where the paint is gone, with a run below."""
-    for _ in range(n):
-        cx, cy = s.r.randrange(64), s.r.randrange(56)
-        cells = {(cx, cy)}
-        for _ in range(size * 3):
-            a, b = s.r.choice(sorted(cells))
-            i, j = s.r.choice(((1, 0), (-1, 0), (0, 1), (0, -1), (1, 0), (-1, 0)))
-            if 0 <= a + i < 64 and 0 <= b + j < 64:
-                cells.add((a + i, b + j))
-            if len(cells) > size:
-                break
-        for a, b in cells:
-            s.set(x + a, y + b, shade(c, 1 + s.r.uniform(-0.14, 0.14)))
-            if (a, b + 1) not in cells and s.r.random() < 0.3:
-                for k in range(s.r.randrange(2, 7)):
-                    if b + 1 + k < 64:
-                        s.set(x + a, y + b + 1 + k, mix(s.px[x + a, y + b + 1 + k], c, 0.55 - 0.07 * k))
+def hull(f, side):
+    f.area(0, 0, f.w, f.h, "dark"), plates(f, rivets=False, worn=0.25)
 
 
-x, y = tile("paint", YELLOW)
-panels(x, y, 32, 16), worn(x, y, 11, RUST), worn(x, y, 7, METAL, 8)
-x, y = tile("stripes", YELLOW)
-for j in range(64):
-    for i in range(64):
-        if (i + j) // 8 % 2:
-            s.set(x + i, y + j, shade(BLACK, 1 + s.r.uniform(-0.2, 0.2)))
-worn(x, y, 9, METAL, 10), s.line(x, y, 64, 2, 1.2), s.line(x, y + 62, 64, 2, 0.6)
-x, y = tile("metal", METAL, 0.04)
-panels(x, y, 64, 16), worn(x, y, 8, RUST, 9)
-x, y = tile("dark", DARK, 0.05)
-panels(x, y, 16, 32)
-x, y = tile("belly", DARK, 0.05)
-for i in range(0, 64, 8):
-    s.line(x + i, y, 3, 64, 0.6), s.line(x + i + 3, y, 1, 64, 1.3)
-x, y = tile("rod", rgb("c3cbd1"), 0.02)
-for i in range(64):
-    s.line(x + i, y, 1, 64, 0.65 + 0.7 * abs(math.sin(i / 8 * math.pi)))
-x, y = tile("drill", rgb("8f969c"), 0.04)
-for j in range(64):
-    for i in range(64):
-        t = (i + j * 1.5) % 16
-        s.set(x + i, y + j, shade(rgb("59606a" if t < 5 else "a9b1b8" if t < 13 else "e8edf0"), 1 + s.r.uniform(-0.05, 0.05)))
-x, y = tile("lamp", rgb("ffe9b0"), 0.0)
-for j in range(64):
-    for i in range(64):
-        d = max(abs(i % 16 - 7.5), abs(j % 16 - 7.5)) / 8
-        s.set(x + i, y + j, mix(rgb("ffffff"), rgb("ff9a3c"), d ** 1.6))
-x, y = tile("core", rgb("ff6a2a"), 0.0)
-for j in range(64):
-    for i in range(64):
-        s.set(x + i, y + j, mix(rgb("ffd27a"), rgb("d8341c"), 0.5 + 0.5 * math.sin(i * 0.45) * math.cos(j * 0.4)))
-x, y = tile("rust", RUST, 0.12)
-panels(x, y, 32, 32)
-x, y = tile("rubber", rgb("26272b"), 0.08)
-for j in range(0, 64, 4):
-    s.line(x, y + j, 64, 1, 1.5)
-x, y = tile("inside", rgb("221c1c"), 0.1)
-for _ in range(14):
-    a, b = s.r.randrange(58), s.r.randrange(58)
-    s.fill(x + a, y + b, s.r.randrange(2, 7), 2, s.r.choice((rgb("8a3b2a"), rgb("3d6f86"), rgb("b8923a"), rgb("5c5f66"))), 0.1)
-x, y = tile("stone", rgb("8f8e90"), 0.08)
-for _ in range(60):
-    s.mul(x + s.r.randrange(64), y + s.r.randrange(64), 0.7)
-x, y = tile("beam", rgb("fff3cf"), 0.0)
-assert len(T) <= 16
+def steel(f, side):
+    plates(f, worn=0.35)
 
 
-class Rig:
-    def __init__(self):
-        self.bones = []
+def cabin(f, side):
+    """The old driver's cabin: a dark window, a row of slots, its number at the back."""
+    plates(f, worn=0.4)
+    if side == "north":
+        f.sunk(5, 3, f.w - 10, 5, "black", 1)
+        for i in range(8, f.w - 8, 9):
+            f.area(i, 5, 2, 1, "glow", 2), f.put(i, 4, "glow", 3)
+        f.area(6, 4, 3, 1, "ore", 2), f.put(6, 5, "ore", 1)
+    elif side in ("east", "west"):
+        for j in range(3, f.h - 2, 3):
+            f.area(6, j, f.w - 12, 1, "dark", 0), f.area(6, j + 1, f.w - 12, 1, step=4)
+    elif side == "south":
+        f.area(f.w // 2 - 9, 2, 18, 8, "paint", 3)
+        f.text(f.w // 2 - 7, 3, ("### ###", "# #   #", "# #  # ", "# #  # ", "###  # "), "black", 1), f.area(f.w // 2 + 2, 4, 5, 1, "black", 1), f.area(f.w // 2 + 2, 6, 4, 1, "black", 1)
 
-    def bone(self, name, pivot=(0, 0, 0), parent=None, turn=None):
-        self.bones.append({"name": name, "pivot": list(pivot), "shapes": [], **({"parent": parent} if parent else {}), **({"turn": list(turn)} if turn else {})})
-        return self
 
-    def box(self, a, b, t, at=(0, 0)):
-        (u, v), w, h = T[t], max(b[0] - a[0], b[2] - a[2]), b[1] - a[1]
-        w, h = min(64 - at[0], max(1, w)), min(64 - at[1], max(1, h))
-        self.bones[-1]["shapes"].append({"from": [round(q, 2) for q in a], "to": [round(q, 2) for q in b], "uv": [u + at[0], v + at[1], round(w, 2), round(h, 2)]})
-        return self
+cabin.turns = True
+
+
+def mouth(f, side):
+    f.area(0, 0, f.w, f.h, "dark", 1)
+    for i in range(1, f.w - 1, 4):
+        f.area(i, 1, 2, f.h - 2, "metal", 3), f.area(i + 1, 1, 1, f.h - 2, "metal", 1), f.area(i + 2, 2, 2, f.h - 4, "glow", 0)
+
+
+def skirt(f, side):
+    f.area(0, 0, f.w, f.h, "rust"), plates(f, rivets=False, worn=0)
+    f.area(0, 0, f.w, 3, "metal", 2), f.area(0, 2, f.w, 1, step=0)
+    for i, n in enumerate((3, 1, 4, 2, 5, 2, 1, 3, 2, 4) * 8):  # a worn lower edge
+        if i * 3 < f.w and side not in ("up", "down"):
+            f.area(i * 3, f.h - n, 3, n, step=0 if n > 2 else 1)
+
+
+def stripes(f, side):
+    f.hazard(0, 0, f.w, f.h, 4)
+
+
+def joint(f, side):
+    """A hub with a bolt in its middle."""
+    f.area(0, 0, f.w, f.h, "dark"), f.rim(0, 0, f.w, f.h)
+    a, b = f.w // 2, f.h // 2
+    if min(f.w, f.h) >= 10:
+        f.area(a - 4, b - 4, 8, 8, "metal", 2), f.rim(a - 4, b - 4, 8, 8), f.sunk(a - 2, b - 2, 4, 4, "dark", 1), f.area(a - 1, b - 1, 2, 2, "metal", 4)
+
+
+def thigh(f, side):
+    f.area(0, 0, f.w, f.h, "paint")
+    plates(f, wx=44, hy=16, rivets=False, worn=0.5)
+    if f.w > 30:
+        f.rivet(3, 3), f.rivet(f.w - 6, 3), f.sunk(12, f.h // 2 - 2, f.w - 24, 3, "dark", 1)
+
+
+def rod(f, side):
+    f.area(0, 0, f.w, f.h, "drill", 3), f.area(0, 0, f.w, 1, step=4), f.area(0, f.h - 1, f.w, 1, step=1)
+    for i in range(0, f.w, 10):
+        f.area(i, 0, 3, f.h, "dark", 2), f.area(i, 0, 3, 1, step=3)
+
+
+def shin(f, side):
+    plates(f, wx=21, hy=16, rivets=False, worn=0.3)
+    f.area(0, f.h // 2, f.w, 1, add=-1)
+
+
+def foot(f, side):
+    f.area(0, 0, f.w, f.h, "rust"), plates(f, wx=16, rivets=False, worn=0)
+    for i in range(6, f.w - 2, 8):
+        f.area(i, 1, 2, f.h - 2, "metal", 1), f.area(i, 1, 1, f.h - 2, step=3)
+
+
+def spiral(f, side):
+    """The thread of a drill: bands that run on from one step to the next."""
+    for j in range(f.h):
+        for i in range(f.w):
+            t = (i * (1 if side in ("north", "south", "up", "down") else 2) + j * 2) % 12
+            f.put(i, j, "drill", (0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 1)[t])
+
+
+def housing(f, side):
+    f.area(0, 0, f.w, f.h, "paint"), plates(f, worn=0.3)
+    if side in ("east", "west", "up", "down"):
+        f.hazard(0, 0, 6, f.h) if side in ("east", "west") else f.hazard(0, 0, f.w, 6)
+
+
+def lens(f, side):
+    a = min(f.w, f.h)
+    for j in range(f.h):
+        for i in range(f.w):
+            d = min(i, j, f.w - 1 - i, f.h - 1 - j)
+            f.put(i, j, "lamp", min(4, d + (1 if a > 4 else 2)))
+    f.put(1, 1, "lamp", 4)
+
+
+def core(f, side):
+    f.area(0, 0, f.w, f.h, "glow", 1)
+    for j in range(0, f.h, 5):
+        f.area(0, j, f.w, 1, "dark", 1)
+    for i in range(1, f.w - 1, 5):
+        f.area(i, 0, 3, f.h, "glow", 3), f.area(i + 1, 0, 1, f.h, "glow", 4)
+        for j in range(0, f.h, 5):
+            f.area(i, j, 3, 1, "glow", 0)
+
+
+def belly(f, side):
+    f.area(0, 0, f.w, f.h, "dark"), f.rim(0, 0, f.w, f.h)
+    if min(f.w, f.h) > 8:
+        for j in range(4, f.h - 4, 4):
+            f.area(3, j, f.w - 6, 2, step=0), f.area(3, j + 2, f.w - 6, 1, step=3)
+
+
+def inside(f, side):
+    f.area(0, 0, f.w, f.h, "black", 1)
+    if min(f.w, f.h) > 8:
+        for j, m in enumerate(("glow", "metal", "ore", "paint", "metal", "glow") * 2):
+            f.area(2, 2 + j * 4, f.w - 4, 2, m, 1), f.area(2, 2 + j * 4, f.w - 4, 1, m, 2)
+
+
+def rock(f, side):
+    f.area(0, 0, f.w, f.h, "stone"), f.streaks(0, 0, f.w, f.h, 0.16), f.rim(0, 0, f.w, f.h)
+    for _ in range(max(1, f.w * f.h // 70)):
+        x, y = f.r.randrange(1, max(2, f.w - 3)), f.r.randrange(1, max(2, f.h - 3))
+        f.area(x, y, 2, 2, "ore", 2), f.put(x, y, "ore", 4), f.put(x + 1, y + 1, "ore", 1)
+
+
+def pipe(f, side):
+    f.area(0, 0, f.w, f.h, "metal"), f.area(0, 0, 1, f.h, step=3), f.area(1, 0, 1, f.h, step=4), f.area(f.w - 2, 0, 1, f.h, step=1), f.area(f.w - 1, 0, 1, f.h, step=0)
+    if f.h > 12:
+        f.area(0, 0, f.w, 5, "black", 1), f.area(0, 5, f.w, 2, "rust", 2)
+        for j in range(12, f.h, 9):
+            f.area(0, j, f.w, 2, "dark", 2), f.area(0, j, f.w, 1, step=3)
+    if side == "up":
+        f.area(0, 0, f.w, f.h, "metal", 3), f.area(1, 1, f.w - 2, f.h - 2, "black", 0)
 
 
 def side(k, a, b):
     return (min(a[0] * k, b[0] * k), a[1], a[2]), (max(a[0] * k, b[0] * k), b[1], b[2])
 
 
-HIP = 66  # height of the hips; thigh and lower leg below must be the numbers in CrabKingLooks
-THIGH, LOWER = 44, 92
-g = Rig()
+# ---- its body ---------------------------------------------------------------------------------------------------
+g = Skin(512)
 g.bone("root", (0, 0, 0))
 g.bone("body", (0, HIP, 0), "root")
-g.box((-34, 58, -34), (34, 84, 36), "paint").box((-28, 84, -26), (28, 98, 30), "paint", (0, 8)).box((-19, 98, -14), (19, 108, 24), "metal").box((-30, 52, -28), (30, 58, 30), "dark")
-g.box((-35, 70, -35), (35, 76, 37), "stripes").box((-12, 108, -6), (12, 114, 14), "rust").box((-26, 98, 18), (-20, 126, 24), "metal").box((-27, 124, 17), (-19, 128, 25), "stripes")  # a chimney
-g.box((18, 98, 18), (28, 112, 28), "dark").box((-10, 86, -31), (10, 95, -25), "dark")
-for i, (nx, px) in enumerate(((-12, 0), (0, -2), (12, 0))):  # three lamps on stalks
+g.box((-28, 52, -28), (28, 58, 30), hull)
+# three shells, each a cross of two boxes, so that from above it is round like a crab and not a crate
+g.box((-38, 58, -28), (38, 70, 30), belt).box((-30, 58, -36), (30, 69, 38), belt)
+g.box((-34, 70, -24), (34, 82, 26), shell).box((-26, 69, -31), (26, 81, 33), shell)
+g.box((-27, 82, -17), (27, 91, 21), shell).box((-19, 81, -24), (19, 90, 27), shell)
+g.box((-16, 90, -14), (16, 102, 10), cabin).box((-13, 102, -11), (13, 104, 7), hull).box((-5, 104, -7), (5, 107, 3), steel)
+g.box((-10, 84, -28), (10, 91, -24), mouth).box((-20, 60, -39), (20, 67, -36), mouth)
+g.box((-26, 88, 18), (-20, 120, 24), pipe).box((-18, 88, 20), (-13, 110, 25), pipe)  # chimneys
+g.box((2, 89, 11), (22, 97, 27), hull, {"up": "black"}).box((4, 97, 13), (13, 102, 21), rock).box((11, 97, 18), (20, 100, 25), rock).box((14, 97, 12), (20, 103, 17), rock)  # the last load, never brought home
+for k in (-1, 1):  # what juts out of the edge of its shell
+    for z, n in ((-20, 7), (-2, 8), (16, 7)):
+        g.box(*side(k, (34, 72, z), (34 + n, 79, z + 9)), shell)
+for k, n in ((1, "right"), (-1, "left")):
+    g.bone(f"jaw_{n}", (14 * k, 62, -36), "body").box(*side(k, (11, 56, -50), (17, 62, -36)), steel).box(*side(k, (8, 57, -54), (14, 61, -48)), spiral)
+for i, (nx, px) in enumerate(((-13, 0), (0, -2), (13, 0))):  # three lamps on stalks
     n = ("left", "middle", "right")[i]
-    high = 112 if i == 1 else 104
-    g.bone(f"stalk_{n}", (nx, 94, -26 + px), "body").box((nx - 2, 92, -28 + px), (nx + 2, high, -24 + px), "metal")
-    g.bone(f"eye_{n}", (nx, high, -26 + px), f"stalk_{n}").box((nx - 5, high - 3, -31 + px), (nx + 5, high + 6, -21 + px), "dark").box((nx - 6, high + 5, -34 + px), (nx + 6, high + 7, -21 + px), "stripes")
-    g.bone(f"glow_eye_{n}", (nx, high + 1.5, -31 + px), f"eye_{n}").box((nx - 3.5, high - 2, -31.8 + px), (nx + 3.5, high + 4.6, -30.8 + px), "lamp")
-for i, (a, b) in enumerate((((-37, 40, -38), (37, 60, -34)), ((-39, 42, -30), (-34, 60, 34)), ((34, 42, -30), (39, 60, 34)))):  # skirt
+    high = 114 if i == 1 else 106
+    g.bone(f"stalk_{n}", (nx, 94, -20 + px), "body").box((nx - 2, 86, -22 + px), (nx + 2, high, -18 + px), pipe)
+    g.bone(f"eye_{n}", (nx, high, -20 + px), f"stalk_{n}").box((nx - 6, high - 4, -26 + px), (nx + 6, high + 7, -15 + px), hull).box((nx - 7, high + 7, -30 + px), (nx + 7, high + 9, -15 + px), stripes)
+    g.bone(f"glow_eye_{n}", (nx, high + 1.5, -26 + px), f"eye_{n}").box((nx - 4, high - 2, -27 + px), (nx + 4, high + 5, -26 + px), lens)
+for i, (a, b) in enumerate((((-32, 40, -40), (32, 58, -36)), ((-42, 42, -27), (-38, 60, 29)), ((38, 42, -27), (42, 60, 29)))):  # skirt
     n = ("front", "left", "right")[i]
-    g.bone(f"skirt_{n}", ((a[0] + b[0]) / 2, 60, (a[2] + b[2]) / 2), "body").box(a, b, "stripes" if i == 0 else "rust")
-g.bone("glow_core", (0, 50, 0), "body").box((-13, 44, -13), (13, 54, 13), "core")
-g.box((-20, 50, -20), (20, 53, 20), "inside")
+    g.bone(f"skirt_{n}", ((a[0] + b[0]) / 2, 60, (a[2] + b[2]) / 2), "body").box(a, b, skirt)
+g.bone("glow_core", (0, 50, 0), "body").box((-13, 44, -13), (13, 54, 13), core)
+g.box((-20, 50, -20), (20, 53, 20), inside)
 for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):  # the hatch in its belly
-    g.bone(f"hatch_{i + 1}", (22 * sx, 44, 11 * sz), "body").box((min(0, 22 * sx), 41, min(0, 22 * sz)), (max(0, 22 * sx), 44, max(0, 22 * sz)), "belly")
-    g.bone(f"glow_lamp_{i + 1}", (15 * sx, 41, 15 * sz), f"hatch_{i + 1}").box((15 * sx - 3, 39.6, 15 * sz - 3), (15 * sx + 3, 41, 15 * sz + 3), "lamp")
+    g.bone(f"hatch_{i + 1}", (22 * sx, 44, 11 * sz), "body").box((0, 41, 0), (22 * sx, 44, 22 * sz), belly)
+    g.bone(f"glow_lamp_{i + 1}", (15 * sx, 41, 15 * sz), f"hatch_{i + 1}").box((15 * sx - 3, 40, 15 * sz - 3), (15 * sx + 3, 41, 15 * sz + 3), lens)
 for n, k in (("right", 1), ("left", -1)):
-    g.bone(f"arm_{n}", (26 * k, 70, -34), "body").box(*side(k, (20, 64, -52), (32, 76, -32)), "metal").box(*side(k, (22, 66, -58), (30, 74, -50)), "rubber")
-    g.bone(f"fore_{n}", (26 * k, 70, -56), f"arm_{n}").box(*side(k, (17, 61, -78), (35, 79, -55)), "paint", (0, 16)).box(*side(k, (15, 66, -72), (37, 74, -62)), "stripes")
+    g.bone(f"arm_{n}", (26 * k, 70, -34), "body").box(*side(k, (20, 64, -52), (32, 76, -32)), joint).box(*side(k, (22, 66, -58), (30, 74, -50)), "rubber")
+    g.bone(f"fore_{n}", (26 * k, 70, -56), f"arm_{n}").box(*side(k, (16, 60, -78), (36, 80, -56)), housing).box(*side(k, (13, 65, -74), (39, 75, -62)), hull).box(*side(k, (21, 80, -74), (31, 83, -60)), steel)
     g.bone(f"drill_{n}", (26 * k, 70, -78), f"fore_{n}")
-    for j, (r, z0, z1) in enumerate(((9, -86, -77), (7.4, -94, -86), (5.6, -102, -94), (3.6, -109, -102), (1.6, -115, -109))):
-        g.box((26 * k - r, 70 - r, z0), (26 * k + r, 70 + r, z1), "drill", (j * 3, j * 5))
+    for r, z0, z1 in ((9, -85, -78), (11, -88, -85), (7, -94, -88), (8, -97, -94), (5, -103, -97), (3, -110, -103), (1, -116, -110)):
+        g.box((26 * k - r, 70 - r, z0), (26 * k + r, 70 + r, z1), spiral)
     for i, z in enumerate((-22, 2, 26)):
         q = f"{n}_{i + 1}"
-        g.bone(f"hip_{q}", (32 * k, HIP, z), "body").box(*side(k, (28, HIP - 8, z - 8), (40, HIP + 8, z + 8)), "dark")
-        g.bone(f"thigh_{q}", (36 * k, HIP, z), f"hip_{q}").box(*side(k, (34, HIP - 5.5, z - 6), (36 + THIGH, HIP + 5.5, z + 6)), "paint", (0, 32)).box(*side(k, (44, HIP + 5, z - 2), (74, HIP + 8, z + 2)), "rod")
+        g.bone(f"hip_{q}", (32 * k, HIP, z), "body").box(*side(k, (28, HIP - 8, z - 8), (43, HIP + 8, z + 8)), joint)
+        g.bone(f"thigh_{q}", (36 * k, HIP, z), f"hip_{q}").box(*side(k, (35, HIP - 6, z - 6), (36 + THIGH, HIP + 6, z + 6)), thigh).box(*side(k, (46, HIP + 6, z - 2), (74, HIP + 9, z + 2)), rod)
         p = 36 + THIGH
-        g.bone(f"shin_{q}", (p * k, HIP, z), f"thigh_{q}").box(*side(k, (p - 6, HIP - 7, z - 7), (p + 7, HIP + 7, z + 7)), "metal").box(*side(k, (p, HIP - 5, z - 4.5), (p + 42, HIP + 5, z + 4.5)), "metal", (0, 16)).box(*side(k, (p + 6, HIP + 4, z - 5.5), (p + 34, HIP + 7, z + 5.5)), "stripes")
-        g.bone(f"ankle_{q}", ((p + 42) * k, HIP, z), f"shin_{q}").box(*side(k, (p + 39, HIP - 5.5, z - 5.5), (p + 46, HIP + 5.5, z + 5.5)), "dark").box(*side(k, (p + 42, HIP - 3.6, z - 3.6), (p + 74, HIP + 3.6, z + 3.6)), "rust")
-        g.bone(f"tip_{q}", ((p + 74) * k, HIP, z), f"ankle_{q}").box(*side(k, (p + 73, HIP - 4.6, z - 4.6), (p + 80, HIP + 4.6, z + 4.6)), "metal").box(*side(k, (p + 80, HIP - 2.8, z - 2.8), (p + LOWER, HIP + 2.8, z + 2.8)), "drill")
-path = OUT / "rigs/creature/lunar_mech_crab_king.json"
-path.write_text(json.dumps({"format_version": 1, "texture": "stellar_industries:textures/entity/crab_king.png", "texture_size": [256, 256], "bones": g.bones}, indent=1) + "\n")
+        g.bone(f"shin_{q}", (p * k, HIP, z), f"thigh_{q}").box(*side(k, (p - 7, HIP - 8, z - 8), (p + 8, HIP + 8, z + 8)), joint).box(*side(k, (p + 8, HIP - 5, z - 5), (p + 42, HIP + 5, z + 5)), shin).box(*side(k, (p + 12, HIP + 5, z - 6), (p + 34, HIP + 8, z + 6)), stripes)
+        g.bone(f"ankle_{q}", ((p + 42) * k, HIP, z), f"shin_{q}").box(*side(k, (p + 39, HIP - 6, z - 6), (p + 46, HIP + 6, z + 6)), joint).box(*side(k, (p + 46, HIP - 4, z - 4), (p + 73, HIP + 4, z + 4)), foot)
+        g.bone(f"tip_{q}", ((p + 74) * k, HIP, z), f"ankle_{q}").box(*side(k, (p + 73, HIP - 5, z - 5), (p + 80, HIP + 5, z + 5)), steel).box(*side(k, (p + 80, HIP - 3, z - 3), (p + 87, HIP + 3, z + 3)), spiral).box(*side(k, (p + 87, HIP - 2, z - 2), (p + LOWER, HIP + 2, z + 2)), spiral)
+used = g.save(OUT / "rigs/creature/lunar_mech_crab_king.json", OUT / "textures/entity/crab_king.png", "stellar_industries:textures/entity/crab_king.png")
+print(len(g.bones), "bones,", round(used * 100), "% of the sheet")
 
-g = Rig()  # a drill that comes flying
-g.bone("drill")
-for j, (r, z0, z1) in enumerate(((4, 0, 6), (3.2, -5, 0), (2.2, -10, -5), (1.1, -14, -10))):
-    g.box((-r, 4 - r, z0), (r, 4 + r, z1), "drill", (j * 3, j * 5))
-g.bone("glow_flame").box((-1.6, 2.4, 6), (1.6, 5.6, 13), "lamp").box((-0.8, 3.2, 13), (0.8, 4.8, 18), "core")
-(OUT / "rigs/creature/drill_bolt.json").write_text(json.dumps({"format_version": 1, "texture": "stellar_industries:textures/entity/crab_king.png", "texture_size": [256, 256], "bones": g.bones}, indent=1) + "\n")
-s.save(OUT / "textures/entity/crab_king.png")
+d = Skin(64)  # a drill that comes flying
+d.bone("drill")
+for r, z0, z1 in ((4, 0, 6), (3, -5, 0), (2, -10, -5), (1, -14, -10)):
+    d.box((-r, 4 - r, z0), (r, 4 + r, z1), spiral)
+d.bone("glow_flame").box((-2, 2, 6), (2, 6, 13), lens).box((-1, 3, 13), (1, 5, 18), core)
+d.save(OUT / "rigs/creature/drill_bolt.json", OUT / "textures/entity/drill_bolt.png", "stellar_industries:textures/entity/drill_bolt.png")
 
 
 # ---- things it leaves -------------------------------------------------------------------------------------------
@@ -204,4 +269,3 @@ for y in range(16):
         if d < 0.62:
             b.set(x, y, mix(rgb("fff0b0"), rgb("c23a12"), min(1, d * 1.7 + b.r.uniform(-0.08, 0.08))))
 b.save(OUT / "textures/block/hot_groove.png")
-print(len(json.loads(path.read_text())["bones"]), "bones,", len(T), "tiles")

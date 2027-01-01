@@ -252,6 +252,7 @@ final class CrabKingLooks implements CreatureRenderer.Kind<CrabKing> {
             p.turn("arm_" + n, asleep ? -24 : idle - 24 * low + (m == CrabKing.SLAM ? 30 * part(t, 0, CrabKing.UP) * (1 - part(t, CrabKing.DOWN - 8, CrabKing.DOWN)) : 0) + (dead > 0 ? -34 * part(dead, 4, 26) : 0), wide * -reach - k * 7, 0);
             p.turn("fore_" + n, asleep ? -14 : -idle - 12 * low, k * 5 * (1 - wide), 0);
             p.turn("drill_" + n, 0, 0, spin * k);
+            p.turn("jaw_" + n, 0, asleep ? 0 : k * (14 + 9 * (float) Math.sin(age * 0.3)) * (dead > 0 ? 0.3f : on), 0);
         }
         // legs
         boolean loose = loose(e, e.since());
@@ -286,7 +287,7 @@ final class CrabKingLooks implements CreatureRenderer.Kind<CrabKing> {
         float on = part(t, CrabKing.LIGHT_FROM - 8, CrabKing.LIGHT_FROM + 4) * (1 - part(t, CrabKing.LAMPS.length() - 12, CrabKing.LAMPS.length())), wide = 4.2f - 2.6f * part(t, CrabKing.LIGHT_FROM - 4, CrabKing.LIGHT_FROM + 24);
         Vector3f[] lamps = new Vector3f[3];
         for (int i = 0; i < 3; i++) {
-            double x = (i - 1) * 12 / 16.0, y = (110 + lift) / 16.0, z = -34 / 16.0;
+            double x = (i - 1) * 13 / 16.0, y = ((i == 1 ? 115 : 107) + lift) / 16.0, z = -27 / 16.0;
             lamps[i] = new Vector3f((float) (x * Math.cos(yaw) + z * Math.sin(yaw)), (float) y, (float) (-x * Math.sin(yaw) + z * Math.cos(yaw)));
         }
         return (stack, out) -> light(stack, out, lamps, spot, wide, on);

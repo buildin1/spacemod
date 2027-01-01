@@ -43,7 +43,7 @@ import java.util.UUID;
 
 /**
  * The Lunar Mech-Crab King: the mining machine of the old base. Nothing gets through its shell. But it is heavy, and the ground of its
- * yard is hollow in places: whoever makes it jump there sees it lie on its back, with the hatch in its belly open.
+ * cave is hollow in places: whoever makes it jump there sees it lie on its back, with the hatch in its belly open.
  */
 public final class CrabKing extends Boss {
     public static final Move SLEEP = new Move("sleep", 200), WAKE = new Move("wake", 70), WALK = new Move("walk", 44), SLAM = new Move("slam", 74), SWEEP = new Move("sweep", 62), LAMPS = new Move("lamps", 150),
@@ -541,7 +541,17 @@ public final class CrabKing extends Boss {
             if (deathTime >= 100 && !isRemoved()) {
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.5, getZ(), 80, 1.8, 1, 1.8, 0.05);
                 level.broadcastEntityEvent(this, (byte) 60);
+                wayOut(level);
                 remove(Entity.RemovalReason.KILLED);
+            }
+        }
+    }
+
+    /** Nothing guards the vault any more: its door opens, and so does the shaft that leads from it to the surface. */
+    private void wayOut(ServerLevel level) {
+        for (BlockPos p : BlockPos.betweenClosed(home().offset(-1, 0, 14), home().offset(1, 20, 34))) {
+            if (level.getBlockState(p).is(SIBlocks.BASE_SEAL) && !level.getBlockTicks().hasScheduledTick(p, SIBlocks.BASE_SEAL)) {
+                SIBlocks.BASE_SEAL.open(level, p.immutable());
             }
         }
     }

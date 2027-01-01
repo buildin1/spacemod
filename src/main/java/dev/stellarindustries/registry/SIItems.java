@@ -42,6 +42,7 @@ public final class SIItems {
     public static final Item STATION_KIT = register("station_kit", Item::new, new Item.Properties().stacksTo(1)), SATELLITE_CARRIER = register("satellite_carrier", CarrierEntity.Item::new, new Item.Properties().stacksTo(16)), RESCUE_BEACON = register("rescue_beacon", RescueBeacon::new, new Item.Properties().stacksTo(16));
 
     public static final Item SEPARATION_BLUEPRINT = register("separation_blueprint", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)), CRAB_BEARING = register("crab_bearing", Item::new, new Item.Properties().rarity(Rarity.RARE));
+    public static final Item GATE_CARD = register("gate_card", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final Item MAGNETIC_BOOTS = register("magnetic_boots", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET).setAsset(EquipmentAssets.IRON).build()));
     public static final Item BLINK_THRUSTER = register("blink_thruster", Relics.Blink::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)), STATIC_GLOVES = register("static_gloves", Relics.Gloves::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     public static final Item CRAB_RELIC_CASE = register("crab_relic_case", p -> new RelicMenu.Case(() -> List.of(MAGNETIC_BOOTS, BLINK_THRUSTER, STATIC_GLOVES), p), new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
