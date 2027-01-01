@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void stellar_industries$fog(Camera camera, int chunks, DeltaTracker delta, float darken, ClientLevel level, boolean boss, CallbackInfoReturnable<FogData> cir) {
-        SpaceSky.fog(cir.getReturnValue(), level, camera.position());
+        SpaceSky.fog(cir.getReturnValue(), level, camera.position(), chunks);
     }
 }

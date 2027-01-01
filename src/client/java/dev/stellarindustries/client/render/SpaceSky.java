@@ -128,12 +128,16 @@ public final class SpaceSky {
     }
 
     /** Up to the clouds over Earth, and up to where the real ground of the Moon is exchanged for its picture, the ground sinks into haze. */
-    public static void fog(FogData fog, ClientLevel level, Vec3 camera) {
+    public static void fog(FogData fog, ClientLevel level, Vec3 camera, int chunks) {
         double h = height(level, camera);
         if (h < 0) {
             return;
         }
         boolean moon = onMoon(level);
+        if (moon) { // the game mixes some of its sky into the haze, which is black here, but the plain behind the last chunk is as bright as the one in front
+            float whole = (float) Math.pow(0.25 + 0.75 * chunks / 32.0, -0.25);
+            fog.color.set(Math.min(1, fog.color.x * whole), Math.min(1, fog.color.y * whole), Math.min(1, fog.color.z * whole), fog.color.w);
+        }
         double gone = moon ? DUST : CLOUDS;
         if (h > gone + 10) {
             fog.environmentalStart = 1e5f;
