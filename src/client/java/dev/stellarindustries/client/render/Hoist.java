@@ -87,13 +87,13 @@ public final class Hoist {
         float step = me.walkAnimationPos, pace = Math.min(1, me.walkAnimationSpeed);
         Lift lift = new Lift(step, pace * 0.6f, me.ageInTicks);
         stack.rotateDegrees(Axis.XP, Math.clamp(pitch, -60, 60) * 0.25f);
-        stack.translate(0, 0.95f - lift.dip() - 1.5f * down, -1.05f + 0.25f * down);
+        stack.translate(0, 0.92f - lift.dip() - 1.5f * down, -1.25f + 0.25f * down);
         stack.rotateDegrees(Axis.ZP, lift.roll() * 0.5f);
         stack.pushPose();
         ship(stack, out, light, 0);
         stack.popPose();
         for (int side = -1; side <= 1; side += 2) {
-            Vector3f grip = new Vector3f(0.5f * side, -HULL + 0.03f, 0.05f), elbow = new Vector3f(0.62f * side, -HULL - 0.62f, 0.42f), up = new Vector3f(grip).sub(elbow).normalize();
+            Vector3f grip = new Vector3f(0.5f * side, -HULL + 0.03f, 0.05f), elbow = new Vector3f(0.6f * side, -HULL - 0.66f, 0.34f), up = new Vector3f(grip).sub(elbow).normalize();
             stack.pushPose();
             stack.translate(grip.x - up.x * 0.625f, grip.y - up.y * 0.625f, grip.z - up.z * 0.625f);
             stack.mulPose(new Matrix4f().rotation(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), up)));

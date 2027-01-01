@@ -2,11 +2,12 @@
 
 ## 0.2.1-beta.1
 
-修试玩里发现的问题，没有新内容。
+修试玩里发现的问题，外加一个改动：火箭举过头顶。
 
 - **升空时看到的就是你自己的世界：** 火箭飞高以后，脚下的地面按你这个存档的真实地形画，哪里是河、哪里是森林都对得上。超平坦世界就是一片平地，不会再冒出河流。从月球回来时也一样。
 - **月面虚影没了：** 站在月面或飞得不高时，远处只有平原接着延伸到地平线，不会再看到一层假的环形山。升到两百多格以上，远处的地形才从地平线慢慢出现，而且是真实的环形山位置。
 - **Boss 血条不再跟着人走：** 离开月球、死亡、退出重进或走远以后，血条都会消失。
+- **火箭要用双手举起来：** 拿着火箭时，整枚火箭横着举过头顶，走路会跟着晃，第一人称能看到自己的两只手托着船身，别的玩家看到的也一样。
 
 已经知道、下一版才做的：机械蟹王现在还在地面上，它会搬进真正的地牢。界面会改成原版风格，宇航装备并进 E 键背包。从空间站掉下去会回到对应的星球。星图会进游戏。
 
@@ -14,11 +15,12 @@
 
 ---
 
-Fixes for what was found while playing. Nothing new is in it.
+Fixes for what was found while playing, and one change: a rocket is lifted over the head.
 
 - **What you see from the climb is your own world:** high up, the ground below is drawn from the real land of this save, with its rivers and woods where they are. A superflat world is a flat plain, and no river appears in it any more. The same goes for the way back from the Moon.
 - **No more ghost of a surface on the Moon:** from the ground or a low height only the plain goes on to the horizon. Above two hundred blocks or so the far land comes up from the horizon, with the craters where they really are.
 - **A boss's bar no longer follows you:** it goes when you leave the Moon, die, log out or walk away.
+- **A rocket takes both arms:** whoever holds one lifts the whole ship over their head, lying across. It rocks with every step, you see both of your hands under the hull, and others see the same.
 
 Known, and coming next: the Lunar Mech-Crab King still stands on the surface and will move into a real dungeon. The screens will take on the game's own look, with the space gear inside the inventory on E. Falling off a station will lead back to the body it orbits. The star map will come into the game.
 
