@@ -383,5 +383,19 @@
   "flight.stellar_industries.scene.back.into_the_air": "冲进大气",
   "flight.stellar_industries.scene.back.through_clouds": "穿云",
   "flight.stellar_industries.scene.back.landing_burn": "着陆点火",
-  "flight.stellar_industries.scene.back.settling": "落稳"
+  "flight.stellar_industries.scene.back.settling": "落稳",
+  "subtitles.stellar_industries.rocket.rumble": "火箭低鸣",
+  "subtitles.stellar_industries.rocket.roar": "火箭咆哮",
+  "subtitles.stellar_industries.rocket.crackle": "尾焰爆裂",
+  "subtitles.stellar_industries.rocket.wind": "气流呼啸",
+  "subtitles.stellar_industries.rocket.jet": "尾焰嘶鸣",
+  "subtitles.stellar_industries.rocket.rattle": "船舱震动",
+  "subtitles.stellar_industries.rocket.cabin": "舱内风扇声",
+  "subtitles.stellar_industries.rocket.valves": "阀门打开",
+  "subtitles.stellar_industries.rocket.light": "引擎点火",
+  "subtitles.stellar_industries.rocket.puff": "姿态喷气",
+  "subtitles.stellar_industries.rocket.leg": "着陆腿锁定",
+  "subtitles.stellar_industries.rocket.thud": "火箭触地",
+  "subtitles.stellar_industries.rocket.tick": "金属轻响",
+  "subtitles.stellar_industries.rocket.creak": "船壳吱呀作响"
 }

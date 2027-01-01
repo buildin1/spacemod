@@ -20,8 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * How far somebody is in the logbook.
@@ -34,7 +32,6 @@ public record Journal(List<String> done, List<String> seen) {
     private static final Codec<Journal> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.listOf().optionalFieldOf("done", List.of()).forGetter(Journal::done), Codec.STRING.listOf().optionalFieldOf("seen", List.of()).forGetter(Journal::seen)).apply(i, Journal::new));
     private static final StreamCodec<FriendlyByteBuf, Journal> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Journal::done, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Journal::seen, Journal::new);
     public static final AttachmentType<Journal> TYPE = AttachmentRegistry.create(StellarIndustries.id("journal"), b -> b.persistent(CODEC).copyOnDeath().syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
-    private static final Map<Player, Integer> LOOKED = new WeakHashMap<>();
 
     /** A chapter and what it is called. */
     public record Entry(String name, Chapter chapter) {
@@ -76,14 +73,12 @@ public record Journal(List<String> done, List<String> seen) {
 
     static void look(ServerPlayer p) {
         Journal j = of(p);
-        int changed = p.getInventory().getTimesChanged();
-        boolean items = !Integer.valueOf(changed).equals(LOOKED.put(p, changed));
         List<String> news = null;
         for (Entry e : chapters(p.registryAccess())) {
             for (int i = 0; i < e.chapter.steps().size(); i++) {
                 Chapter.Step s = e.chapter.steps().get(i);
                 String name = e.step(i);
-                if (j.done.contains(name) || !items && s.check().equals(Checks.ITEM) || !Checks.done(p, s)) {
+                if (j.done.contains(name) || !Checks.done(p, s)) {
                     continue;
                 }
                 if (news == null) {

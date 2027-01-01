@@ -31,6 +31,11 @@ public final class ShipCamera {
     }
 
     private static final double CHANGE = 1.3;
+    /** 0..1, whether what one sees and hears is that of somebody in the cabin. */
+    public static double inside() {
+        return shot == null ? 1 : shot.inside;
+    }
+
     private static Mode mode = Mode.SEAT, from = Mode.SEAT;
     private static double change = 1;
     private static long last;

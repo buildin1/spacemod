@@ -161,6 +161,7 @@ public final class ClientFlight {
         if (current != null && !game.isPaused() && !current.step(game)) {
             current = null;
         }
+        RocketSounds.tick(game);
     }
 
     private boolean step(Minecraft game) {
@@ -209,7 +210,6 @@ public final class ClientFlight {
             sawGround = true;
             send(FlightPayloads.Act.SEES_GROUND);
         }
-        Exhaust.tick(this, game);
         if (aboard) {
             seat = game.player.getVehicle();
         } else if (seat != null) { // between two worlds

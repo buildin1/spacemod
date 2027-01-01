@@ -691,6 +691,62 @@
     "Air hisses",
     "漏气声"
   ],
+  "subtitles.stellar_industries.rocket.rumble": [
+    "Rocket rumbles",
+    "火箭低鸣"
+  ],
+  "subtitles.stellar_industries.rocket.roar": [
+    "Rocket roars",
+    "火箭咆哮"
+  ],
+  "subtitles.stellar_industries.rocket.crackle": [
+    "Exhaust crackles",
+    "尾焰爆裂"
+  ],
+  "subtitles.stellar_industries.rocket.wind": [
+    "Air rushes past",
+    "气流呼啸"
+  ],
+  "subtitles.stellar_industries.rocket.jet": [
+    "Exhaust hisses",
+    "尾焰嘶鸣"
+  ],
+  "subtitles.stellar_industries.rocket.rattle": [
+    "Cabin shakes",
+    "船舱震动"
+  ],
+  "subtitles.stellar_industries.rocket.cabin": [
+    "Cabin hums",
+    "舱内风扇声"
+  ],
+  "subtitles.stellar_industries.rocket.valves": [
+    "Valves open",
+    "阀门打开"
+  ],
+  "subtitles.stellar_industries.rocket.light": [
+    "Engine lights",
+    "引擎点火"
+  ],
+  "subtitles.stellar_industries.rocket.puff": [
+    "Jets fire",
+    "姿态喷气"
+  ],
+  "subtitles.stellar_industries.rocket.leg": [
+    "Landing leg locks",
+    "着陆腿锁定"
+  ],
+  "subtitles.stellar_industries.rocket.thud": [
+    "Rocket touches down",
+    "火箭触地"
+  ],
+  "subtitles.stellar_industries.rocket.tick": [
+    "Metal ticks",
+    "金属轻响"
+  ],
+  "subtitles.stellar_industries.rocket.creak": [
+    "Hull creaks",
+    "船壳吱呀作响"
+  ],
   "death.attack.stellar_industries.suffocation": [
     "%1$s ran out of air",
     "%1$s 没有空气了"

@@ -16,5 +16,119 @@
       "stellar_industries:hiss"
     ],
     "subtitle": "subtitles.stellar_industries.hiss"
+  },
+  "rocket.rumble_a": {
+    "sounds": [
+      "stellar_industries:rocket/rumble_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.rumble"
+  },
+  "rocket.rumble_b": {
+    "sounds": [
+      "stellar_industries:rocket/rumble_b"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.rumble"
+  },
+  "rocket.roar_a": {
+    "sounds": [
+      "stellar_industries:rocket/roar_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.roar"
+  },
+  "rocket.roar_b": {
+    "sounds": [
+      "stellar_industries:rocket/roar_b"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.roar"
+  },
+  "rocket.crackle_a": {
+    "sounds": [
+      "stellar_industries:rocket/crackle_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.crackle"
+  },
+  "rocket.crackle_b": {
+    "sounds": [
+      "stellar_industries:rocket/crackle_b"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.crackle"
+  },
+  "rocket.wind_a": {
+    "sounds": [
+      "stellar_industries:rocket/wind_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.wind"
+  },
+  "rocket.wind_b": {
+    "sounds": [
+      "stellar_industries:rocket/wind_b"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.wind"
+  },
+  "rocket.jet_a": {
+    "sounds": [
+      "stellar_industries:rocket/jet_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.jet"
+  },
+  "rocket.rattle_a": {
+    "sounds": [
+      "stellar_industries:rocket/rattle_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.rattle"
+  },
+  "rocket.cabin_a": {
+    "sounds": [
+      "stellar_industries:rocket/cabin_a"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.cabin"
+  },
+  "rocket.valves": {
+    "sounds": [
+      "stellar_industries:rocket/valves"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.valves"
+  },
+  "rocket.light": {
+    "sounds": [
+      "stellar_industries:rocket/light"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.light"
+  },
+  "rocket.puff": {
+    "sounds": [
+      "stellar_industries:rocket/puff"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.puff"
+  },
+  "rocket.puff_hull": {
+    "sounds": [
+      "stellar_industries:rocket/puff_hull"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.puff"
+  },
+  "rocket.leg": {
+    "sounds": [
+      "stellar_industries:rocket/leg"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.leg"
+  },
+  "rocket.thud": {
+    "sounds": [
+      "stellar_industries:rocket/thud"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.thud"
+  },
+  "rocket.tick": {
+    "sounds": [
+      "stellar_industries:rocket/tick"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.tick"
+  },
+  "rocket.creak": {
+    "sounds": [
+      "stellar_industries:rocket/creak"
+    ],
+    "subtitle": "subtitles.stellar_industries.rocket.creak"
   }
 }

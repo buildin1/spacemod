@@ -383,5 +383,19 @@
   "flight.stellar_industries.scene.back.into_the_air": "Into the air",
   "flight.stellar_industries.scene.back.through_clouds": "Through the clouds",
   "flight.stellar_industries.scene.back.landing_burn": "Landing burn",
-  "flight.stellar_industries.scene.back.settling": "Standing"
+  "flight.stellar_industries.scene.back.settling": "Standing",
+  "subtitles.stellar_industries.rocket.rumble": "Rocket rumbles",
+  "subtitles.stellar_industries.rocket.roar": "Rocket roars",
+  "subtitles.stellar_industries.rocket.crackle": "Exhaust crackles",
+  "subtitles.stellar_industries.rocket.wind": "Air rushes past",
+  "subtitles.stellar_industries.rocket.jet": "Exhaust hisses",
+  "subtitles.stellar_industries.rocket.rattle": "Cabin shakes",
+  "subtitles.stellar_industries.rocket.cabin": "Cabin hums",
+  "subtitles.stellar_industries.rocket.valves": "Valves open",
+  "subtitles.stellar_industries.rocket.light": "Engine lights",
+  "subtitles.stellar_industries.rocket.puff": "Jets fire",
+  "subtitles.stellar_industries.rocket.leg": "Landing leg locks",
+  "subtitles.stellar_industries.rocket.thud": "Rocket touches down",
+  "subtitles.stellar_industries.rocket.tick": "Metal ticks",
+  "subtitles.stellar_industries.rocket.creak": "Hull creaks"
 }

@@ -28,7 +28,7 @@ public final class Checks {
     }
 
     private static final Map<Identifier, Check> ALL = new HashMap<>();
-    /** Has it in the inventory. The only one that is looked at when that changes, and not every second. */
+    /** Has it in the inventory. */
     public static final Identifier ITEM = StellarIndustries.id("item");
 
     private Checks() {

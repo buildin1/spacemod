@@ -399,6 +399,11 @@ public final class FlightScript {
         return 1 + (Body.EARTH_OVER_MOON - 1) * q;
     }
 
+    /** The second in which the feet meet the ground. */
+    public double touch() {
+        return out ? 148 : 122;
+    }
+
     /** One leg, 0 folded, 1 out. Before a landing they snap open one after the other, a little too far at first. */
     public double leg(int which, double t) {
         double opening = out ? 132 : 106;
