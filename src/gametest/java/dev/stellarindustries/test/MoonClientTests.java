@@ -77,11 +77,6 @@ public final class MoonClientTests implements FabricClientGameTest {
             w.getConnection().waitForChunksRender();
             w.getServer().runOnServer(LifeTests::moonGround);
             w.getServer().runOnServer(LifeTests::danger);
-            net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
-                if (e instanceof CrabKing k) {
-                    StellarIndustries.LOGGER.info("MACHINE the king goes: {} at {}, home {}, {} with {} health", e.getRemovalReason(), e.position(), k.home(), k.move().name(), k.getHealth(), new Throwable("here"));
-                }
-            });
             if ("base".equals(System.getenv("STELLAR_TESTS"))) {
                 suit();
                 base();

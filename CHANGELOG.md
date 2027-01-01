@@ -11,10 +11,10 @@
 - **24 件实物改成立体模型：** 火箭、氧气瓶、零件、宇航服、遗物，在手里、格子里、地上和展示框里都是立体的。
 - **贴图重画：** 月面地块有多种花纹和碎石，火箭有编号、喷口、管线和磨损，发射台的九块板会拼成一整块，机器有使用过的痕迹。
 - **航行日志：** 按 J 打开。七号一步一步告诉你下一步做什么、材料去哪找。
-- **月球上的废弃基地和机械蟹王，地球和月球轨道上的空间站：** 第一次放进测试版。
+- **月球上的废弃基地和机械蟹王：** 第一次放进测试版。有的房间有空气，开错门会被气流卷出去。打蟹王要等它跳的时候引它掉进裂开的地面，打完三件遗物里挑一件。
 - 机器按放进去的材料选最合适的配方。
 
-还没有的：星图正在做，这一版在座舱里用左右移动键选目的地。机器、生物和界面的声音还有一部分借用原版。
+还没有的：星图正在做，这一版在座舱里用左右移动键选目的地。轨道空间站只能在创造模式里试，还没有专门测过。机器、生物和界面的声音还有一部分借用原版。
 
 怎么装：Minecraft 26.4.1、Fabric Loader 0.20.1 或更新、对应版本的 Fabric API，把这个 jar 放进 mods 文件夹。建议开新存档。旧存档没有专门测过，月面地形改过，新旧地块交界处会有断层。
 
@@ -29,10 +29,10 @@ A test build made again to a new standard: the flight, the sound, the Moon's gro
 - **24 things are solid models now:** the rocket, oxygen tanks, parts, suit and relics, in the hand, in slots, on the ground and in frames.
 - **New textures:** several patterns and loose stones for the Moon's ground, a rocket with number, jets, pipes and wear, nine plates that join into one launch pad, and machines that look used.
 - **Voyage Log:** press J. Number Seven tells you step by step what comes next and where things are found.
-- **The abandoned base and the Lunar Mech-Crab King on the Moon, and stations around Earth and the Moon** are in a test build for the first time.
+- **The abandoned base and the Lunar Mech-Crab King on the Moon** are in a test build for the first time. Some rooms have air, and the wrong door carries you out with the wind. Lure the king onto cracked ground when it jumps, and choose one relic of three afterwards.
 - Machines pick the recipe that fits best what is in them.
 
-Not there yet: the star map is being made. In this build you choose where to go with the keys for left and right in the cabin. Some sounds of machines, creatures and screens are still borrowed from the game.
+Not there yet: the star map is being made. In this build you choose where to go with the keys for left and right in the cabin. Stations in orbit can only be tried in creative mode and were not tested on purpose. Some sounds of machines, creatures and screens are still borrowed from the game.
 
 To install: Minecraft 26.4.1, Fabric Loader 0.20.1 or newer and the Fabric API for it, and this jar in the mods folder. A new world is best. Old worlds were not tested on purpose, and the Moon's ground has changed, so there will be steps where old and new chunks meet.
 
